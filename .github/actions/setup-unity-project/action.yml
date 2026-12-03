@@ -40,6 +40,19 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Prefer Git Bash on Windows
+      if: runner.os == 'Windows'
+      shell: powershell
+      run: |
+        # Windows ランナーでは PATH 先頭の bash が WindowsApps の WSL bash.exe で、
+        # `shell: bash` のステップが WSL に入ってしまう。Git for Windows の
+        # bin (bash.exe) と usr/bin (awk / sed 等の Unix ツール) を GITHUB_PATH で
+        # 先頭へ足し、以降の bash ステップが Git Bash を使うようにする。
+        # GITHUB_PATH への追加はこのステップ以降 (呼び出し側ワークフローの
+        # 後続ステップを含む) に効く。
+        "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        "C:\Program Files\Git\usr\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
@@ -81,6 +94,10 @@ runs:
       shell: bash
       run: |
         # 前回のCIが異常終了した場合にロックファイルが残り、次のUnity起動がブロックされるのを防ぐ。
+        # Windows (Git Bash) では GITHUB_WORKSPACE がバックスラッシュ区切りのため Unix 形式へ寄せる。
+        if command -v cygpath >/dev/null 2>&1; then
+          GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+        fi
         rm -f "$GITHUB_WORKSPACE/Temp/UnityLockfile"
 
     - name: Setup .NET SDK
@@ -100,9 +117,34 @@ runs:
         UNITY_VERSION: ${{ inputs.unity-version }}
       run: |
         # self-hosted runner では Unity を action が配ってくれないため、実機の導入状態を先に検証する。
-        UNITY_PATH="/Applications/Unity/Hub/Editor/${UNITY_VERSION}/Unity.app/Contents/MacOS/Unity"
-        if [ ! -x "$UNITY_PATH" ]; then
-          echo "Unity not found at $UNITY_PATH" >&2
+        # 導入場所は OS で違うため候補を順に探す。Windows はスラッシュ区切りの
+        # 絶対パスで出力する (Git Bash からも Unity.exe 自身からもそのまま使える)。
+        UNITY_PATH=""
+        case "$(uname -s)" in
+          Darwin)
+            CANDIDATES="/Applications/Unity/Hub/Editor/${UNITY_VERSION}/Unity.app/Contents/MacOS/Unity"
+            ;;
+          MINGW*|MSYS*|CYGWIN*)
+            CANDIDATES="C:/Unity/Editors/${UNITY_VERSION}/Editor/Unity.exe
+        C:/Program Files/Unity/Hub/Editor/${UNITY_VERSION}/Editor/Unity.exe
+        C:/Program Files/Unity/Hub/Editor/${UNITY_VERSION}/Unity.exe"
+            ;;
+          *)
+            CANDIDATES="/Applications/Unity/Hub/Editor/${UNITY_VERSION}/Unity.app/Contents/MacOS/Unity"
+            ;;
+        esac
+        while IFS= read -r candidate; do
+          [ -n "$candidate" ] || continue
+          if [ -x "$candidate" ] || [ -f "$candidate" ]; then
+            UNITY_PATH="$candidate"
+            break
+          fi
+        done <<EOF
+        $CANDIDATES
+        EOF
+        if [ -z "$UNITY_PATH" ]; then
+          echo "Unity ${UNITY_VERSION} not found. Searched:" >&2
+          printf '%s\n' "$CANDIDATES" >&2
           exit 1
         fi
         "$UNITY_PATH" -version
@@ -115,6 +157,15 @@ runs:
         UNITY_PATH: ${{ steps.verify.outputs.unity-path }}
         BUILD_TARGET: ${{ inputs.build-target }}
       run: |
+        # Windows (Git Bash) では GITHUB_WORKSPACE / RUNNER_TEMP がバックスラッシュ
+        # 区切りのため Unix 形式へ寄せる。ネイティブ exe (Unity / dotnet tool) へ
+        # 渡す引数は MSYS が自動で Windows 形式へ変換する。
+        if command -v cygpath >/dev/null 2>&1; then
+          GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+          if [ -n "${RUNNER_TEMP:-}" ]; then
+            RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP")
+          fi
+        fi
         # packages.config の hash と、Assets/Packages/ 配下の実体パッケージの両方を見て
         # 復元が必要か判定する。hash だけで判定すると、過去に復元失敗状態のまま hash が
         # 保存されたランナーで以降ずっと復元がスキップされ続ける問題が起きる。
@@ -328,7 +379,11 @@ runs:
           echo "::warning::Warm-up Unity が非ゼロ終了したが、続行する (validate_packages で必要な復元結果を再確認)"
         fi
         echo "::endgroup::"
-        bash "${{ github.action_path }}/assert-assemblies-loaded.sh" "$WARMUP_LOG"
+        ACTION_PATH="${{ github.action_path }}"
+        if command -v cygpath >/dev/null 2>&1; then
+          ACTION_PATH=$(cygpath -u "$ACTION_PATH")
+        fi
+        bash "$ACTION_PATH/assert-assemblies-loaded.sh" "$WARMUP_LOG"
 
         echo "::group::Validate restored packages"
         validate_packages
@@ -349,6 +404,13 @@ runs:
         UNITY_PATH: ${{ steps.verify.outputs.unity-path }}
         BUILD_TARGET: ${{ inputs.build-target }}
       run: |
+        # Windows (Git Bash) ではパスがバックスラッシュ区切りのため Unix 形式へ寄せる。
+        if command -v cygpath >/dev/null 2>&1; then
+          GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+          if [ -n "${RUNNER_TEMP:-}" ]; then
+            RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP")
+          fi
+        fi
         # Library 消失時も .nuget-restore-hash が残ると復元側 warm-up がスキップされ、cold ビルドが source generator のラベル解決レースを踏むため。
         if [ -f "$GITHUB_WORKSPACE/Library/ArtifactDB" ]; then
           echo "Library は warm — warm-up をスキップします。"
@@ -379,6 +441,13 @@ runs:
         BUILD_TARGET: ${{ inputs.build-target }}
         CHECK_METHOD: ${{ inputs.library-health-check-method }}
       run: |
+        # Windows (Git Bash) ではパスがバックスラッシュ区切りのため Unix 形式へ寄せる。
+        if command -v cygpath >/dev/null 2>&1; then
+          GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+          if [ -n "${RUNNER_TEMP:-}" ]; then
+            RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP")
+          fi
+        fi
         # warm と判定した Library でも中身が壊れていることがある (アセットを解決できないのに
         # ArtifactDB は存在する)。ログには出ずテストで初めて落ちるので、ここで実際に叩いて確かめる。
         run_check() {
@@ -406,18 +475,41 @@ runs:
         echo "::warning::Library の健全性検査に失敗しました。Library を破棄して作り直します。"
         # Unity 本体が終了しても子プロセス (AssetImportWorker / ShaderCompiler / ILPP 等) が Library へ書き続け、
         # rm が "Directory not empty" で落ちることがある。この作業ツリーを掴むプロセスを止め、消えるまで数回やり直す
-        pkill -f -- "$GITHUB_WORKSPACE" || true
+        kill_workspace_processes() {
+          case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+              # Windows には pkill が無く、コマンドラインで作業ツリーを掴むプロセスも特定しづらい。
+              # このランナーは Unity 専用のため、Unity 関連プロセスをまとめて止める。
+              # Git Bash から Windows の /F を渡すときは MSYS のパス変換を避けるため //F と書く。
+              taskkill //F //IM Unity.exe //T >/dev/null 2>&1 || true
+              taskkill //F //IM UnityShaderCompiler.exe //T >/dev/null 2>&1 || true
+              taskkill //F //IM Unity.ILPP.Runner.exe //T >/dev/null 2>&1 || true
+              taskkill //F //IM UnityPackageManager.exe //T >/dev/null 2>&1 || true
+              ;;
+            *)
+              pkill -f -- "$GITHUB_WORKSPACE" || true
+              ;;
+          esac
+        }
+        kill_workspace_processes
         for attempt in 1 2 3 4 5; do
           if rm -rf "$GITHUB_WORKSPACE/Library" 2>/dev/null; then
             break
           fi
           echo "Library の削除に失敗 (試行 $attempt)。書き込み中のプロセスを待って再試行する"
           sleep 5
-          pkill -f -- "$GITHUB_WORKSPACE" || true
+          kill_workspace_processes
         done
         if [ -e "$GITHUB_WORKSPACE/Library" ]; then
           echo "::error::Library を削除できません。この作業ツリーを掴んでいるプロセスを確認してください。"
-          ps -axo pid,command | grep -F -- "$GITHUB_WORKSPACE" | grep -v grep || true
+          case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+              tasklist //FI "IMAGENAME eq Unity.exe" || true
+              ;;
+            *)
+              ps -axo pid,command | grep -F -- "$GITHUB_WORKSPACE" | grep -v grep || true
+              ;;
+          esac
           exit 1
         fi
 

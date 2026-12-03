@@ -108,17 +108,29 @@ jobs:
           library-health-check-method: ${{ inputs.library-health-check-method }}
 
       # self-hosted は workspace が残るため、前回 run の診断が今回の artifact に混ざらないよう先に消す
+      # shell は明示する。Windows の既定 (pwsh) では下の bash 構文が動かず、
+      # setup の最初のステップで Git Bash を PATH 先頭へ足してあるため bash で Git Bash が選ばれる。
       - name: Clean extra diagnostics path
         if: ${{ inputs.extra-artifact-path != '' }}
+        shell: bash
         run: rm -rf "${{ inputs.extra-artifact-path }}"
 
       - name: Run Unity tests
         timeout-minutes: ${{ inputs.test-timeout-minutes }}
+        shell: bash
         env:
           UNITY_PATH: ${{ steps.setup.outputs.unity-path }}
           NOGRAPHICS: ${{ inputs.nographics }}
           TEST_FILTER: ${{ inputs.test-filter }}
         run: |
+          # Windows (Git Bash) ではパスがバックスラッシュ区切りのため Unix 形式へ寄せる。
+          # ネイティブ exe (Unity) へ渡す引数は MSYS が自動で Windows 形式へ変換する。
+          if command -v cygpath >/dev/null 2>&1; then
+            GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+            if [ -n "${RUNNER_TEMP:-}" ]; then
+              RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP")
+            fi
+          fi
           # パッケージ解決済みの状態でテストを実行する。
           # -runTests は終了コード 0=成功, 2=テスト失敗, それ以外=エラー として返す。
           mkdir -p "$(dirname "$TEST_RESULTS_PATH")"
@@ -179,13 +191,26 @@ jobs:
 
       - name: Kill leftover Unity processes
         if: always()
+        shell: bash
         run: |
           # runner はキャンセル / timeout でステップの bash を止めるが孫の Unity は残り、次の run が同じ projectPath で hang する
-          PIDS=$(pgrep -f -- "-projectPath $GITHUB_WORKSPACE( |$)" || true)
-          if [ -n "$PIDS" ]; then
-            echo "::warning::Killing leftover Unity processes: $PIDS"
-            kill -9 $PIDS || true
-          fi
+          case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+              # Windows には pgrep / pkill が無い。このランナーは Unity 専用のため
+              # Unity.exe とその子プロセスを taskkill で止める (//F は Git Bash のパス変換回避)。
+              echo "::warning::Killing leftover Unity processes (taskkill)"
+              taskkill //F //IM Unity.exe //T >/dev/null 2>&1 || true
+              taskkill //F //IM UnityShaderCompiler.exe //T >/dev/null 2>&1 || true
+              taskkill //F //IM Unity.ILPP.Runner.exe //T >/dev/null 2>&1 || true
+              ;;
+            *)
+              PIDS=$(pgrep -f -- "-projectPath $GITHUB_WORKSPACE( |$)" || true)
+              if [ -n "$PIDS" ]; then
+                echo "::warning::Killing leftover Unity processes: $PIDS"
+                kill -9 $PIDS || true
+              fi
+              ;;
+          esac
 
       - name: Upload extra diagnostics
         uses: actions/upload-artifact@v4
