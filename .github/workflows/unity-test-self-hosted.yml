@@ -108,17 +108,29 @@ jobs:
           library-health-check-method: ${{ inputs.library-health-check-method }}
 
       # self-hosted は workspace が残るため、前回 run の診断が今回の artifact に混ざらないよう先に消す
+      # shell は明示する。Windows の既定 (pwsh) では下の bash 構文が動かず、
+      # setup の最初のステップで Git Bash を PATH 先頭へ足してあるため bash で Git Bash が選ばれる。
       - name: Clean extra diagnostics path
         if: ${{ inputs.extra-artifact-path != '' }}
+        shell: bash
         run: rm -rf "${{ inputs.extra-artifact-path }}"
 
       - name: Run Unity tests
         timeout-minutes: ${{ inputs.test-timeout-minutes }}
+        shell: bash
         env:
           UNITY_PATH: ${{ steps.setup.outputs.unity-path }}
           NOGRAPHICS: ${{ inputs.nographics }}
           TEST_FILTER: ${{ inputs.test-filter }}
         run: |
+          # Windows (Git Bash) ではパスがバックスラッシュ区切りのため Unix 形式へ寄せる。
+          # ネイティブ exe (Unity) へ渡す引数は MSYS が自動で Windows 形式へ変換する。
+          if command -v cygpath >/dev/null 2>&1; then
+            GITHUB_WORKSPACE=$(cygpath -u "$GITHUB_WORKSPACE")
+            if [ -n "${RUNNER_TEMP:-}" ]; then
+              RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP")
+            fi
+          fi
           # パッケージ解決済みの状態でテストを実行する。
           # -runTests は終了コード 0=成功, 2=テスト失敗, それ以外=エラー として返す。
           mkdir -p "$(dirname "$TEST_RESULTS_PATH")"
@@ -160,6 +172,27 @@ jobs:
             -logFile "$UNITY_LOG" </dev/null >/dev/null 2>&1 || EXIT_CODE=$?
           cat "$UNITY_LOG"
 
+          # Windows では、テスト完了後の IPostBuildCleanup の AssetDatabase.Refresh が
+          # PackageCache 内の meta 不整合 (例: AGENTS.md に .meta が無い) を Error ログにし、
+          # テストが全通過でも Unity が exit code 3 (RunError) を返すことがある。
+          # 結果 XML (run の前に消してあるため今回の run のもの) が全通過を示す場合に限り、
+          # Windows での exit code 3 を成功として扱う。macOS の判定は従来通り変えない。
+          if [ "$EXIT_CODE" -eq 3 ]; then
+            case "$(uname -s)" in
+              MINGW*|MSYS*|CYGWIN*)
+                RESULTS_FILE="$GITHUB_WORKSPACE/$TEST_RESULTS_PATH"
+                if [ -f "$RESULTS_FILE" ]; then
+                  FAILED_COUNT=$(grep -o 'failed="[0-9]*"' "$RESULTS_FILE" | head -1 | grep -o '[0-9]*' || true)
+                  TOTAL_COUNT=$(grep -o 'total="[0-9]*"' "$RESULTS_FILE" | head -1 | grep -o '[0-9]*' || true)
+                  if [ "$FAILED_COUNT" = "0" ] && [ -n "$TOTAL_COUNT" ] && [ "$TOTAL_COUNT" != "0" ]; then
+                    echo "::warning::Unity exited with code 3 (RunError) but all ${TOTAL_COUNT} tests passed per results.xml. Treating as success on Windows."
+                    EXIT_CODE=0
+                  fi
+                fi
+                ;;
+            esac
+          fi
+
           if [ "$EXIT_CODE" -eq 0 ]; then
             echo "All tests passed."
           elif [ "$EXIT_CODE" -eq 2 ]; then
@@ -179,13 +212,28 @@ jobs:
 
       - name: Kill leftover Unity processes
         if: always()
+        shell: bash
         run: |
           # runner はキャンセル / timeout でステップの bash を止めるが孫の Unity は残り、次の run が同じ projectPath で hang する
-          PIDS=$(pgrep -f -- "-projectPath $GITHUB_WORKSPACE( |$)" || true)
-          if [ -n "$PIDS" ]; then
-            echo "::warning::Killing leftover Unity processes: $PIDS"
-            kill -9 $PIDS || true
-          fi
+          case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+              # Windows には pgrep / pkill が無い。同じマシンに複数のランナーがいて
+              # 別ジョブの Unity が並行して走ることがあるため、Unity.exe 全体ではなく
+              # macOS 側と同じく、この作業ツリーを掴む Unity だけを対象にする。
+              # コマンドラインにワークスペースのパスを含む Unity.exe を探し、
+              # そのプロセスツリー (ShaderCompiler / ILPP 等の子を含む) を taskkill で止める。
+              echo "::warning::Killing leftover Unity processes for this workspace (scoped taskkill)"
+              WS_WIN=$(cygpath -w "$GITHUB_WORKSPACE")
+              powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name='Unity.exe'\" | Where-Object { \$_.CommandLine -and \$_.CommandLine.Contains('$WS_WIN') } | ForEach-Object { taskkill /F /T /PID \$_.ProcessId | Out-Null }" || true
+              ;;
+            *)
+              PIDS=$(pgrep -f -- "-projectPath $GITHUB_WORKSPACE( |$)" || true)
+              if [ -n "$PIDS" ]; then
+                echo "::warning::Killing leftover Unity processes: $PIDS"
+                kill -9 $PIDS || true
+              fi
+              ;;
+          esac
 
       - name: Upload extra diagnostics
         uses: actions/upload-artifact@v4
