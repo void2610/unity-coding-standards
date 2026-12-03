@@ -172,6 +172,27 @@ jobs:
             -logFile "$UNITY_LOG" </dev/null >/dev/null 2>&1 || EXIT_CODE=$?
           cat "$UNITY_LOG"
 
+          # Windows では、テスト完了後の IPostBuildCleanup の AssetDatabase.Refresh が
+          # PackageCache 内の meta 不整合 (例: AGENTS.md に .meta が無い) を Error ログにし、
+          # テストが全通過でも Unity が exit code 3 (RunError) を返すことがある。
+          # 結果 XML (run の前に消してあるため今回の run のもの) が全通過を示す場合に限り、
+          # Windows での exit code 3 を成功として扱う。macOS の判定は従来通り変えない。
+          if [ "$EXIT_CODE" -eq 3 ]; then
+            case "$(uname -s)" in
+              MINGW*|MSYS*|CYGWIN*)
+                RESULTS_FILE="$GITHUB_WORKSPACE/$TEST_RESULTS_PATH"
+                if [ -f "$RESULTS_FILE" ]; then
+                  FAILED_COUNT=$(grep -o 'failed="[0-9]*"' "$RESULTS_FILE" | head -1 | grep -o '[0-9]*' || true)
+                  TOTAL_COUNT=$(grep -o 'total="[0-9]*"' "$RESULTS_FILE" | head -1 | grep -o '[0-9]*' || true)
+                  if [ "$FAILED_COUNT" = "0" ] && [ -n "$TOTAL_COUNT" ] && [ "$TOTAL_COUNT" != "0" ]; then
+                    echo "::warning::Unity exited with code 3 (RunError) but all ${TOTAL_COUNT} tests passed per results.xml. Treating as success on Windows."
+                    EXIT_CODE=0
+                  fi
+                fi
+                ;;
+            esac
+          fi
+
           if [ "$EXIT_CODE" -eq 0 ]; then
             echo "All tests passed."
           elif [ "$EXIT_CODE" -eq 2 ]; then
