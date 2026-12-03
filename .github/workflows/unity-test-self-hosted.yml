@@ -100,7 +100,7 @@ jobs:
     steps:
       - name: Setup Unity project
         id: setup
-        uses: void2610/unity-coding-standards/.github/actions/setup-unity-project@main
+        uses: void2610/unity-coding-standards/.github/actions/setup-unity-project@work/tsk_8e382e9e007446e8
         with:
           unity-version: ${{ inputs.unity-version }}
           nuget-restore-method: ${{ inputs.nuget-restore-method }}
