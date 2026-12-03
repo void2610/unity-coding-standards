@@ -53,6 +53,24 @@ runs:
         "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
         "C:\Program Files\Git\usr\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+    - name: Restore symlink placeholders on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        # 前回 run でジャンクション化したディレクトリ symlink が残っていると、
+        # 次回 checkout がプレースホルダファイルへ戻せず失敗する。checkout の前に
+        # ジャンクションを外し、index の blob (リンク先パス文字列) へ戻しておく。
+        # 初回 run では .git 自体が無いため、その場合は何もしない。
+        if [ -d .git ]; then
+          git ls-files -s | awk '$1 == 120000 {print $2, $4}' | while IFS= read -r sha link; do
+            if [ -d "$link" ] && [ ! -L "$link" ]; then
+              # ジャンクションは rmdir で外す (リンク先の中身は消えない)。
+              cmd //c rmdir "$(cygpath -w "$link")"
+              git cat-file blob "$sha" > "$link"
+            fi
+          done
+        fi
+
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
@@ -62,6 +80,36 @@ runs:
         # セルフホストランナーでは Library/ や Assets/Packages/ 等の
         # git 管理外ファイルをビルドキャッシュとして保持するため clean を無効にする。
         clean: false
+
+    - name: Materialize symlinks on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        # Windows の git は既定 (core.symlinks=false) では symlink を実体化せず、
+        # リンク先パスを書いただけのテキストファイルになる。そのままだと
+        # Assets/Scripts/Utils や SettingsSystem のソースが Unity から見えず、
+        # Void2610.UnityTemplate / SettingsSystem が無いというコンパイルエラーで全滅する。
+        # index で mode 120000 のものを、ディレクトリはジャンクション (管理者権限不要)、
+        # ファイルはコピーで実体化する。
+        git ls-files -s | awk '$1 == 120000 {print $4}' | while IFS= read -r link; do
+          # 既に実 symlink として展開されているものは触らない
+          if [ -L "$link" ]; then
+            continue
+          fi
+          [ -f "$link" ] || continue
+          target=$(tr -d '\r\n' < "$link")
+          target_abs=$(realpath -m "$(dirname "$link")/$target")
+          if [ -d "$target_abs" ]; then
+            rm -f "$link"
+            cmd //c mklink //J "$(cygpath -w "$link")" "$(cygpath -w "$target_abs")"
+            echo "junction: $link -> $target_abs"
+          elif [ -f "$target_abs" ]; then
+            cp -f "$target_abs" "$link.tmp" && mv -f "$link.tmp" "$link"
+            echo "copy: $link -> $target_abs"
+          else
+            echo "::warning::symlink のリンク先が見つかりません: $link -> $target"
+          fi
+        done
 
     - name: Repair LFS files
       shell: bash
