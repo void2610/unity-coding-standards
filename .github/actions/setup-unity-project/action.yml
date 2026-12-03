@@ -537,13 +537,12 @@ runs:
         kill_workspace_processes() {
           case "$(uname -s)" in
             MINGW*|MSYS*|CYGWIN*)
-              # Windows には pkill が無く、コマンドラインで作業ツリーを掴むプロセスも特定しづらい。
-              # このランナーは Unity 専用のため、Unity 関連プロセスをまとめて止める。
-              # Git Bash から Windows の /F を渡すときは MSYS のパス変換を避けるため //F と書く。
-              taskkill //F //IM Unity.exe //T >/dev/null 2>&1 || true
-              taskkill //F //IM UnityShaderCompiler.exe //T >/dev/null 2>&1 || true
-              taskkill //F //IM Unity.ILPP.Runner.exe //T >/dev/null 2>&1 || true
-              taskkill //F //IM UnityPackageManager.exe //T >/dev/null 2>&1 || true
+              # Windows には pkill が無い。同じマシンに複数のランナーがいて別ジョブの
+              # Unity が並行して走ることがあるため、Unity.exe 全体ではなく、この作業
+              # ツリーを掴む Unity だけを対象にする。コマンドラインにワークスペースの
+              # パスを含む Unity.exe を探し、そのプロセスツリーを taskkill で止める。
+              WS_WIN=$(cygpath -w "$GITHUB_WORKSPACE")
+              powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name='Unity.exe'\" | Where-Object { \$_.CommandLine -and \$_.CommandLine.Contains('$WS_WIN') } | ForEach-Object { taskkill /F /T /PID \$_.ProcessId | Out-Null }" >/dev/null 2>&1 || true
               ;;
             *)
               pkill -f -- "$GITHUB_WORKSPACE" || true

@@ -217,12 +217,14 @@ jobs:
           # runner はキャンセル / timeout でステップの bash を止めるが孫の Unity は残り、次の run が同じ projectPath で hang する
           case "$(uname -s)" in
             MINGW*|MSYS*|CYGWIN*)
-              # Windows には pgrep / pkill が無い。このランナーは Unity 専用のため
-              # Unity.exe とその子プロセスを taskkill で止める (//F は Git Bash のパス変換回避)。
-              echo "::warning::Killing leftover Unity processes (taskkill)"
-              taskkill //F //IM Unity.exe //T >/dev/null 2>&1 || true
-              taskkill //F //IM UnityShaderCompiler.exe //T >/dev/null 2>&1 || true
-              taskkill //F //IM Unity.ILPP.Runner.exe //T >/dev/null 2>&1 || true
+              # Windows には pgrep / pkill が無い。同じマシンに複数のランナーがいて
+              # 別ジョブの Unity が並行して走ることがあるため、Unity.exe 全体ではなく
+              # macOS 側と同じく、この作業ツリーを掴む Unity だけを対象にする。
+              # コマンドラインにワークスペースのパスを含む Unity.exe を探し、
+              # そのプロセスツリー (ShaderCompiler / ILPP 等の子を含む) を taskkill で止める。
+              echo "::warning::Killing leftover Unity processes for this workspace (scoped taskkill)"
+              WS_WIN=$(cygpath -w "$GITHUB_WORKSPACE")
+              powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name='Unity.exe'\" | Where-Object { \$_.CommandLine -and \$_.CommandLine.Contains('$WS_WIN') } | ForEach-Object { taskkill /F /T /PID \$_.ProcessId | Out-Null }" || true
               ;;
             *)
               PIDS=$(pgrep -f -- "-projectPath $GITHUB_WORKSPACE( |$)" || true)
