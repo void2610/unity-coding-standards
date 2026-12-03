@@ -105,8 +105,19 @@ runs:
       # .NET SDK が常駐していないため、ここで明示的に入れる。
       # format-check ワークフローが書き出した global.json (rollForward=disable, 8.0.123)
       # がワークスペースに残り得るため、それに揃えて 8.0.123 を install する。
-      if: inputs.nuget-restore-method != ''
+      if: inputs.nuget-restore-method != '' && runner.os != 'Windows'
       uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.123
+
+    - name: Setup .NET SDK (Windows)
+      # Windows の既定の導入先 C:\Program Files\dotnet は管理者権限が要り、
+      # 通常ユーザーで動くランナーでは setup-dotnet が書き込めずに失敗する。
+      # 導入先を runner の tool cache (ユーザー書き込み可) へ逃がす。
+      if: inputs.nuget-restore-method != '' && runner.os == 'Windows'
+      uses: actions/setup-dotnet@v4
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}\dotnet
       with:
         dotnet-version: 8.0.123
 
