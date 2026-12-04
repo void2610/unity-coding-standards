@@ -73,6 +73,14 @@ runs:
           unzip -o -q "$RUNNER_TEMP/steamcmd.zip" -d "$STEAMCMD_DIR"
           rm -f "$RUNNER_TEMP/steamcmd.zip"
         fi
+        # Windows の steamcmd.exe は初回やクライアント更新時に自己更新して exit code 7 で抜け、
+        # 続けて渡したコマンドを実行しない。ここで一度 +quit だけ流して更新を済ませておく。
+        STATUS=0
+        "$STEAMCMD_DIR/steamcmd.exe" +quit || STATUS=$?
+        if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 7 ]; then
+          echo "::error::steamcmd の自己更新に失敗しました (exit code $STATUS)"
+          exit "$STATUS"
+        fi
         echo "STEAMCMD=$STEAMCMD_DIR/steamcmd.exe" >> "$GITHUB_ENV"
         echo "STEAM_CONFIG_DIR=$STEAMCMD_DIR/config" >> "$GITHUB_ENV"
 
