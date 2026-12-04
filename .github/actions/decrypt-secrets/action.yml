@@ -29,6 +29,25 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Install sops on Windows
+      # macOS の self-hosted ランナーは sops を常駐させているが、Windows のランナーには無いため
+      # 版と sha256 を固定した公式のバイナリを runner の tool cache に置いて PATH へ足す。
+      if: runner.os == 'Windows'
+      shell: bash
+      env:
+        SOPS_VERSION: v3.13.3
+        SOPS_SHA256: a4a9a398858fe8b2ef72d9686d930bf7c5cece9be74ad83ac3b53cfdd70e6b1c
+      run: |
+        SOPS_DIR="$(cygpath -u "$RUNNER_TOOL_CACHE")/sops/$SOPS_VERSION"
+        if [ ! -f "$SOPS_DIR/sops.exe" ]; then
+          mkdir -p "$SOPS_DIR"
+          curl -sSfL -o "$SOPS_DIR/sops.exe.tmp" \
+            "https://github.com/getsops/sops/releases/download/${SOPS_VERSION}/sops-${SOPS_VERSION}.amd64.exe"
+          echo "$SOPS_SHA256  $SOPS_DIR/sops.exe.tmp" | sha256sum -c -
+          mv -f "$SOPS_DIR/sops.exe.tmp" "$SOPS_DIR/sops.exe"
+        fi
+        cygpath -w "$SOPS_DIR" >> "$GITHUB_PATH"
+
     - name: Decrypt secrets
       id: decrypt
       shell: bash

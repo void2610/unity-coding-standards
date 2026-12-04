@@ -70,6 +70,12 @@ jobs:
     timeout-minutes: 90
     env:
       UNITY_VERSION: ${{ inputs.unity-version }}
+    # Windows ランナーの既定 (pwsh) では bash 構文が動かないため明示する。
+    # 値は macOS の既定 (shell 未指定時) と同じ "bash -e {0}" にして macOS の動きを変えない。
+    # Windows では setup の最初のステップが Git Bash を PATH 先頭へ足すので、WSL の bash ではなく Git Bash が選ばれる。
+    defaults:
+      run:
+        shell: bash -e {0}
     steps:
       - name: Setup Unity project
         id: setup
@@ -89,7 +95,8 @@ jobs:
             "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             | grep -v '\^{}' | head -n1 | sed 's|.*refs/tags/||')"
           base_version="${base_version:-0.0.0}"
-          date_jst="$(TZ=Asia/Tokyo date '+%Y/%m/%d %H:%M:%S')"
+          # Git Bash には zoneinfo が無く Asia/Tokyo が UTC になるため、POSIX 形式で JST を指定する
+          date_jst="$(TZ=JST-9 date '+%Y/%m/%d %H:%M:%S')"
           short_sha="$(echo "${GITHUB_SHA}" | cut -c1-7)"
           full_version="${base_version} ${date_jst} ${short_sha}"
           echo "buildVersion=${full_version}" >> "$GITHUB_OUTPUT"
@@ -104,6 +111,8 @@ jobs:
         run: |
           rm -f Temp/UnityLockfile
           # Unity が spawn する Licensing Client が stdio を継承したまま常駐し、パイプが閉じずステップが終わらなくなるためファイルへ書く
+          # Windows (Git Bash) では RUNNER_TEMP がバックスラッシュ区切りのため Unix 形式へ寄せる
+          if command -v cygpath >/dev/null 2>&1; then RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP"); fi
           LOG="$RUNNER_TEMP/unity-build-windows.log"
           STATUS=0
           "$UNITY_PATH" \
@@ -126,6 +135,7 @@ jobs:
         run: |
           rm -f Temp/UnityLockfile
           # Windows ビルドと同じく Licensing Client の stdio 継承対策でファイルへ書く
+          if command -v cygpath >/dev/null 2>&1; then RUNNER_TEMP=$(cygpath -u "$RUNNER_TEMP"); fi
           LOG="$RUNNER_TEMP/unity-build-mac.log"
           STATUS=0
           "$UNITY_PATH" \

@@ -1,8 +1,8 @@
 name: Steamcmd Deploy
 description: |
-  self-hosted macOS ランナー上で steamcmd を直接実行し、Steam にビルドを
+  self-hosted の macOS / Windows ランナー上で steamcmd を直接実行し、Steam にビルドを
   アップロードする。game-ci/steam-deploy は Linux 専用の Docker action の
-  ため macOS self-hosted では動かない。
+  ため self-hosted では動かない。Windows では Git Bash (shell: bash) で動かす前提。
   depot ID は appId+1 (Windows) / appId+2 (Mac) の連番前提で VDF を生成する。
 
 inputs:
@@ -40,6 +40,7 @@ runs:
   using: composite
   steps:
     - name: Install steamcmd
+      if: runner.os != 'Windows'
       shell: bash
       run: |
         # 以前のジョブでインストール済みなら再利用する。
@@ -60,13 +61,29 @@ runs:
           fi
         fi
 
+    - name: Install steamcmd (Windows)
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        # 以前のジョブでインストール済みなら再利用する。設定 (config/config.vdf) も steamcmd の置き場の下に持つ。
+        STEAMCMD_DIR="$HOME/.steamcmd"
+        if [ ! -f "$STEAMCMD_DIR/steamcmd.exe" ]; then
+          mkdir -p "$STEAMCMD_DIR"
+          curl -sSfL -o "$RUNNER_TEMP/steamcmd.zip" https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip
+          unzip -o -q "$RUNNER_TEMP/steamcmd.zip" -d "$STEAMCMD_DIR"
+          rm -f "$RUNNER_TEMP/steamcmd.zip"
+        fi
+        echo "STEAMCMD=$STEAMCMD_DIR/steamcmd.exe" >> "$GITHUB_ENV"
+        echo "STEAM_CONFIG_DIR=$STEAMCMD_DIR/config" >> "$GITHUB_ENV"
+
     - name: Restore Steam config
       shell: bash
       env:
         CONFIG_VDF: ${{ inputs.config-vdf }}
       run: |
         # 2FA を回避するため、事前取得済みの config.vdf を復元する。
-        STEAM_CONFIG_DIR="$HOME/Library/Application Support/Steam/config"
+        # 置き場は OS で違う。Windows は steamcmd の置き場の下 (Install steamcmd (Windows) が STEAM_CONFIG_DIR を渡す)。
+        STEAM_CONFIG_DIR="${STEAM_CONFIG_DIR:-$HOME/Library/Application Support/Steam/config}"
         mkdir -p "$STEAM_CONFIG_DIR"
         echo "$CONFIG_VDF" | base64 -d > "$STEAM_CONFIG_DIR/config.vdf"
         chmod 600 "$STEAM_CONFIG_DIR/config.vdf"
@@ -84,6 +101,11 @@ runs:
       run: |
         # app_build.vdf と depot_build_*.vdf を $RUNNER_TEMP/steamworks に生成する。
         WORK_DIR="$RUNNER_TEMP/steamworks"
+        # Windows (Git Bash) では steamcmd.exe に渡すパスを C:/... 形式にする。
+        # VDF の文字列ではバックスラッシュがエスケープとして読まれるため、区切りはスラッシュにそろえる。
+        if command -v cygpath >/dev/null 2>&1; then
+          WORK_DIR=$(cygpath -m "$WORK_DIR")
+        fi
         rm -rf "$WORK_DIR"
         mkdir -p "$WORK_DIR"
 
@@ -117,6 +139,9 @@ runs:
 
         # contentroot は absolute path にする。GITHUB_WORKSPACE 配下の相対パスを解決。
         CONTENT_ROOT="$(cd "$GITHUB_WORKSPACE" && cd "$ROOT_PATH" && pwd)"
+        if command -v cygpath >/dev/null 2>&1; then
+          CONTENT_ROOT=$(cygpath -m "$CONTENT_ROOT")
+        fi
 
         cat > "$WORK_DIR/app_build.vdf" <<EOF
         "appbuild"
