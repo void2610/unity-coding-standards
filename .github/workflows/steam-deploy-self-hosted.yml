@@ -79,7 +79,7 @@ jobs:
     steps:
       - name: Setup Unity project
         id: setup
-        uses: void2610/unity-coding-standards/.github/actions/setup-unity-project@main
+        uses: void2610/unity-coding-standards/.github/actions/setup-unity-project@work/tsk_db54f56de5e9450d
         with:
           unity-version: ${{ inputs.unity-version }}
           nuget-restore-method: ${{ inputs.nuget-restore-method }}
@@ -151,12 +151,12 @@ jobs:
 
       - name: Decrypt secrets
         id: secrets
-        uses: void2610/unity-coding-standards/.github/actions/decrypt-secrets@main
+        uses: void2610/unity-coding-standards/.github/actions/decrypt-secrets@work/tsk_db54f56de5e9450d
         with:
           sops-age-key: ${{ secrets.SOPS_AGE_KEY }}
 
       - name: Deploy to Steam
-        uses: void2610/unity-coding-standards/.github/actions/steamcmd-deploy@main
+        uses: void2610/unity-coding-standards/.github/actions/steamcmd-deploy@work/tsk_db54f56de5e9450d
         with:
           username: ${{ steps.secrets.outputs.steam-username }}
           config-vdf: ${{ steps.secrets.outputs.steam-config-vdf }}
