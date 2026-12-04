@@ -160,6 +160,7 @@ jobs:
         with:
           username: ${{ steps.secrets.outputs.steam-username }}
           config-vdf: ${{ steps.secrets.outputs.steam-config-vdf }}
+          config-vdf-windows: ${{ steps.secrets.outputs.steam-config-vdf-windows }}
           app-id: ${{ secrets.STEAM_APP_ID }}
           root-path: ${{ inputs.root-path }}
           windows-depot-name: ${{ inputs.windows-depot-name }}

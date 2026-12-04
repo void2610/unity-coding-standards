@@ -10,8 +10,15 @@ inputs:
     description: "Steam ユーザー名"
     required: true
   config-vdf:
-    description: "2FA 済み config.vdf の base64 文字列。Steamworks の Build Account で取得"
+    description: "2FA 済み config.vdf の base64 文字列。Steamworks の Build Account で取得。macOS のランナーで使う"
     required: true
+  config-vdf-windows:
+    description: |
+      Windows の steamcmd でログインして作った config.vdf の base64 文字列。Windows のランナーではこちらだけを使う。
+      Mac で作った config.vdf の保存済みログインは Windows の steamcmd では通らない (ERROR (License expired)) ため別に持つ。
+      Windows で空なら config-vdf へは戻さずに失敗する
+    required: false
+    default: ""
   app-id:
     description: "Steam App ID。depot ID は appId+1 / appId+2 を自動採番"
     required: true
@@ -87,8 +94,13 @@ runs:
     - name: Restore Steam config
       shell: bash
       env:
-        CONFIG_VDF: ${{ inputs.config-vdf }}
+        CONFIG_VDF: ${{ runner.os == 'Windows' && inputs.config-vdf-windows || inputs.config-vdf }}
       run: |
+        # Windows で Windows 用の config.vdf が無いときは、Mac 用へ戻さずにはっきり落とす (戻してもログインで落ちるだけで原因が見えにくい)
+        if [ -z "$CONFIG_VDF" ]; then
+          echo "::error::config.vdf が空です (Windows では config-vdf-windows、secrets/ci.yaml の steam_config_vdf_windows が要る)"
+          exit 1
+        fi
         # 2FA を回避するため、事前取得済みの config.vdf を復元する。
         # 置き場は OS で違う。Windows は steamcmd の置き場の下 (Install steamcmd (Windows) が STEAM_CONFIG_DIR を渡す)。
         STEAM_CONFIG_DIR="${STEAM_CONFIG_DIR:-$HOME/Library/Application Support/Steam/config}"

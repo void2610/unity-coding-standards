@@ -43,3 +43,19 @@ reusable workflow の内部で共通化されているビルディングブロ�
 - [`unity-webgl-build/action.yml`](unity-webgl-build/action.yml)
 - [`decrypt-secrets/action.yml`](decrypt-secrets/action.yml)
 - [`notify-discord/action.yml`](notify-discord/action.yml)
+
+## Steam の config.vdf (steamcmd-deploy)
+
+steamcmd は保存済みのログイン (config.vdf) で 2FA を避ける。Mac で作った config.vdf は Windows の steamcmd では通らない (`ERROR (License expired)`) ため、`secrets/ci.yaml` に OS ごとに持ち、`steamcmd-deploy` がランナーの OS で選ぶ。Windows で `steam_config_vdf_windows` が空なら Mac 用へは戻さずに失敗する。
+
+| キー | 使うランナー | 作る場所 |
+|---|---|---|
+| `steam_config_vdf` | macOS (m1 / m5) | Mac の steamcmd (`~/Library/Application Support/Steam/config/config.vdf`) |
+| `steam_config_vdf_windows` | Windows (w1) | w1 の steamcmd (`C:\Users\<user>\.steamcmd\config\config.vdf`) |
+
+Windows 用の作り方 (w1 で):
+
+1. `C:\Users\<user>\.steamcmd\steamcmd.exe +login <ビルド用アカウント> +quit` を対話で流し、パスワードと Steam Guard のコードを入れる
+2. できた `C:\Users\<user>\.steamcmd\config\config.vdf` を base64 にして、age の秘密鍵を持つ環境で暗号化して入れる (このリポジトリの root で):
+   `sops set secrets/ci.yaml '["steam_config_vdf_windows"]' "\"$(base64 -w0 /path/to/config.vdf)\""`
+3. `sops -d --extract '["steam_config_vdf_windows"]' secrets/ci.yaml | base64 -d | cmp - /path/to/config.vdf` で戻せることを確かめてコミットする
