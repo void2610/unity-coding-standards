@@ -1,0 +1,4 @@
+# シェルスクリプトは常に LF で取り出す。
+# Windows の git や、/mnt/c の clone に core.autocrlf=true を掛けた WSL の git は CRLF で取り出すため、
+# shebang が "bash\r" になって WSL から実行できない (w1 で scripts/run-format.sh が起動しなかった)
+*.sh text eol=lf
