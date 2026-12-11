@@ -238,6 +238,7 @@ jobs:
       - name: Upload extra diagnostics
         uses: actions/upload-artifact@v4
         if: ${{ always() && inputs.extra-artifact-path != '' }}
+        timeout-minutes: 10
         with:
           name: ${{ inputs.artifact-name }}-diagnostics
           path: ${{ inputs.extra-artifact-path }}
@@ -246,6 +247,7 @@ jobs:
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
+        timeout-minutes: 10
         with:
           name: ${{ inputs.artifact-name }}
           path: ${{ env.TEST_RESULTS_PATH }}
