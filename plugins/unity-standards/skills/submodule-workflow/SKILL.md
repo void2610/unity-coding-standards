@@ -1,6 +1,6 @@
 ---
 name: submodule-workflow
-description: 自作ライブラリ (submodule 型: my-unity-utils / my-unity-settings / unity-coding-standards 等、UPM git パッケージ型: liminal-palette / cinematic-effect / novel-kit / noema 等) を修正するときの Git 運用方針。submodule 側には PR を作らず main へ直接マージし、PR は利用側プロジェクトの submodule ポインタ更新として出す。ブランチの切り方、コミット・マージ・ポインタ更新の順序、巻き込み禁止ルール、reusable workflow (@main 参照) の反映タイミングを定める。ライブラリと本体の 2 リポジトリにまたがる変更を扱うときに必ず参照する。
+description: '自作ライブラリ (submodule 型: my-unity-utils / my-unity-settings / unity-coding-standards 等、UPM git パッケージ型: liminal-palette / cinematic-effect / novel-kit / noema 等) を修正するときの Git 運用方針。submodule 側には PR を作らず main へ直接マージし、PR は利用側プロジェクトの submodule ポインタ更新として出す。ブランチの切り方、コミット・マージ・ポインタ更新の順序、巻き込み禁止ルール、reusable workflow (@main 参照) の反映タイミングを定める。ライブラリと本体の 2 リポジトリにまたがる変更を扱うときに必ず参照する。'
 ---
 
 # submodule 運用方針
