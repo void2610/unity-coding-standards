@@ -106,6 +106,8 @@ CI では次のように検証モードで実行できます。
 
 skill の実体は [`plugins/unity-standards/skills/`](plugins/unity-standards/skills/) にあります。
 
+Codex の `.agents/skills` はこのディレクトリへの相対リンクです。共通スキルの編集は Claude Code プラグイン側で行います。CI の編集方針も `.github/CLAUDE.md` を正本とし、同じ場所の `AGENTS.md` から参照します。
+
 > **注意 / 補足**
 > - `liminal-*` / `uloop-*` **skill そのもの**（`liminal-execute` 等）は `liminal-palette` パッケージ側に同梱・配布されるもので、このプラグインには **含めません**。このプラグインが配布するのは「それらをいつ・どう使うか」の運用ガイド skill です。パッケージ同梱 skill との二重配布・上書き衝突を避けるための切り分けです。
 > - Claude Code on the web（使い捨てコンテナ）には個人設定・プラグインが自動同期されない可能性があります。web でも確実に効かせたいプロジェクトは、リポジトリの `.claude/skills/` にコミットする方式との併用も検討してください。
