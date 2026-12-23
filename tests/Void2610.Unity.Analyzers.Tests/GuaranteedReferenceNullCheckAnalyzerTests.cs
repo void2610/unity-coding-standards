@@ -62,7 +62,7 @@ public class BattlePresenter
         }
 
         [Fact]
-        public Task 破棄の前の確認は対象外()
+        public Task 破棄済みかの確認は対象外()
         {
             return RuleTest.AnalyzeAsync<GuaranteedReferenceNullCheckAnalyzer>(@"
 public class Service
@@ -70,6 +70,11 @@ public class Service
     private RestView _view;
     public Service() { _view = Object.FindFirstObjectByType<RestView>(); }
     void Dispose() { if (_view) Object.Destroy(_view.gameObject); }
+    async Task Run()
+    {
+        try { await _view.PlayAsync(); }
+        finally { if (_view) _view.Hide(); }
+    }
 }");
         }
 

@@ -48,7 +48,7 @@ namespace Void2610.Unity.Analyzers
                 var symbol = context.SemanticModel.GetSymbolInfo(target).Symbol;
                 var isGuaranteed = symbol is IFieldSymbol field && field.Type.SpecialType != SpecialType.System_Boolean ? guaranteedFields.GetOrAdd(field, _ => IsGuaranteed(field))
                     : symbol is ILocalSymbol local && IsFoundLocal(local);
-                if (!isGuaranteed || GuardsDestroy(context.Node)) continue;
+                if (!isGuaranteed || GuardsLifetime(context.Node)) continue;
 
                 context.ReportDiagnostic(Diagnostic.Create(VUA1017, target.GetLocation(), symbol.Name));
             }
@@ -102,9 +102,11 @@ namespace Void2610.Unity.Analyzers
             return member != null && member.DescendantNodes().OfType<IdentifierNameSyntax>().Any(n => n.Identifier.Text == name && n.SpanStart < assignment.SpanStart);
         }
 
-        // 破棄済みかを見てから Destroy する形は、参照の有無ではなく寿命を確かめている
-        private static bool GuardsDestroy(SyntaxNode node)
+        // Destroy の前と、待ちが取り消された後に通る finally では、参照の有無ではなく破棄済みかを確かめている
+        private static bool GuardsLifetime(SyntaxNode node)
         {
+            if (node.FirstAncestorOrSelf<FinallyClauseSyntax>() != null) return true;
+
             var ifStatement = node.FirstAncestorOrSelf<IfStatementSyntax>();
             return ifStatement != null && ifStatement.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString().EndsWith("Destroy"));
         }
