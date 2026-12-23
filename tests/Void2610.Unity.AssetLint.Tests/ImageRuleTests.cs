@@ -30,6 +30,16 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 本体が消えた画像の縦横比は調べない()
+        {
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("Icon", prefab.Add("Root")), "Image", Simple);
+
+            using var project = new TempProject().AddOrphanMeta("Assets/Icon.png", SPRITE).Add("Assets/A.prefab", prefab);
+            Assert.Empty(project.Check("VUA6006"));
+        }
+
+        [Fact]
         public void 縦横で違う倍率も検出し_置いた側で枠を変えれば置いた側で検出()
         {
             var source = new PrefabText();

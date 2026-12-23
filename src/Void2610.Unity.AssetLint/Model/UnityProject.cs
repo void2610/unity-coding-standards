@@ -25,12 +25,13 @@ namespace Void2610.Unity.AssetLint.Model
         public UnityProject(string root)
         {
             _root = root;
-            var files = Directory.EnumerateFiles(Path.Combine(root, "Assets"), "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).ToList();
+            var files = Directory.EnumerateFiles(Path.Combine(root, "Assets"), "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).ToHashSet();
             AssetPaths = files.Where(path => HasExtension(path, ".prefab") || HasExtension(path, ".unity")).Order(StringComparer.Ordinal).ToList();
             foreach (var meta in files.Where(path => HasExtension(path, ".meta")))
             {
                 var path = meta[..^".meta".Length];
-                if (!Array.Exists(IndexedExtensions, extension => HasExtension(path, extension)) || FindGuid(meta) is not { } guid) continue;
+                // 本体が消えて .meta だけが残っていることがある
+                if (!files.Contains(path) || !Array.Exists(IndexedExtensions, extension => HasExtension(path, extension)) || FindGuid(meta) is not { } guid) continue;
 
                 _pathByGuid[guid] = path;
                 if (HasExtension(path, ".cs")) _scriptByTypeName[Path.GetFileNameWithoutExtension(path)] = path;

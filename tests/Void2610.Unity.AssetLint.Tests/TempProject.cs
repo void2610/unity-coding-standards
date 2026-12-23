@@ -34,6 +34,14 @@ namespace Void2610.Unity.AssetLint.Tests
             return this;
         }
 
+        /// <summary>本体の無い .meta だけを置く</summary>
+        public TempProject AddOrphanMeta(string path, string guid)
+        {
+            AddImage(path, 1, 1, guid);
+            File.Delete(Path.Combine(_root, path));
+            return this;
+        }
+
         /// <summary>そのルールの違反を「ファイル名 オブジェクト名」の形で返す</summary>
         public string[] Check(string ruleId)
         {
