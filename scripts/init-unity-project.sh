@@ -93,6 +93,10 @@ on:
     branches: [ main, develop ]
     paths:
       - 'Assets/Scripts/**/*.cs'
+      - 'Assets/Tests/**/*.cs'
+      - 'Assets/**/*.prefab'
+      - 'Assets/**/*.unity'
+      - 'Assets/**/.editorconfig'
       - '.editorconfig'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
@@ -103,6 +107,10 @@ on:
   pull_request:
     paths:
       - 'Assets/Scripts/**/*.cs'
+      - 'Assets/Tests/**/*.cs'
+      - 'Assets/**/*.prefab'
+      - 'Assets/**/*.unity'
+      - 'Assets/**/.editorconfig'
       - '.editorconfig'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'

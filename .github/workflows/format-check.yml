@@ -59,7 +59,11 @@ jobs:
         run: dotnet build unity-coding-standards/src/Void2610.Unity.Analyzers/Void2610.Unity.Analyzers.csproj -c Release
 
       - name: Run analyzer tests
-        run: dotnet test unity-coding-standards/tests/Void2610.Unity.Analyzers.Tests/Void2610.Unity.Analyzers.Tests.csproj -c Release --verbosity normal
+        # 呼び出し側の submodule が古い版でも動くよう、入っているテストだけを回す
+        run: |
+          for project in unity-coding-standards/tests/*/*.csproj; do
+            dotnet test "${project}" -c Release --verbosity normal
+          done
 
       - name: Print format diagnostics
         run: |
