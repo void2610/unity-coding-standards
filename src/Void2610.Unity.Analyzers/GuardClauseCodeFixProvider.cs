@@ -15,7 +15,7 @@ namespace Void2610.Unity.Analyzers
     public sealed class GuardClauseCodeFixProvider : CodeFixProvider
     {
         public override ImmutableArray<string> FixableDiagnosticIds =>
-            ImmutableArray.Create("VUA3004");
+            ImmutableArray.Create("VUA3004", "VUA3007");
 
         public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
@@ -30,7 +30,7 @@ namespace Void2610.Unity.Analyzers
 
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    "ガード節を1行に変換",
+                    "if を1行に変換",
                     ct => FixGuardClauseAsync(context.Document, ifStatement, ct),
                     nameof(GuardClauseCodeFixProvider)),
                 diagnostic);
@@ -40,7 +40,7 @@ namespace Void2610.Unity.Analyzers
             Document document, IfStatementSyntax ifStatement, CancellationToken cancellationToken)
         {
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-            var guardStatement = GuardClauseAnalyzer.GetGuardStatement(ifStatement);
+            var guardStatement = GuardClauseAnalyzer.GetGuardStatement(ifStatement) ?? SingleStatementIfAnalyzer.GetOnlyStatement(ifStatement);
             if (guardStatement == null) return document;
 
             var leadingTrivia = ifStatement.GetLeadingTrivia();

@@ -39,6 +39,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
 | VUA3005 | Style | Warning | 1 行に複数のメンバー宣言を置かない (自動修正で次の行へ移す) |
 | VUA3006 | Style | Warning | 同じ値を enum と比べる `if` が 3 つ以上続いたら `switch` にする |
+| VUA3007 | Style | Warning | `else` の無い 1 文だけの `if` は 1 行で書く（120 桁に収まるもの、自動修正あり） |
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
@@ -77,6 +78,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA3002 — メンバー宣言順序**: クラス内のメンバーは規定の順序（アクセシビリティ・種別ごと）で並べる。順序は `.editorconfig` / アナライザーの定義に従う。
 - **VUA3005 — 1 行に 1 メンバー**: 直前のメンバーと同じ行でメンバー宣言を始めない。行単位の置換や削除で改行ごと消えた連結 (`private int _a; private int _b;`) を拾う。`dotnet format whitespace` は宣言を行に分けないため、このルールで検出して自動修正する。
 - **VUA3006 — 同じ enum を比べる `if` は `switch` にする**: `else if` の連なりと、並んだ `if` のどちらも対象。2 つまでは `if` でよい。
+- **VUA3007 — 1 文だけの `if` は 1 行**: 1 行にして 120 桁を超えるものと、途中にコメントがあるものは対象外。
 - **VUA3009 — 生の制御文字を書かない**: NUL などが混ざると Git がバイナリとみなす。`"\0"` のようにエスケープで書く。
 
 ### Documentation

@@ -35,6 +35,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
 | VUA3005 | Style | Warning | 1 行に複数のメンバー宣言を置かない (自動修正で次の行へ移す) |
 | VUA3006 | Style | Warning | 同じ値を enum と比べる `if` が 3 つ以上続いたら `switch` にする |
+| VUA3007 | Style | Warning | `else` の無い 1 文だけの `if` は 1 行で書く（120 桁に収まるもの、自動修正あり） |
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
