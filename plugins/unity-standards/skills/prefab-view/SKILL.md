@@ -16,7 +16,7 @@ Unity の UI View を **最初から Prefab + SerializeField** で作るため�
 - コードで手続き的に UI GameObject を新規生成しない。Prefab に置いた既存オブジェクトを操作 (色・文字の差し替え / CanvasGroup の表示切替 / LitMotion で animate) するのは可。
 - **`Assets/Scripts/Utils/Core/Extensions/LitMotionExtensions.cs` に既存のアニメーション拡張メソッド群がある。View のアニメーション・表示演出はこのファイルを起点に考える** (フェード・スライド等、`CanvasGroup` / `Image` / `TextMeshProUGUI` / `SpriteRenderer` / `RectTransform` 等の拡張が揃っている)。新しい演出が要る場面では **まずこのファイルを grep してから** `LMotion.Create(...)` を書き始める (詳細は下「鉄則: 表示/非表示は CanvasGroup、アニメーションは LitMotion + Utils 拡張メソッド」)。
 
-ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6001` アンカー / `VUA6002` ピボット / `VUA6003` 根の大きさ / `VUA6004` Canvas / `VUA6005` 文字の自動サイズ)。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
+ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6001`〜`VUA6032`、一覧は `unity-coding-standards` スキル)。組み終えたら必ず走らせる。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
 
 ## 中核の設計判断: 固定要素 と 反復要素 を分ける
 
@@ -59,7 +59,7 @@ Unity の UI View を **最初から Prefab + SerializeField** で作るため�
 
 **シーンの Canvas は原則 1 つ**。View / オーバーレイ / ダイアログの Prefab に `Canvas` (+ `CanvasScaler` / `GraphicRaycaster`) を持たせない。UI ルートは素の `RectTransform` (全画面でも anchor 中央 + sizeDelta=ReferenceResolution。上「大原則」のアンカー規則) にし、**シーンの既存 Canvas 配下に配置する** (`InstantiatePrefab(prefab, canvas.transform)`)。既存 View も Canvas を持たず単一 Canvas 配下にぶら下がる形にする。
 
-- 前面に出したいだけなら Canvas を足さず、同一 Canvas 内で **末尾兄弟にする** (`SetAsLastSibling`)。描画順は階層順で決まる。
+- 前面に出したいだけなら Canvas を足さず、同一 Canvas 内で **Prefab やシーンの並びの末尾に置く**。描画順は階層順で決まる。コードから `SetAsLastSibling` などで並べ替えない (`VUA1019`)。
 - 別 Canvas / `overrideSorting` / 専用 sortingOrder が本当に要る特殊用途 (別カメラ描画・ワールド空間 UI 等) は、**着手前にユーザーへ明示許可を求める**。勝手に増やさない。
 - Prefab ルートの `RectTransform` は `m_LocalScale` を必ず `{1,1,1}` にする (0 のまま保存すると実行時に UI 全体が消える)。
 

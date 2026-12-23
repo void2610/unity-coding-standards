@@ -1,11 +1,11 @@
 ---
 name: unity-coding-standards
-description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）で強制しているルールを説明する。
+description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）と、Prefab・シーンの検査（VUA6001〜VUA6032）で強制しているルールを説明する。UI の Prefab やシーンを作る・直すときも参照する。
 ---
 
 # Unity 共通コーディング規約（void2610）
 
-[`unity-coding-standards`](https://github.com/void2610/unity-coding-standards) リポジトリで配布しているカスタム Roslyn アナライザー（`Void2610.Unity.Analyzers`）が強制する規約。Unity プロジェクトの C# を書く／直す／レビューするときは、以下に沿うこと。CI では `run-format.sh --verify-no-changes` でこれらが検証される。
+[`unity-coding-standards`](https://github.com/void2610/unity-coding-standards) リポジトリで配布しているカスタム Roslyn アナライザー（`Void2610.Unity.Analyzers`）と、Prefab・シーンの検査（`Void2610.Unity.AssetLint`）が強制する規約。Unity プロジェクトの C# と Prefab・シーンを書く／直す／レビューするときは、以下に沿うこと。CI では `run-format.sh --verify-no-changes` でこれらが検証される。
 
 ## ルール一覧
 
