@@ -13,11 +13,11 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
         {
-            foreach (var rect in asset.RectTransforms)
+            foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM))
             {
-                if (rect.DrivenBy != null || !rect.Declares(PIVOT) || rect.GetVector2(PIVOT) is not { } pivot || pivot == Vector2.Center) continue;
+                if (!rect.Declares(PIVOT) || rect.GetVector2(PIVOT) is not { } pivot || pivot == Vector2.Center || LayoutDriver.Of(rect) != null) continue;
 
-                yield return new AssetDiagnostic(rect.Line, rect.Name, $"'{rect.Name}' のピボットが {pivot} です。中央 (0.5, 0.5) に置いてください");
+                yield return AssetDiagnostic.At(rect, $"'{rect.Owner.Name}' のピボットが {pivot} です。中央 (0.5, 0.5) に置いてください", PIVOT);
             }
         }
     }

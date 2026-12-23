@@ -62,6 +62,23 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 符号化された文字を元に戻す()
+        {
+            var source = Assert.Single(UnityYamlReader.Read("""
+                --- !u!1 &1
+                GameObject:
+                  m_Name: "\u5EAD\u5C0F\u4EBA \"A\""
+                  m_Text: "\u5EAD\u5C0F\
+                    \u4EBA"
+                  m_Tag: 'it''s'
+                """));
+
+            Assert.Equal("庭小人 \"A\"", source.Get("m_Name"));
+            Assert.Equal("庭小人", source.Get("m_Text"));
+            Assert.Equal("it's", source.Get("m_Tag"));
+        }
+
+        [Fact]
         public void 値を持たないオブジェクトを見分ける()
         {
             var sources = UnityYamlReader.Read("--- !u!224 &1 stripped\nRectTransform:\n  m_PrefabInstance: {fileID: 2}\n--- !u!1 &3\nGameObject:\n  m_Name: A\n");

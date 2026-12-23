@@ -14,13 +14,13 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
         {
-            foreach (var rect in asset.RectTransforms)
+            foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM))
             {
-                if (rect.DrivenBy != null || !rect.Declares(MIN) && !rect.Declares(MAX)) continue;
+                if (!rect.Declares(MIN, MAX) || LayoutDriver.Of(rect) != null) continue;
                 if (rect.GetVector2(MIN) is not { } min || rect.GetVector2(MAX) is not { } max || min == Vector2.Center && max == Vector2.Center) continue;
 
-                var problem = min == max ? $"アンカーが {min} に寄っています" : $"アンカーが {min} から {max} へ伸びています";
-                yield return new AssetDiagnostic(rect.Line, rect.Name, $"'{rect.Name}' の{problem}。中央 (0.5, 0.5) に置き、大きさは sizeDelta で決めてください");
+                var problem = min == max ? $"{min} に寄っています" : $"{min} から {max} へ伸びています";
+                yield return AssetDiagnostic.At(rect, $"'{rect.Owner.Name}' のアンカーが{problem}。中央 (0.5, 0.5) に置き、大きさは sizeDelta で決めてください", MIN, MAX);
             }
         }
     }

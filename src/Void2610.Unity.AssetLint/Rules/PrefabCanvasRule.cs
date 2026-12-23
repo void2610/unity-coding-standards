@@ -13,12 +13,8 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             if (!asset.IsPrefab) yield break;
 
-            foreach (var node in asset.GameObjects)
-            {
-                if (node.Find(ComponentTypes.CANVAS) is not { } canvas) continue;
-
-                yield return new AssetDiagnostic(canvas.Source.Line, node.Name, $"Prefab の '{node.Name}' に Canvas が付いています。シーンの Canvas の下に置き、前後は並び順で決めてください");
-            }
+            foreach (var canvas in asset.FindComponents(ComponentTypes.CANVAS).Where(canvas => !canvas.IsNested))
+                yield return AssetDiagnostic.At(canvas, $"Prefab の '{canvas.Owner.Name}' に Canvas が付いています。シーンの Canvas の下に置き、前後は並び順で決めてください", "m_RenderMode");
         }
     }
 }

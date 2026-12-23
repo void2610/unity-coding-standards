@@ -7,6 +7,8 @@ namespace Void2610.Unity.AssetLint.Tests
     /// </summary>
     public class PrefabRootRuleTests
     {
+        private const string GUID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
         [Theory]
         [InlineData("0, 0, 0")]
         [InlineData("2, 2, 1")]
@@ -22,15 +24,14 @@ namespace Void2610.Unity.AssetLint.Tests
         [Fact]
         public void 根の大きさを上書きしたPrefabVariantを検出()
         {
-            const string guid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
             var source = new PrefabText();
             var root = source.Add("Root");
             var variant = new PrefabText();
-            variant.AddInstance(guid, 0, (root, "m_LocalScale.x", "0"));
+            variant.AddInstance(GUID, 0, (root, "m_LocalScale.x", "0"));
             var placed = new PrefabText();
-            placed.AddInstance(guid, placed.Add("Parent"), (root, "m_LocalScale.x", "0.5"));
+            placed.AddInstance(GUID, placed.Add("Parent"), (root, "m_LocalScale.x", "0.5"));
 
-            using var project = new TempProject().Add("Assets/A.prefab", source, guid).Add("Assets/Variant.prefab", variant).Add("Assets/Placed.prefab", placed);
+            using var project = new TempProject().Add("Assets/A.prefab", source, GUID).Add("Assets/Variant.prefab", variant).Add("Assets/Placed.prefab", placed);
             Assert.Equal(new[] { "Variant.prefab VUA6003 Root" }, project.Check());
         }
 
@@ -40,7 +41,11 @@ namespace Void2610.Unity.AssetLint.Tests
             var prefab = new PrefabText();
             prefab.With(prefab.Add("Root", scale: "0, 0, 0"), "Canvas");
 
-            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/B.unity", prefab);
+            // 入れ子にした側では、元の Prefab の Canvas をもう一度は報告しない
+            var parent = new PrefabText();
+            parent.AddInstance(GUID, parent.Add("Parent"));
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab, GUID).Add("Assets/B.unity", prefab).Add("Assets/C.prefab", parent);
             Assert.Equal(new[] { "A.prefab VUA6004 Root" }, project.Check());
         }
     }

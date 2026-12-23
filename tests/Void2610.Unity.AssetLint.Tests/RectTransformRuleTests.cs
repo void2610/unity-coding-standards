@@ -82,13 +82,41 @@ namespace Void2610.Unity.AssetLint.Tests
             var button = source.Add("Button");
             var middle = new PrefabText();
             var instance = middle.AddInstance(BASE, middle.Add("Middle"), (button, "m_AnchorMin.x", "0"), (button, "m_AnchorMax.x", "0"));
-            var stripped = middle.AddStripped(BASE, button, instance);
+            var nested = PrefabText.LocalId(instance, button);
             var parent = new PrefabText();
-            // 途中で左へ寄せたものを、いちばん外で中央へ戻す
-            parent.AddInstance(MIDDLE, parent.Add("Root"), (stripped, "m_AnchorMin.x", "0.5"), (stripped, "m_AnchorMax.x", "0.5"));
+            // 途中で左へ寄せたものを、1 つ目では中央へ戻し、2 つ目では上へも寄せる
+            parent.AddInstance(MIDDLE, parent.Add("Root"), (nested, "m_AnchorMin.x", "0.5"), (nested, "m_AnchorMax.x", "0.5"));
+            parent.AddInstance(MIDDLE, parent.Add("Root"), (nested, "m_AnchorMin.y", "1"), (nested, "m_AnchorMax.y", "1"));
 
             using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Middle.prefab", middle, MIDDLE).Add("Assets/Parent.prefab", parent);
-            Assert.Equal(new[] { "Middle.prefab VUA6001 Button" }, project.Check());
+            Assert.Equal(new[] { "Middle.prefab VUA6001 Button", "Parent.prefab VUA6001 Button" }, project.Check());
+        }
+
+        [Fact]
+        public void 置いた側で外したオブジェクトとその子は数えない()
+        {
+            var source = new PrefabText();
+            var group = source.Add("Group", source.Add("Root"));
+            var label = source.Add("Label", group);
+            var parent = new PrefabText();
+            parent.AddInstance(BASE, parent.Add("Parent"), source.GameObjectOf(group), (label, "m_Pivot.x", "0"));
+
+            using var project = new TempProject().Add("Assets/A.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Empty(project.Check());
+        }
+
+        [Fact]
+        public void 入れ子のPrefabの中に足したオブジェクトも並べる部品に従う()
+        {
+            var source = new PrefabText();
+            var row = source.Add("Row", source.Add("Root"));
+            source.With(row, "HorizontalLayoutGroup");
+            var scene = new PrefabText();
+            var stripped = scene.AddStripped(BASE, row, scene.AddInstance(BASE, scene.Add("Canvas")));
+            scene.Add("Item", stripped, "0, 1", "0, 1");
+
+            using var project = new TempProject().Add("Assets/Row.prefab", source, BASE).Add("Assets/A.unity", scene);
+            Assert.Empty(project.Check());
         }
 
         [Fact]

@@ -77,16 +77,17 @@ dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
         {
-            foreach (var node in asset.GameObjects)
-            {
-                if (node.Find("Canvas") is { } canvas) yield return new AssetDiagnostic(canvas.Source.Line, node.Name, "...");
-            }
+            if (!asset.IsPrefab) yield break;
+
+            foreach (var canvas in asset.FindComponents("Canvas").Where(canvas => !canvas.IsNested))
+                yield return AssetDiagnostic.At(canvas, "...", "m_RenderMode");
         }
     }
     ```
 
-2. 部品の設定は、Unity の `SerializedProperty` と同じ名前で読みます (`component.Source.Get("m_RaycastTarget")`)。
-3. `config/.editorconfig`・この一覧・`unity-coding-standards` スキルの 3 か所に ID を書きます。忘れるとテストが落ちます。
+2. `UnityAsset` の階層は、入れ子の Prefab を展開した、Unity で開いたときと同じ形です。値は `SerializedProperty` と同じ名前で読みます (`component.Get("m_RaycastTarget")`)。自作の部品はスクリプトのファイル名で探せます。
+3. 直す相手が元の Prefab なら報告しないようにします。値の違反は `component.Declares("m_Pivot")` で、部品が付いていること自体の違反は `component.IsNested` で絞ります。
+4. `config/.editorconfig`・この一覧・`unity-coding-standards` スキルの 3 か所に ID を書きます。忘れるとテストが落ちます。
 
 ## 使用方法
 

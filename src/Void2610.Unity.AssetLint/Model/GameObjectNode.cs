@@ -1,28 +1,37 @@
-using Void2610.Unity.AssetLint.Yaml;
-
 namespace Void2610.Unity.AssetLint.Model
 {
     /// <summary>
-    /// ファイルに直接書かれている GameObject。入れ子の Prefab の中身は含まない
+    /// GameObject
     /// </summary>
-    public sealed class GameObjectNode
+    public sealed class GameObjectNode : AssetNode
     {
-        public UnityObject Source { get; }
-        public string Name => Source.Get("m_Name") ?? "";
-        public GameObjectNode? Parent { get; internal set; }
-        public IReadOnlyList<GameObjectNode> Children => ChildList;
-        public IReadOnlyList<ComponentNode> Components => ComponentList;
+        public string Name => Get("m_Name") ?? "";
+        public GameObjectNode? Parent { get; private set; }
+        public IReadOnlyList<GameObjectNode> Children => _children;
+        public IReadOnlyList<ComponentNode> Components => _components;
 
-        internal List<GameObjectNode> ChildList { get; } = new();
-        internal List<ComponentNode> ComponentList { get; } = new();
+        /// <summary>ファイルの根のオブジェクトか</summary>
+        public bool IsRoot => Transform?.Source.GetReference("m_Father") == null;
 
-        public GameObjectNode(UnityObject source) => Source = source;
+        internal long FileId { get; }
+        internal ComponentNode? Transform => Find(ComponentTypes.RECT_TRANSFORM) ?? Find(ComponentTypes.TRANSFORM);
 
-        public ComponentNode? Find(string typeName) => ComponentList.Find(component => component.TypeName == typeName);
+        private readonly List<GameObjectNode> _children = new();
+        private readonly List<ComponentNode> _components = new();
 
-        public bool Has(params string[] typeNames) => ComponentList.Exists(component => typeNames.Contains(component.TypeName));
+        internal GameObjectNode(long fileId, AssetObject source) : base(source) => FileId = fileId;
+
+        public ComponentNode? Find(string typeName) => _components.Find(component => component.TypeName == typeName);
+
+        internal void Add(ComponentNode component) => _components.Add(component);
+
+        internal void SetParent(GameObjectNode parent)
+        {
+            Parent = parent;
+            parent._children.Add(this);
+        }
+
+        /// <summary>自分と子孫の、GameObject と部品の ID</summary>
+        internal IEnumerable<long> GetIds() => _components.Select(component => component.FileId).Append(FileId).Concat(_children.SelectMany(child => child.GetIds()));
     }
-
-    /// <summary>GameObject に付いている部品</summary>
-    public sealed record ComponentNode(GameObjectNode Owner, string TypeName, UnityObject Source);
 }

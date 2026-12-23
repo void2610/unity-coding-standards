@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Void2610.Unity.AssetLint.Yaml
 {
     /// <summary>
@@ -113,8 +115,12 @@ namespace Void2610.Unity.AssetLint.Yaml
                 _values[path] = new UnityValue("", line);
                 return;
             }
-            // 長い値は、深くした次の行へ折り返される
-            while (_index < _end && (IsOpen(value) || value[0] is not ('{' or '[' or '"' or '\'')) && _lines[_index].Length > 0 && IndentOf(_lines[_index]) > indent) value += " " + _lines[_index++].Trim();
+            // 長い値は、深くした次の行へ折り返される。「\」で終わる行は、空白を挟まずに続く
+            while (_index < _end && (IsOpen(value) || value[0] is not ('{' or '[' or '"' or '\'')) && _lines[_index].Length > 0 && IndentOf(_lines[_index]) > indent)
+            {
+                var next = _lines[_index++].Trim();
+                value = value[0] == '"' && value.EndsWith('\\') ? value[..^1] + next : value + " " + next;
+            }
             if (value.StartsWith('{')) ReadFlow(value, path, line);
             else _values[path] = new UnityValue(Unquote(value), line);
         }
@@ -128,7 +134,18 @@ namespace Void2610.Unity.AssetLint.Yaml
             _ => false,
         };
 
-        private static string Unquote(string value) => value.Length >= 2 && value[0] is '"' or '\'' && value[^1] == value[0] ? value[1..^1] : value;
+        // 日本語などは "\u5EAD" の形で書かれる
+        private static string Unquote(string value)
+        {
+            if (value.Length < 2 || value[0] != value[^1]) return value;
+
+            return value[0] switch
+            {
+                '"' => Regex.Unescape(value[1..^1]),
+                '\'' => value[1..^1].Replace("''", "'"),
+                _ => value,
+            };
+        }
 
         // 「{x: 0, y: 1}」のように 1 行に書かれた組。中の入れ子は Unity が書かないので扱わない
         private void ReadFlow(string value, string path, int line)

@@ -17,49 +17,64 @@ namespace Void2610.Unity.AssetLint.Tests
             ["Slider"] = "67db9e8f0e2ae9c40bc1e2b64352a6b4",
         };
 
+        private static long idCount;
+
+        private readonly Dictionary<long, long> _gameObjects = new();
         private readonly StringBuilder _text = new("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n");
-        private long _nextId = 100;
 
         /// <summary>オブジェクトを足し、その RectTransform の ID を返す</summary>
         public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1")
         {
-            var gameObject = _nextId++;
-            var rect = _nextId++;
+            var gameObject = NewId();
+            var rect = NewId();
+            _gameObjects[rect] = gameObject;
             _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: 1\n");
             _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: []\n  m_Father: {{fileID: {parent}}}\n");
             _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {{x: 0, y: 0}}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
             return rect;
         }
 
+        /// <summary>RectTransform の付いている GameObject の ID</summary>
+        public long GameObjectOf(long rect) => _gameObjects[rect];
+
         /// <summary>RectTransform と同じオブジェクトに部品を足す</summary>
         public PrefabText With(long rect, string typeName, string properties = "")
         {
-            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{_nextId++}\n{typeName}:\n" : $"--- !u!114 &{_nextId++}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
-            _text.Append(header).Append($"  m_GameObject: {{fileID: {rect - 1}}}\n");
+            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{NewId()}\n{typeName}:\n" : $"--- !u!114 &{NewId()}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
+            _text.Append(header).Append($"  m_GameObject: {{fileID: {_gameObjects[rect]}}}\n");
             if (properties.Length > 0) _text.Append($"  {properties}\n");
             return this;
         }
 
         /// <summary>入れ子の Prefab を足し、その ID を返す。overrides は (元の Prefab のオブジェクト, propertyPath, 値)</summary>
-        public long AddInstance(string guid, long parent, params (long Target, string Path, string Value)[] overrides)
+        public long AddInstance(string guid, long parent, params (long Target, string Path, string Value)[] overrides) => AddInstance(guid, parent, 0, overrides);
+
+        /// <summary>入れ子の Prefab を、元の Prefab のオブジェクトか部品を 1 つ外して足す</summary>
+        public long AddInstance(string guid, long parent, long removed, params (long Target, string Path, string Value)[] overrides)
         {
-            var id = _nextId++;
+            var id = NewId();
             _text.Append($"--- !u!1001 &{id}\nPrefabInstance:\n  m_ObjectHideFlags: 0\n  m_Modification:\n    serializedVersion: 3\n    m_TransformParent: {{fileID: {parent}}}\n    m_Modifications:{(overrides.Length == 0 ? " []" : "")}\n");
             foreach (var (target, path, value) in overrides)
                 _text.Append($"    - target: {{fileID: {target}, guid: {guid},\n        type: 3}}\n      propertyPath: {path}\n      value: {value}\n      objectReference: {{fileID: 0}}\n");
-            _text.Append($"    m_RemovedComponents: []\n  m_SourcePrefab: {{fileID: 100100000, guid: {guid}, type: 3}}\n");
+            _text.Append($"    m_RemovedComponents: []\n    m_RemovedGameObjects:{(removed == 0 ? " []" : $"\n    - {{fileID: {removed}, guid: {guid}, type: 3}}")}\n  m_SourcePrefab: {{fileID: 100100000, guid: {guid}, type: 3}}\n");
             return id;
         }
 
-        /// <summary>入れ子の Prefab の中の RectTransform を指す、値の無いオブジェクトを足す</summary>
+        /// <summary>入れ子の Prefab の中のオブジェクトの、このファイルでの ID</summary>
+        public static long LocalId(long instance, long original) => instance ^ original;
+
+        /// <summary>入れ子の Prefab の中の RectTransform を指すオブジェクトを、シーンと同じく式で決まらない ID で足す</summary>
         public long AddStripped(string guid, long original, long instance)
         {
-            var id = _nextId++;
+            var id = NewId();
             _text.Append($"--- !u!224 &{id} stripped\nRectTransform:\n  m_CorrespondingSourceObject: {{fileID: {original}, guid: {guid}, type: 3}}\n  m_PrefabInstance: {{fileID: {instance}}}\n  m_PrefabAsset: {{fileID: 0}}\n");
             return id;
         }
 
         public override string ToString() => _text.ToString();
+
+        // 入れ子の Prefab の ID は排他的論理和で決まるので、続き番号だと別のオブジェクトと重なる
+        private static long NewId() => unchecked(Interlocked.Increment(ref idCount) * -7046029254386353131L) & long.MaxValue;
 
         private static string Vector(string values)
         {

@@ -5,13 +5,14 @@ namespace Void2610.Unity.AssetLint.Model
     /// </summary>
     public static class ComponentTypes
     {
+        public const string TRANSFORM = "Transform";
         public const string RECT_TRANSFORM = "RectTransform";
         public const string CANVAS = "Canvas";
         public const string SCRIPT = "MonoBehaviour";
 
         private static readonly Dictionary<int, string> BuiltIn = new()
         {
-            [4] = "Transform",
+            [4] = TRANSFORM,
             [20] = "Camera",
             [23] = "MeshRenderer",
             [33] = "MeshFilter",

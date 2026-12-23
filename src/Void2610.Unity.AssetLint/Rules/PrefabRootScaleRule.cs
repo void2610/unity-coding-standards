@@ -15,12 +15,11 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             if (!asset.IsPrefab) yield break;
 
-            foreach (var rect in asset.RectTransforms)
+            foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM).Where(rect => rect.Owner.IsRoot))
             {
-                // Canvas の倍率は、描く先の大きさから Unity が決める
-                if (!rect.IsAssetRoot || rect.DrivenBy != null || !rect.Declares(SCALE) || rect.GetVector2(SCALE) is not { } scale || scale == Vector2.One) continue;
+                if (!rect.Declares(SCALE) || rect.GetVector2(SCALE) is not { } scale || scale == Vector2.One || LayoutDriver.Of(rect) != null) continue;
 
-                yield return new AssetDiagnostic(rect.Line, rect.Name, $"Prefab の根 '{rect.Name}' の大きさが {scale} 倍です。等倍 (1, 1) にし、大きさは sizeDelta で決めてください");
+                yield return AssetDiagnostic.At(rect, $"Prefab の根 '{rect.Owner.Name}' の大きさが {scale} 倍です。等倍 (1, 1) にし、大きさは sizeDelta で決めてください", SCALE);
             }
         }
     }
