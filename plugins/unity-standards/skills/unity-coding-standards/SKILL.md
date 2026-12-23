@@ -17,6 +17,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1004 | Design | Warning | `StartCoroutine` の使用を禁止（UniTask などの代替を使用） |
 | VUA1005 | Design | Warning | タプルの要素は 3 つまで（多ければ record などの名前の付いた型にする） |
 | VUA1006 | Design | Warning | 2 つの型が互いをフィールドで持ち合わない（片方は通知だけする） |
+| VUA1007 | Design | Warning | `EventSystem.SetSelectedGameObject` を直接呼ばない |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -38,6 +39,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1004 — `StartCoroutine` 禁止**: コルーチンではなく UniTask（`async UniTask` / `CancellationToken`）で非同期を書く。キャンセル・例外・戻り値の扱いが素直になる。
 - **VUA1005 — タプルの要素は 3 つまで**: フィールド・引数・戻り値・型引数・`var x = (a, b, c, d)` のどこでも、要素が 4 つ以上のタプルを使わない。`record` や `readonly struct` などの名前の付いた型にする。値を覚えて比べるためだけの束なら、そもそも要るのかを先に疑う（変化の通知を購読すれば要らないことが多い）。
 - **VUA1006 — 型どうしで互いを持ち合わない**: 持たれる側は `Observable` で通知するだけにし、持つ側が判断する。入れ子の型と外側の型の組は対象外。
+- **VUA1007 — `SetSelectedGameObject` を直接呼ばない**: フォーカスを管理する arinn と選択を取り合う。既定の要素やフォーカスの指定など、arinn の仕組みで選ぶ。
 
 ### Naming
 
