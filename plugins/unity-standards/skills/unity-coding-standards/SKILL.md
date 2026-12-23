@@ -22,6 +22,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1009 | Design | Warning | `Debug.Log` を使わずロガーで出力する |
 | VUA1010 | Design | Warning | `CanvasGroup` の 3 つの値をまとめて代入せず `Show()` / `Hide()` を使う（自動修正あり） |
 | VUA1011 | Design | Warning | 同じ型の public を引数もそのままで呼ぶだけの public を作らない |
+| VUA1012 | Design | Warning | ループで補間を手書きせず LitMotion を使う |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -48,6 +49,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1009 — `Debug.Log` を使わない**: プロジェクトのロガーで出す。エディタ拡張とテストは対象外。
 - **VUA1010 — `CanvasGroup` の状態は拡張メソッドで切り替える**: `alpha`・`interactable`・`blocksRaycasts` を並べて全部出す・全部隠す形は、my-unity-utils の `Show()` / `Hide()` にする。
 - **VUA1011 — 別名なだけの public を作らない**: `OpenMenu() => Open()` のような入口は消し、呼び出し側が元のメンバーを使う。インターフェースの実装と override は対象外。
+- **VUA1012 — トゥイーンを手で書かない**: ループの中で `deltaTime` を足しながら `Lerp` する形は LitMotion にする。動く目標を追う `SmoothDamp` は対象外。
 
 ### Naming
 
