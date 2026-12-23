@@ -25,6 +25,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1012 | Design | Warning | ループで補間を手書きせず LitMotion を使う |
 | VUA1013 | Design | Warning | `[FormerlySerializedAs]` を使わない（アセット側のキーを直す） |
 | VUA1014 | Design | Warning | `*Presenter`・`*Model` は `MonoBehaviour` を継承しない |
+| VUA1015 | Design | Warning | 自分の bool フィールドを `WaitUntil` で見張らない |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -54,6 +55,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1012 — トゥイーンを手で書かない**: ループの中で `deltaTime` を足しながら `Lerp` する形は LitMotion にする。動く目標を追う `SmoothDamp` は対象外。
 - **VUA1013 — `[FormerlySerializedAs]` を使わない**: 改名したら Prefab やアセットのキーを書き換える。製品版を出した後は、プロジェクトごとに見直す。
 - **VUA1014 — Presenter と Model はピュア C#**: `MonoBehaviour` を継承するのは View だけにする。
+- **VUA1015 — 自分のフラグを毎フレーム見張らない**: `WaitUntil(() => !_isWaiting)` ではなく、`UniTaskCompletionSource` か `Observable` で完了そのものを待つ。
 
 ### Naming
 
