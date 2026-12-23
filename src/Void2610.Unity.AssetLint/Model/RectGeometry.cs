@@ -44,12 +44,12 @@ namespace Void2610.Unity.AssetLint.Model
         private float Bottom => Center.Y - Size.Y / 2f;
         private float Top => Center.Y + Size.Y / 2f;
 
-        /// <summary>重なっている部分の広さ</summary>
-        public float OverlapArea(Rect other)
+        /// <summary>重なっている部分。重ならなければ null</summary>
+        public Rect? Intersect(Rect other)
         {
-            var width = Math.Min(Right, other.Right) - Math.Max(Left, other.Left);
-            var height = Math.Min(Top, other.Top) - Math.Max(Bottom, other.Bottom);
-            return width > 0f && height > 0f ? width * height : 0f;
+            var (left, right) = (Math.Max(Left, other.Left), Math.Min(Right, other.Right));
+            var (bottom, top) = (Math.Max(Bottom, other.Bottom), Math.Min(Top, other.Top));
+            return right > left && top > bottom ? new Rect(new Vector2((left + right) / 2f, (bottom + top) / 2f), new Vector2(right - left, top - bottom)) : null;
         }
 
         /// <summary>枠からいちばん大きくはみ出している長さ。収まっていれば 0 以下</summary>

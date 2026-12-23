@@ -66,7 +66,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
-| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない |
+| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない (間に濃い画像が挟まるものは対象外) |
 | VUA6027 | Prefab | Warning | 文字の枠を、下の画像からはみ出させない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |

@@ -65,6 +65,36 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "A.prefab Title" }, project.Check("VUA6026"));
         }
 
+        [Theory]
+        [InlineData("1", new string[0])]
+        [InlineData("0.5", new[] { "A.prefab Under" })]
+        public void 間に濃い画像が挟まる文字は対象外(string alpha, string[] expected)
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.With(prefab.Add("Under", root), TEXT);
+            var popup = prefab.Add("Popup", root);
+            prefab.With(prefab.Add("Back", popup), "Image", $"m_Color: {{r: 0, g: 0, b: 0, a: {alpha}}}");
+            prefab.With(prefab.Add("Over", popup), TEXT);
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(expected, project.Check("VUA6026"));
+        }
+
+        [Fact]
+        public void 部品の中で重なる文字は部品の側でだけ検出()
+        {
+            var source = new PrefabText();
+            var root = source.Add("Panel");
+            source.With(source.Add("Title", root), TEXT);
+            source.With(source.Add("Body", root), TEXT);
+            var parent = new PrefabText();
+            parent.AddInstance(GUID, parent.Add("Root"), (root, "m_AnchoredPosition.x", "10"));
+
+            using var project = new TempProject().Add("Assets/Panel.prefab", source, GUID).Add("Assets/A.prefab", parent);
+            Assert.Equal(new[] { "Panel.prefab Title" }, project.Check("VUA6026"));
+        }
+
         [Fact]
         public void 下の画像からはみ出した文字を検出()
         {

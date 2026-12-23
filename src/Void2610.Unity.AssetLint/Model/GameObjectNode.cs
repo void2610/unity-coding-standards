@@ -14,7 +14,7 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>親から根までを、近い順に返す</summary>
         public IEnumerable<GameObjectNode> Ancestors => Parent == null ? Enumerable.Empty<GameObjectNode>() : Parent.Ancestors.Prepend(Parent);
 
-        /// <summary>自分と子孫</summary>
+        /// <summary>自分と子孫。UI が描かれる順に並ぶ</summary>
         public IEnumerable<GameObjectNode> SelfAndDescendants => _children.SelectMany(child => child.SelfAndDescendants).Prepend(this);
 
         /// <summary>ファイルの根のオブジェクトか</summary>
@@ -38,6 +38,14 @@ namespace Void2610.Unity.AssetLint.Model
         {
             Parent = parent;
             parent._children.Add(this);
+        }
+
+        /// <summary>子を、渡した Transform の ID の順に並べる。入れ子の Prefab に足した子は ID の並びに無いので、Unity と同じく後ろに置く</summary>
+        internal void SortChildren(List<long> transformIds)
+        {
+            var sorted = _children.OrderBy(child => transformIds.IndexOf(child.Transform!.FileId) is var index and >= 0 ? index : int.MaxValue).ToList();
+            _children.Clear();
+            _children.AddRange(sorted);
         }
 
         /// <summary>自分と子孫の、GameObject と部品の ID</summary>

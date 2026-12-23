@@ -74,7 +74,13 @@ namespace Void2610.Unity.AssetLint.Model
             {
                 if (node.Transform?.Source.GetReference("m_Father") is { } father && FindComponent(father) is { } parent) node.SetParent(parent.Owner);
             }
+            foreach (var node in nodes.Values.Where(node => node.Children.Count > 1)) node.SortChildren(ReadChildIds(node.Transform!.Source).ToList());
             return nodes.Values.ToList();
+        }
+
+        private IEnumerable<long> ReadChildIds(AssetObject transform)
+        {
+            for (var i = 0; transform.GetReference($"m_Children.Array.data[{i}]") is { } child; i++) yield return Resolve(child);
         }
 
         private long Resolve(UnityReference reference) => _aliases.GetValueOrDefault(reference.FileId, reference.FileId);

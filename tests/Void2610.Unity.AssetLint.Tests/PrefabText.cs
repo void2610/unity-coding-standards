@@ -26,6 +26,7 @@ namespace Void2610.Unity.AssetLint.Tests
         private static long idCount;
 
         private readonly Dictionary<long, long> _gameObjects = new();
+        private readonly List<(long Child, long Parent)> _parents = new();
         private readonly StringBuilder _text = new("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n");
 
         /// <summary>オブジェクトを足し、その RectTransform の ID を返す</summary>
@@ -34,8 +35,9 @@ namespace Void2610.Unity.AssetLint.Tests
             var gameObject = NewId();
             var rect = NewId();
             _gameObjects[rect] = gameObject;
+            _parents.Add((rect, parent));
             _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: {(active ? 1 : 0)}\n");
-            _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalPosition: {{x: 0, y: 0, z: {z}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: []\n  m_Father: {{fileID: {parent}}}\n");
+            _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalPosition: {{x: 0, y: 0, z: {z}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: #{rect}#\n  m_Father: {{fileID: {parent}}}\n");
             _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {Vector(position)}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
             return rect;
         }
@@ -80,7 +82,16 @@ namespace Void2610.Unity.AssetLint.Tests
             return id;
         }
 
-        public override string ToString() => _text.ToString();
+        public override string ToString()
+        {
+            var text = _text.ToString();
+            foreach (var rect in _gameObjects.Keys)
+            {
+                var children = _parents.Where(pair => pair.Parent == rect).Select(pair => $"\n  - {{fileID: {pair.Child}}}").ToList();
+                text = text.Replace($" #{rect}#", children.Count == 0 ? " []" : string.Concat(children));
+            }
+            return text;
+        }
 
         // 入れ子の Prefab の ID は排他的論理和で決まるので、続き番号だと別のオブジェクトと重なる
         private static long NewId() => unchecked(Interlocked.Increment(ref idCount) * -7046029254386353131L) & long.MaxValue;
