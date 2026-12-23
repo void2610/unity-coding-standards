@@ -7,7 +7,9 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Assets/Scripts/**/*.cs" />
+    <!-- テストは秒数待ちだけを見るので、run-format.sh が FORMAT_TARGET=Tests を渡して別に走らせる -->
+    <Compile Include="Assets/Scripts/**/*.cs" Condition="'$(FORMAT_TARGET)' != 'Tests'" />
+    <Compile Include="Assets/Tests/**/*.cs" Condition="'$(FORMAT_TARGET)' == 'Tests'" />
     <!-- サブモジュール（シンボリックリンク先）を除外 -->
     <Compile Remove="Assets/Scripts/SettingsSystem/**/*.cs" />
     <Compile Remove="Assets/Scripts/Utils/**/*.cs" />
