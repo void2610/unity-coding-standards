@@ -197,6 +197,7 @@ dotnet_diagnostic.VUA1002.severity = warning
 dotnet_diagnostic.VUA1003.severity = warning
 dotnet_diagnostic.VUA1004.severity = warning
 dotnet_diagnostic.VUA1005.severity = warning
+dotnet_diagnostic.VUA1006.severity = warning
 dotnet_diagnostic.VUA2001.severity = warning
 dotnet_diagnostic.VUA2002.severity = warning
 dotnet_diagnostic.VUA3001.severity = warning
