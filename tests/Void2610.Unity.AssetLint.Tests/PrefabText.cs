@@ -1,0 +1,70 @@
+using System.Globalization;
+using System.Text;
+
+namespace Void2610.Unity.AssetLint.Tests
+{
+    /// <summary>
+    /// テスト用の Prefab やシーンの中身を、Unity が書き出すのと同じ形で組み立てる
+    /// </summary>
+    internal sealed class PrefabText
+    {
+        private static readonly Dictionary<string, int> BuiltIn = new() { ["Canvas"] = 223, ["CanvasGroup"] = 225 };
+        private static readonly Dictionary<string, string> Scripts = new()
+        {
+            ["HorizontalLayoutGroup"] = "30649d3a9faa99c48a7b1166b86bf2a0",
+            ["LayoutElement"] = "306cc8c2b49d7114eaa3623786fc2126",
+            ["ScrollRect"] = "1aa08ab6e0800fa44ae55d278d1423e3",
+            ["Slider"] = "67db9e8f0e2ae9c40bc1e2b64352a6b4",
+        };
+
+        private readonly StringBuilder _text = new("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n");
+        private long _nextId = 100;
+
+        /// <summary>オブジェクトを足し、その RectTransform の ID を返す</summary>
+        public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1")
+        {
+            var gameObject = _nextId++;
+            var rect = _nextId++;
+            _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: 1\n");
+            _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: []\n  m_Father: {{fileID: {parent}}}\n");
+            _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {{x: 0, y: 0}}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
+            return rect;
+        }
+
+        /// <summary>RectTransform と同じオブジェクトに部品を足す</summary>
+        public PrefabText With(long rect, string typeName, string properties = "")
+        {
+            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{_nextId++}\n{typeName}:\n" : $"--- !u!114 &{_nextId++}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
+            _text.Append(header).Append($"  m_GameObject: {{fileID: {rect - 1}}}\n");
+            if (properties.Length > 0) _text.Append($"  {properties}\n");
+            return this;
+        }
+
+        /// <summary>入れ子の Prefab を足し、その ID を返す。overrides は (元の Prefab のオブジェクト, propertyPath, 値)</summary>
+        public long AddInstance(string guid, long parent, params (long Target, string Path, string Value)[] overrides)
+        {
+            var id = _nextId++;
+            _text.Append($"--- !u!1001 &{id}\nPrefabInstance:\n  m_ObjectHideFlags: 0\n  m_Modification:\n    serializedVersion: 3\n    m_TransformParent: {{fileID: {parent}}}\n    m_Modifications:{(overrides.Length == 0 ? " []" : "")}\n");
+            foreach (var (target, path, value) in overrides)
+                _text.Append($"    - target: {{fileID: {target}, guid: {guid},\n        type: 3}}\n      propertyPath: {path}\n      value: {value}\n      objectReference: {{fileID: 0}}\n");
+            _text.Append($"    m_RemovedComponents: []\n  m_SourcePrefab: {{fileID: 100100000, guid: {guid}, type: 3}}\n");
+            return id;
+        }
+
+        /// <summary>入れ子の Prefab の中の RectTransform を指す、値の無いオブジェクトを足す</summary>
+        public long AddStripped(string guid, long original, long instance)
+        {
+            var id = _nextId++;
+            _text.Append($"--- !u!224 &{id} stripped\nRectTransform:\n  m_CorrespondingSourceObject: {{fileID: {original}, guid: {guid}, type: 3}}\n  m_PrefabInstance: {{fileID: {instance}}}\n  m_PrefabAsset: {{fileID: 0}}\n");
+            return id;
+        }
+
+        public override string ToString() => _text.ToString();
+
+        private static string Vector(string values)
+        {
+            var parts = values.Split(',').Select(part => float.Parse(part, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)).ToArray();
+            return "{" + string.Join(", ", parts.Zip("xyz", (value, axis) => $"{axis}: {value}")) + "}";
+        }
+    }
+}

@@ -44,6 +44,10 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
+| VUA6001 | Prefab | Warning | RectTransform のアンカーは中央に置く（伸ばさない・端に寄せない） |
+| VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
+| VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
+| VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
 
 ## 各ルールの意図と書き方
 
@@ -91,6 +95,15 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 - **VUA5001 — テストで秒数を待たない**: `WaitSeconds`・`WaitForSeconds`・`UniTask.Delay` を使わず、状態を条件に待つ。`Tests` フォルダと `*Scenarios.cs`・`*Test.cs` が対象。`run-format.sh` は `Assets/Tests` をこのルールだけで見る。
 
+### Prefab
+
+`.prefab` と `.unity` を直接読んで調べる。UI の組み方の全体は `prefab-view` スキルを見る。
+
+- **VUA6001 — アンカーは中央**: アンカーを伸ばしたり端に寄せたりせず、大きさは `sizeDelta`、位置は `anchoredPosition` で決める。`LayoutGroup` の子やスクロールの中身など、ほかの部品が動かすものは対象外。
+- **VUA6002 — ピボットは中央**: 要素ごとに基準点を変えない。
+- **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
+- **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
+
 ## ルールの抑制
 
 局所的に無効化したいときだけ `#pragma warning disable` を使う（濫用しない）:
@@ -99,6 +112,14 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 #pragma warning disable VUA1001
 // ここでは警告が出ない
 #pragma warning restore VUA1001
+```
+
+Prefab とシーンの例外は、プロジェクトの `Assets/.editorconfig` に理由と一緒に書く（Prefab の中のコメントは Unity が消すため）:
+
+```ini
+# 置く側でボタンの幅が変わるので、文字を追従させる
+[Prefabs/Button/TextButton.prefab]
+dotnet_code_quality.VUA6001.excluded_objects = Label
 ```
 
 ## 導入・フォーマット

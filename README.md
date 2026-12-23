@@ -1,7 +1,7 @@
 # unity-coding-standards
 
 Unity プロジェクト向けの共有コーディング規約リポジトリです。
-カスタム Roslyn アナライザー、`.editorconfig`、`Directory.Build.props`、`Directory.Build.targets`、`FormatCheck.csproj` をまとめて配布します。
+カスタム Roslyn アナライザー、Prefab とシーンの検査、`.editorconfig`、`Directory.Build.props`、`Directory.Build.targets`、`FormatCheck.csproj` をまとめて配布します。
 
 ## ルール一覧
 
@@ -40,6 +40,53 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
+| VUA6001 | Prefab | Warning | RectTransform のアンカーは中央に置く（伸ばさない・端に寄せない） |
+| VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
+| VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
+| VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
+
+## Prefab とシーンのルール (VUA6xxx)
+
+`src/Void2610.Unity.AssetLint` が `.prefab` と `.unity` を直接読んで調べます。Unity は起動しないので、`run-format.sh` からも CI からも、C# のルールと一緒に走ります。
+自動修正はありません。
+
+入れ子の Prefab で値を上書きしていれば、元の値に重ねてから判定し、上書きした側のファイルで報告します。`LayoutGroup` の子やスクロールの中身のように、ほかの部品が位置や大きさを決めているものは対象外です。
+
+### 例外
+
+Prefab に書いたコメントは Unity が保存時に消すので、例外はプロジェクトの `Assets/.editorconfig` に理由と一緒に書きます。書き方と優先順位は C# のルールと同じです。
+
+```ini
+# 借りた素材は直さない
+[Plugins/**]
+dotnet_diagnostic.VUA6001.severity = none
+
+# 置く側でボタンの幅が変わるので、文字を追従させる
+[Prefabs/Button/TextButton.prefab]
+dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
+```
+
+### ルールの足し方
+
+1. `src/Void2610.Unity.AssetLint/Rules/` に、`AssetRule` を継承したクラスを 1 つ置きます。登録は要りません。
+
+    ```csharp
+    public sealed class PrefabCanvasRule : AssetRule
+    {
+        public override string Id => "VUA6004";
+
+        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
+        {
+            foreach (var node in asset.GameObjects)
+            {
+                if (node.Find("Canvas") is { } canvas) yield return new AssetDiagnostic(canvas.Source.Line, node.Name, "...");
+            }
+        }
+    }
+    ```
+
+2. 部品の設定は、Unity の `SerializedProperty` と同じ名前で読みます (`component.Source.Get("m_RaycastTarget")`)。
+3. `config/.editorconfig`・この一覧・`unity-coding-standards` スキルの 3 か所に ID を書きます。忘れるとテストが落ちます。
 
 ## 使用方法
 
@@ -96,7 +143,7 @@ CI では次のように検証モードで実行できます。
 - `.github/workflows/`: Unity プロジェクトから呼ばれる reusable workflow 群（フォーマット検証 / Unity テスト / WebGL ビルド & デプロイ / Steam デプロイ）。一覧と使い方は [`.github/workflows/README.md`](.github/workflows/README.md) を参照
 - `.github/actions/`: 上記 workflow 内で使う composite action 群（Unity セットアップ / WebGL ビルド / Discord 通知 / sops 復号）。詳細は [`.github/actions/README.md`](.github/actions/README.md)
 - `scripts/init-unity-project.sh`: 新規 Unity プロジェクト向け初期化スクリプト
-- `scripts/run-format.sh`: analyzers / whitespace / style をまとめて実行するスクリプト（CI 用の `--verify-no-changes` 対応）
+- `scripts/run-format.sh`: analyzers / whitespace / style と、Prefab とシーンの検査をまとめて実行するスクリプト（CI 用の `--verify-no-changes` 対応）
 - `.claude-plugin/marketplace.json`: このリポを Claude Code プラグイン・マーケットプレイスとして宣言（[Claude Code プラグイン](#claude-code-プラグイン-unity-共通-skill)参照）
 - `plugins/unity-standards/`: Unity 共通 Claude Code skill を配布するプラグイン本体
 - `docs/`: skill 運用ガイドの索引（本体は `plugins/unity-standards/skills/` の各 `SKILL.md`）

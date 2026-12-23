@@ -1,0 +1,56 @@
+using System.Text.RegularExpressions;
+using Void2610.Unity.AssetLint.Rules;
+using Xunit;
+
+namespace Void2610.Unity.AssetLint.Tests
+{
+    public class LintConfigTests
+    {
+        [Fact]
+        public void フォルダごとの設定が根の設定より優先する()
+        {
+            var prefab = new PrefabText();
+            prefab.Add("Root", min: "0, 0", max: "1, 1");
+
+            using var project = new TempProject()
+                .Add(".editorconfig", "root = true\n[*.{prefab,unity}]\ndotnet_diagnostic.VUA6001.severity = warning\n")
+                .Add("Assets/.editorconfig", "# 借りた素材は直さない\n[Plugins/**]\ndotnet_diagnostic.VUA6001.severity = none\n")
+                .Add("Assets/Plugins/A.prefab", prefab).Add("Assets/B.prefab", prefab);
+            Assert.Equal(new[] { "B.prefab VUA6001 Root" }, project.Check());
+        }
+
+        [Fact]
+        public void 名前を挙げたオブジェクトだけを例外にする()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.Add("Label", root, "0, 0", "1, 1");
+            prefab.Add("Icon", root, "0, 0", "1, 1");
+
+            using var project = new TempProject()
+                .Add("Assets/.editorconfig", "[Button.prefab]\n# 置く側でボタンの幅が変わるので、文字を追従させる\ndotnet_code_quality.VUA6001.excluded_objects = Label, Text\n")
+                .Add("Assets/Button.prefab", prefab).Add("Assets/Other.prefab", prefab);
+            Assert.Equal(new[] { "Button.prefab VUA6001 Icon", "Other.prefab VUA6001 Label", "Other.prefab VUA6001 Icon" }, project.Check());
+        }
+
+        [Fact]
+        public void すべてのルールが設定と文書に載っている()
+        {
+            var ids = typeof(AssetRule).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(AssetRule)) && !type.IsAbstract).Select(type => ((AssetRule)Activator.CreateInstance(type)!).Id).ToList();
+            Assert.Equal(ids.Count, ids.Distinct().Count());
+
+            foreach (var path in new[] { "config/.editorconfig", "README.md", "plugins/unity-standards/skills/unity-coding-standards/SKILL.md" })
+            {
+                var text = File.ReadAllText(Path.Combine(FindRepositoryRoot(), path));
+                Assert.Equal(ids.Order(), Regex.Matches(text, @"VUA6\d{3}").Select(match => match.Value).Distinct().Order());
+            }
+        }
+
+        private static string FindRepositoryRoot()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (!File.Exists(Path.Combine(directory!.FullName, "config", ".editorconfig"))) directory = directory.Parent;
+            return directory.FullName;
+        }
+    }
+}

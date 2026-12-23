@@ -1,0 +1,108 @@
+using Xunit;
+
+namespace Void2610.Unity.AssetLint.Tests
+{
+    /// <summary>
+    /// アンカー (VUA6001) とピボット (VUA6002)
+    /// </summary>
+    public class RectTransformRuleTests
+    {
+        private const string BASE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        private const string MIDDLE = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+        [Fact]
+        public void 中央に無いアンカーとピボットを検出()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.Add("Stretched", root, "0, 0", "1, 1");
+            prefab.Add("Corner", root, "0, 1", "0, 1");
+            prefab.Add("Bottom", root, pivot: "0.5, 0");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab VUA6001 Stretched", "A.prefab VUA6001 Corner", "A.prefab VUA6002 Bottom" }, project.Check());
+        }
+
+        [Fact]
+        public void ほかの部品が動かすものは対象外()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            var row = prefab.Add("Row", root);
+            prefab.With(row, "HorizontalLayoutGroup");
+            prefab.Add("Item", row, "0, 1", "0, 1");
+            var free = prefab.Add("Free", row, "0, 1", "0, 1");
+            prefab.With(free, "LayoutElement", "m_IgnoreLayout: 1");
+            var slider = prefab.Add("Slider", root);
+            var area = prefab.Add("Area", slider);
+            var fill = prefab.Add("Fill", area, "0, 0", "1, 1");
+            prefab.With(slider, "Slider", $"m_FillRect: {{fileID: {fill}}}");
+            var scroll = prefab.Add("Scroll", root);
+            var content = prefab.Add("Content", scroll, "0, 1", "1, 1", "0.5, 1");
+            prefab.With(scroll, "ScrollRect", $"m_Content: {{fileID: {content}}}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab VUA6001 Free" }, project.Check());
+        }
+
+        [Fact]
+        public void 入れ子のPrefabは上書きした側で検出()
+        {
+            var source = new PrefabText();
+            var button = source.Add("Button");
+            var label = source.Add("Label", button);
+            var parent = new PrefabText();
+            var root = parent.Add("Root");
+            // 1 つ目は上書き無し、2 つ目は関係の無い上書きだけ、3 つ目は右端だけを伸ばす
+            parent.AddInstance(BASE, root);
+            parent.AddInstance(BASE, root, (label, "m_SizeDelta.x", "300"));
+            parent.AddInstance(BASE, root, (label, "m_AnchorMax.x", "1"), (button, "m_Pivot.x", "0"));
+
+            using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Parent.prefab VUA6001 Label", "Parent.prefab VUA6002 Button" }, project.Check());
+        }
+
+        [Fact]
+        public void 元のPrefabの違反は元の側だけで検出()
+        {
+            var source = new PrefabText();
+            var button = source.Add("Button");
+            var label = source.Add("Label", button, "0, 0", "1, 1");
+            var parent = new PrefabText();
+            parent.AddInstance(BASE, parent.Add("Root"), (label, "m_SizeDelta.x", "300"));
+
+            using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Button.prefab VUA6001 Label" }, project.Check());
+        }
+
+        [Fact]
+        public void 二重に入れ子になったPrefabの値もたどる()
+        {
+            var source = new PrefabText();
+            var button = source.Add("Button");
+            var middle = new PrefabText();
+            var instance = middle.AddInstance(BASE, middle.Add("Middle"), (button, "m_AnchorMin.x", "0"), (button, "m_AnchorMax.x", "0"));
+            var stripped = middle.AddStripped(BASE, button, instance);
+            var parent = new PrefabText();
+            // 途中で左へ寄せたものを、いちばん外で中央へ戻す
+            parent.AddInstance(MIDDLE, parent.Add("Root"), (stripped, "m_AnchorMin.x", "0.5"), (stripped, "m_AnchorMax.x", "0.5"));
+
+            using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Middle.prefab", middle, MIDDLE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Middle.prefab VUA6001 Button" }, project.Check());
+        }
+
+        [Fact]
+        public void 並べる部品の下に置いた入れ子のPrefabは対象外()
+        {
+            var source = new PrefabText();
+            var button = source.Add("Button");
+            var parent = new PrefabText();
+            var row = parent.Add("Row");
+            parent.With(row, "HorizontalLayoutGroup");
+            parent.AddInstance(BASE, row, (button, "m_AnchorMin.x", "0"), (button, "m_AnchorMax.x", "0"));
+
+            using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Empty(project.Check());
+        }
+    }
+}
