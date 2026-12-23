@@ -28,6 +28,20 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 入れ子のPrefabを並べるだけの入れ物は_同じ形でも対象外()
+        {
+            const string price = "cccccccccccccccccccccccccccccccc";
+            var source = new PrefabText();
+            source.With(source.Add("Price"), "TextMeshProUGUI");
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            foreach (var name in new[] { "CardPrices", "ItemPrices" }) prefab.AddInstance(price, prefab.Add(name, root));
+
+            using var project = new TempProject().Add("Assets/Price.prefab", source, price).Add("Assets/A.prefab", prefab);
+            Assert.Empty(project.Check("VUA6011"));
+        }
+
+        [Fact]
         public void 出し入れするViewの根にCanvasGroupが無ければ検出()
         {
             var prefab = new PrefabText();
