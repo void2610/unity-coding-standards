@@ -1,0 +1,109 @@
+using Xunit;
+
+namespace Void2610.Unity.AssetLint.Tests
+{
+    /// <summary>
+    /// ボタンの作り方 (VUA6007・VUA6008・VUA6018・VUA6021・VUA6023・VUA6028)
+    /// </summary>
+    public class ButtonRuleTests
+    {
+        private const string BASE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        private const string SE = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        private const string TWEEN = "cccccccccccccccccccccccccccccccc";
+        private const string OLD_SE = "dddddddddddddddddddddddddddddddd";
+        private const string GLOW = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        private const string AUTOMATIC = "m_Navigation:\n    m_Mode: 3";
+
+        private static TempProject CreateProject() => new TempProject()
+            .Add("Assets/SelectableSe.cs", "public class SelectableSe : MonoBehaviour, ISelectHandler { }", SE)
+            .Add("Assets/SelectableTween.cs", "public class SelectableTween : MonoBehaviour, ISelectHandler { }", TWEEN)
+            .Add("Assets/ButtonSe.cs", "public class ButtonSe : MonoBehaviour { }", OLD_SE)
+            .Add("Assets/Glow.cs", "public class Glow : GlowBase { }", GLOW)
+            .Add("Assets/GlowBase.cs", "public abstract class GlowBase : MonoBehaviour, UnityEngine.EventSystems.ISelectHandler { }", "11111111111111111111111111111111");
+
+        [Fact]
+        public void 素のButtonを検出し_入れ子の共通ボタンは対象外()
+        {
+            var source = new PrefabText();
+            source.With(source.Add("BaseButton"), "Button");
+            var parent = new PrefabText();
+            var root = parent.Add("Root");
+            parent.AddInstance(BASE, root);
+            parent.With(parent.Add("Raw", root), "Button");
+
+            using var project = CreateProject().Add("Assets/Button/BaseButton.prefab", source, BASE).Add("Assets/Parent.prefab", parent).Add("Assets/.editorconfig", "[Button/**]\ndotnet_diagnostic.VUA6007.severity = none\n");
+            Assert.Equal(new[] { "Parent.prefab Raw" }, project.Check("VUA6007"));
+        }
+
+        [Fact]
+        public void 効果音か演出の無いボタンとButtonSeを検出()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            var full = prefab.Add("Full", root);
+            prefab.With(full, "Button").With(full, SE).With(full, TWEEN);
+            var half = prefab.Add("Half", root);
+            prefab.With(half, "Button").With(half, SE);
+            var old = prefab.Add("Old", root);
+            prefab.With(old, "Button").With(old, SE).With(old, TWEEN).With(old, OLD_SE);
+
+            using var project = CreateProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab Half", "A.prefab Old" }, project.Check("VUA6008"));
+        }
+
+        [Fact]
+        public void 手で配線した移動先とクリックを検出()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.With(prefab.Add("Wired", root), "Button", "m_Navigation:\n    m_Mode: 4\n  m_OnClick:\n    m_PersistentCalls:\n      m_Calls:\n      - m_Target: {fileID: 1}\n        m_MethodName: Open");
+            prefab.With(prefab.Add("Plain", root), "Button", AUTOMATIC + "\n  m_OnClick:\n    m_PersistentCalls:\n      m_Calls: []");
+
+            using var project = CreateProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab Wired" }, project.Check("VUA6018"));
+            Assert.Equal(new[] { "A.prefab Wired" }, project.Check("VUA6023"));
+        }
+
+        [Fact]
+        public void 選んでも見た目が変わらない部品を検出()
+        {
+            const string none = "\n  m_Transition: 0";
+            const string sameColors = "\n  m_Transition: 1\n  m_Colors:\n    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}\n    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}";
+            const string otherColors = "\n  m_Transition: 1\n  m_Colors:\n    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}\n    m_SelectedColor: {r: 1, g: 1, b: 0, a: 1}";
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            long Add(string name, string properties)
+            {
+                var rect = prefab.Add(name, root);
+                prefab.With(rect, "Button", properties);
+                return rect;
+            }
+            Add("None", AUTOMATIC + none);
+            Add("SameColors", AUTOMATIC + sameColors);
+            Add("OtherColors", AUTOMATIC + otherColors);
+            Add("NotSelectable", "m_Navigation:\n    m_Mode: 0" + none);
+            // 音だけでは、選んでいる所が見えない
+            prefab.With(Add("SoundOnly", AUTOMATIC + none), SE);
+            prefab.With(Add("Glowing", AUTOMATIC + none), GLOW);
+
+            using var project = CreateProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab None", "A.prefab SameColors", "A.prefab SoundOnly" }, project.Check("VUA6028"));
+        }
+
+        [Fact]
+        public void 文字だけが違うボタンのVariantを検出()
+        {
+            var source = new PrefabText();
+            var button = source.Add("BaseButton");
+            source.With(button, "Button");
+            source.With(source.Add("Label", button), "TextMeshProUGUI", "m_text: 決定", out var text);
+            var textOnly = new PrefabText();
+            textOnly.AddInstance(BASE, 0, (text, "m_text", "戻る"), (button, "m_AnchoredPosition.x", "10"));
+            var resized = new PrefabText();
+            resized.AddInstance(BASE, 0, (text, "m_text", "戻る"), (button, "m_SizeDelta.x", "300"));
+
+            using var project = CreateProject().Add("Assets/BaseButton.prefab", source, BASE).Add("Assets/TextOnly.prefab", textOnly).Add("Assets/Resized.prefab", resized);
+            Assert.Equal(new[] { "TextOnly.prefab BaseButton" }, project.Check("VUA6021"));
+        }
+    }
+}

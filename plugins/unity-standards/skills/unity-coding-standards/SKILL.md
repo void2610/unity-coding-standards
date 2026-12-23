@@ -51,7 +51,13 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
+| VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
+| VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
+| VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
+| VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
+| VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
+| VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 
 ## 各ルールの意図と書き方
 
@@ -110,7 +116,13 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
 - **VUA6005 — 文字の自動サイズを使わない**: 文の長さや言語で大きさが変わり、同じ役割の文字どうしがそろわない。いちばん長い文が収まる大きさを `fontSize` に決める。収まらなければ、文字を縮めずに枠か文を直す。
 - **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。Sliced と Tiled は対象外。
+- **VUA6007 — 素の Button を置かない**: 共通ボタンの Prefab を入れ子にし、文字や大きさだけを変える。共通ボタンを置くフォルダでは、プロジェクトの `Assets/.editorconfig` で切っておく。全面の「押すと進む」のような透明な受け皿は、理由を書いて例外にする。
+- **VUA6008 — ボタンの音と演出**: `ButtonSe` はマウスにしか効かない。パッドで選んだときにも鳴って動く `SelectableSe` と `SelectableTween` を付ける。
+- **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
+- **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
+- **VUA6023 — クリックをインスペクタで配線しない**: C# で `OnClickAsObservable` を購読する。インスペクタの配線は、検索しても見つからない。
 - **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
+- **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
 
 ## ルールの抑制
 
