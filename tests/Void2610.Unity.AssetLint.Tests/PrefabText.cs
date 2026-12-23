@@ -11,6 +11,10 @@ namespace Void2610.Unity.AssetLint.Tests
         private static readonly Dictionary<string, int> BuiltIn = new() { ["Canvas"] = 223, ["CanvasGroup"] = 225 };
         private static readonly Dictionary<string, string> Scripts = new()
         {
+            ["Button"] = "4e29b1a8efbd4b44bb3f3716e73f07ff",
+            ["CanvasScaler"] = "0cd44c1031e13a943bb63640046fad76",
+            ["ContentSizeFitter"] = "3245ec927659c4140ac4f8d17403cc18",
+            ["Image"] = "fe87c0e1cc204ed48ad3b37840f39efc",
             ["HorizontalLayoutGroup"] = "30649d3a9faa99c48a7b1166b86bf2a0",
             ["LayoutElement"] = "306cc8c2b49d7114eaa3623786fc2126",
             ["Scrollbar"] = "2a4db7a114972834c8e4117be1d82ba3",
@@ -25,27 +29,27 @@ namespace Void2610.Unity.AssetLint.Tests
         private readonly StringBuilder _text = new("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n");
 
         /// <summary>オブジェクトを足し、その RectTransform の ID を返す</summary>
-        public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1")
+        public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1", string position = "0, 0", int z = 0, bool active = true)
         {
             var gameObject = NewId();
             var rect = NewId();
             _gameObjects[rect] = gameObject;
-            _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: 1\n");
-            _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: []\n  m_Father: {{fileID: {parent}}}\n");
-            _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {{x: 0, y: 0}}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
+            _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: {(active ? 1 : 0)}\n");
+            _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalPosition: {{x: 0, y: 0, z: {z}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: []\n  m_Father: {{fileID: {parent}}}\n");
+            _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {Vector(position)}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
             return rect;
         }
 
         /// <summary>RectTransform の付いている GameObject の ID</summary>
         public long GameObjectOf(long rect) => _gameObjects[rect];
 
-        /// <summary>RectTransform と同じオブジェクトに部品を足す</summary>
+        /// <summary>RectTransform と同じオブジェクトに部品を足す。型の名前か、自作のスクリプトの GUID で指す</summary>
         public PrefabText With(long rect, string typeName, string properties = "") => With(rect, typeName, properties, out _);
 
         public PrefabText With(long rect, string typeName, string properties, out long id)
         {
             id = NewId();
-            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{id}\n{typeName}:\n" : $"--- !u!114 &{id}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
+            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{id}\n{typeName}:\n" : $"--- !u!114 &{id}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts.GetValueOrDefault(typeName, typeName)}, type: 3}}\n";
             _text.Append(header).Append($"  m_GameObject: {{fileID: {_gameObjects[rect]}}}\n");
             if (properties.Length > 0) _text.Append($"  {properties}\n");
             return this;

@@ -18,7 +18,7 @@ namespace Void2610.Unity.AssetLint.Tests
             prefab.Add("Child", prefab.Add("Root", scale: scale), scale: "2, 2, 2");
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/B.unity", prefab);
-            Assert.Equal(new[] { "A.prefab VUA6003 Root" }, project.Check());
+            Assert.Equal(new[] { "A.prefab Root" }, project.Check("VUA6003"));
         }
 
         [Fact]
@@ -32,7 +32,7 @@ namespace Void2610.Unity.AssetLint.Tests
             placed.AddInstance(GUID, placed.Add("Parent"), (root, "m_LocalScale.x", "0.5"));
 
             using var project = new TempProject().Add("Assets/A.prefab", source, GUID).Add("Assets/Variant.prefab", variant).Add("Assets/Placed.prefab", placed);
-            Assert.Equal(new[] { "Variant.prefab VUA6003 Root" }, project.Check());
+            Assert.Equal(new[] { "Variant.prefab Root" }, project.Check("VUA6003"));
         }
 
         [Fact]
@@ -46,7 +46,7 @@ namespace Void2610.Unity.AssetLint.Tests
             parent.AddInstance(GUID, parent.Add("Parent"));
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab, GUID).Add("Assets/B.unity", prefab).Add("Assets/C.prefab", parent);
-            Assert.Equal(new[] { "A.prefab VUA6004 Root" }, project.Check());
+            Assert.Equal(new[] { "A.prefab Root" }, project.Check("VUA6004"));
         }
     }
 }

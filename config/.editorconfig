@@ -238,6 +238,8 @@ dotnet_diagnostic.VUA6002.severity = warning
 dotnet_diagnostic.VUA6003.severity = warning
 dotnet_diagnostic.VUA6004.severity = warning
 dotnet_diagnostic.VUA6005.severity = warning
+dotnet_diagnostic.VUA6006.severity = warning
+dotnet_diagnostic.VUA6025.severity = warning
 
 # XML, JSON
 [*.{xml,json,yml,yaml}]

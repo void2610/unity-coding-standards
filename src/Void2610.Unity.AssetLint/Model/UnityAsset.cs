@@ -48,6 +48,8 @@ namespace Void2610.Unity.AssetLint.Model
 
         internal ComponentNode? FindComponent(UnityReference reference) => _components.GetValueOrDefault(Resolve(reference));
 
+        internal GameObjectNode? FindGameObject(UnityReference reference) => GameObjects.FirstOrDefault(node => node.FileId == Resolve(reference));
+
         private void Expand(PrefabInstance instance, UnityProject project)
         {
             if (project.FindPrefab(instance.SourceGuid) is not { } original) return;

@@ -16,7 +16,7 @@ namespace Void2610.Unity.AssetLint.Tests
                 .Add(".editorconfig", "root = true\n[*.{prefab,unity}]\ndotnet_diagnostic.VUA6001.severity = warning\n")
                 .Add("Assets/.editorconfig", "# 借りた素材は直さない\n[Plugins/**]\ndotnet_diagnostic.VUA6001.severity = none\n")
                 .Add("Assets/Plugins/A.prefab", prefab).Add("Assets/B.prefab", prefab);
-            Assert.Equal(new[] { "B.prefab VUA6001 Root" }, project.Check());
+            Assert.Equal(new[] { "B.prefab Root" }, project.Check("VUA6001"));
         }
 
         [Fact]
@@ -30,7 +30,7 @@ namespace Void2610.Unity.AssetLint.Tests
             using var project = new TempProject()
                 .Add("Assets/.editorconfig", "[Button.prefab]\n# 置く側でボタンの幅が変わるので、文字を追従させる\ndotnet_code_quality.VUA6001.excluded_objects = Label, Text\n")
                 .Add("Assets/Button.prefab", prefab).Add("Assets/Other.prefab", prefab);
-            Assert.Equal(new[] { "Button.prefab VUA6001 Icon", "Other.prefab VUA6001 Label", "Other.prefab VUA6001 Icon" }, project.Check());
+            Assert.Equal(new[] { "Button.prefab Icon", "Other.prefab Label", "Other.prefab Icon" }, project.Check("VUA6001"));
         }
 
         [Fact]

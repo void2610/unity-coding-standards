@@ -50,6 +50,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
+| VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
+| VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 
 ## 各ルールの意図と書き方
 
@@ -107,6 +109,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
 - **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
 - **VUA6005 — 文字の自動サイズを使わない**: 文の長さや言語で大きさが変わり、同じ役割の文字どうしがそろわない。いちばん長い文が収まる大きさを `fontSize` に決める。収まらなければ、文字を縮めずに枠か文を直す。
+- **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。Sliced と Tiled は対象外。
+- **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
 
 ## ルールの抑制
 

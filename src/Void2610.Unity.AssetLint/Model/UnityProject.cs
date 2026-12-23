@@ -10,7 +10,7 @@ namespace Void2610.Unity.AssetLint.Model
     public sealed partial class UnityProject
     {
         // GUID で引く相手。ほかの種類の .meta まで読むと、起動が遅くなる
-        private static readonly string[] IndexedExtensions = { ".cs", ".prefab", ".png", ".psd", ".jpg" };
+        private static readonly string[] IndexedExtensions = { ".cs", ".prefab", ".asset", ".png", ".psd", ".jpg" };
 
         /// <summary>調べる .prefab と .unity。プロジェクトの根からのパスで、区切りは /</summary>
         public IReadOnlyList<string> AssetPaths { get; }
@@ -49,6 +49,8 @@ namespace Void2610.Unity.AssetLint.Model
             return asset;
         }
 
+        internal string? FindAssetName(UnityReference reference) => Path.GetFileNameWithoutExtension(FindPath(reference.Guid));
+
         internal UnityAsset? FindPrefab(string? guid) => FindPath(guid) is { } path && HasExtension(path, ".prefab") ? Load(path) : null;
 
         /// <summary>型の名前からスクリプトを探す。プロジェクトの外の型なら null</summary>
@@ -78,7 +80,7 @@ namespace Void2610.Unity.AssetLint.Model
 
             var meta = Read(path + ".meta");
             // 1 枚の画像として取り込んでいれば、.meta に分けた範囲が残っていても使われない
-            if (!meta.Contains("\n  spriteMode: 2\n")) return ImageSizeReader.Read(Path.Combine(_root, path));
+            if (meta.Contains("\n  spriteMode: 1\n")) return ImageSizeReader.Read(Path.Combine(_root, path));
 
             var match = SpritePattern().Matches(meta).FirstOrDefault(match => match.Groups[3].Value == sprite.FileId.ToString(CultureInfo.InvariantCulture));
             return match != null ? new Vector2(float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), float.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture)) : null;

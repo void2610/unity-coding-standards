@@ -7,6 +7,8 @@ namespace Void2610.Unity.AssetLint.Tests
     /// </summary>
     public class RectTransformRuleTests
     {
+        private const string ANCHOR = "VUA6001";
+        private const string PIVOT = "VUA6002";
         private const string BASE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         private const string MIDDLE = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
@@ -20,7 +22,8 @@ namespace Void2610.Unity.AssetLint.Tests
             prefab.Add("Bottom", root, pivot: "0.5, 0");
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(new[] { "A.prefab VUA6001 Stretched", "A.prefab VUA6001 Corner", "A.prefab VUA6002 Bottom" }, project.Check());
+            Assert.Equal(new[] { "A.prefab Stretched", "A.prefab Corner" }, project.Check(ANCHOR));
+            Assert.Equal(new[] { "A.prefab Bottom" }, project.Check(PIVOT));
         }
 
         [Fact]
@@ -42,7 +45,7 @@ namespace Void2610.Unity.AssetLint.Tests
             prefab.With(scroll, "ScrollRect", $"m_Content: {{fileID: {content}}}");
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(new[] { "A.prefab VUA6001 Free" }, project.Check());
+            Assert.Equal(new[] { "A.prefab Free" }, project.Check(ANCHOR));
         }
 
         [Theory]
@@ -58,7 +61,7 @@ namespace Void2610.Unity.AssetLint.Tests
             prefab.With(scroll, "ScrollRect", $"m_VerticalScrollbar: {{fileID: {id}}}\n  m_VerticalScrollbarVisibility: {visibility}");
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(violations, project.Check().Length);
+            Assert.Equal(violations, project.Check(ANCHOR).Length);
         }
 
         [Fact]
@@ -75,7 +78,8 @@ namespace Void2610.Unity.AssetLint.Tests
             parent.AddInstance(BASE, root, (label, "m_AnchorMax.x", "1"), (button, "m_Pivot.x", "0"));
 
             using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
-            Assert.Equal(new[] { "Parent.prefab VUA6001 Label", "Parent.prefab VUA6002 Button" }, project.Check());
+            Assert.Equal(new[] { "Parent.prefab Label" }, project.Check(ANCHOR));
+            Assert.Equal(new[] { "Parent.prefab Button" }, project.Check(PIVOT));
         }
 
         [Fact]
@@ -88,7 +92,7 @@ namespace Void2610.Unity.AssetLint.Tests
             parent.AddInstance(BASE, parent.Add("Root"), (label, "m_SizeDelta.x", "300"));
 
             using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
-            Assert.Equal(new[] { "Button.prefab VUA6001 Label" }, project.Check());
+            Assert.Equal(new[] { "Button.prefab Label" }, project.Check(ANCHOR));
         }
 
         [Fact]
@@ -105,7 +109,7 @@ namespace Void2610.Unity.AssetLint.Tests
             parent.AddInstance(MIDDLE, parent.Add("Root"), (nested, "m_AnchorMin.y", "1"), (nested, "m_AnchorMax.y", "1"));
 
             using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Middle.prefab", middle, MIDDLE).Add("Assets/Parent.prefab", parent);
-            Assert.Equal(new[] { "Middle.prefab VUA6001 Button", "Parent.prefab VUA6001 Button" }, project.Check());
+            Assert.Equal(new[] { "Middle.prefab Button", "Parent.prefab Button" }, project.Check(ANCHOR));
         }
 
         [Fact]
@@ -115,10 +119,10 @@ namespace Void2610.Unity.AssetLint.Tests
             var group = source.Add("Group", source.Add("Root"));
             var label = source.Add("Label", group);
             var parent = new PrefabText();
-            parent.AddInstance(BASE, parent.Add("Parent"), source.GameObjectOf(group), (label, "m_Pivot.x", "0"));
+            parent.AddInstance(BASE, parent.Add("Parent"), source.GameObjectOf(group), (label, "m_AnchorMin.x", "0"));
 
             using var project = new TempProject().Add("Assets/A.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
-            Assert.Empty(project.Check());
+            Assert.Empty(project.Check(ANCHOR));
         }
 
         [Fact]
@@ -132,7 +136,7 @@ namespace Void2610.Unity.AssetLint.Tests
             scene.Add("Item", stripped, "0, 1", "0, 1");
 
             using var project = new TempProject().Add("Assets/Row.prefab", source, BASE).Add("Assets/A.unity", scene);
-            Assert.Empty(project.Check());
+            Assert.Empty(project.Check(ANCHOR));
         }
 
         [Fact]
@@ -146,7 +150,7 @@ namespace Void2610.Unity.AssetLint.Tests
             parent.AddInstance(BASE, row, (button, "m_AnchorMin.x", "0"), (button, "m_AnchorMax.x", "0"));
 
             using var project = new TempProject().Add("Assets/Button.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
-            Assert.Empty(project.Check());
+            Assert.Empty(project.Check(ANCHOR));
         }
     }
 }

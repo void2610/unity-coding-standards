@@ -31,6 +31,12 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>フィールドが指している、同じファイルの中の部品。指していなければ null</summary>
         public ComponentNode? GetComponent(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference) : null;
 
+        /// <summary>フィールドが指している、同じファイルの中の GameObject。部品を指していれば、その部品の付いた GameObject</summary>
+        public GameObjectNode? GetObject(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference)?.Owner ?? _asset.FindGameObject(reference) : null;
+
+        /// <summary>フィールドが指しているアセットの、拡張子を除いたファイル名。プロジェクトの外のアセットなら null</summary>
+        public string? GetAssetName(string propertyPath) => GetReference(propertyPath) is { } reference ? _asset.Project.FindAssetName(reference) : null;
+
         /// <summary>スプライトのフィールドが指している画像の、縦横のピクセル数。読めなければ null</summary>
         public Vector2? GetSpriteSize(string propertyPath) => GetReference(propertyPath) is { } sprite ? _asset.Project.FindSpriteSize(sprite) : null;
     }

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Void2610.Unity.AssetLint.Model;
 
 namespace Void2610.Unity.AssetLint.Tests
@@ -20,11 +21,24 @@ namespace Void2610.Unity.AssetLint.Tests
             return this;
         }
 
-        /// <summary>違反を「ファイル名 ルール オブジェクト名」の形で返す</summary>
-        public string[] Check()
+        /// <summary>1 枚の絵として取り込んだ PNG を置く。中身は大きさを書いた先頭だけ</summary>
+        public TempProject AddImage(string path, int width, int height, string guid)
+        {
+            Add(path, "", guid);
+            var header = new byte[26];
+            new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' }.CopyTo(header, 0);
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(16), width);
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(20), height);
+            File.WriteAllBytes(Path.Combine(_root, path), header);
+            File.AppendAllText(Path.Combine(_root, path + ".meta"), "TextureImporter:\n  spriteMode: 1\n");
+            return this;
+        }
+
+        /// <summary>そのルールの違反を「ファイル名 オブジェクト名」の形で返す</summary>
+        public string[] Check(string ruleId)
         {
             var results = Linter.CreateDefault().Run(new UnityProject(_root), new LintConfig(_root));
-            return results.Select(result => $"{Path.GetFileName(result.Path)} {result.RuleId} {result.Diagnostic.ObjectName}").ToArray();
+            return results.Where(result => result.RuleId == ruleId).Select(result => $"{Path.GetFileName(result.Path)} {result.Diagnostic.ObjectName}").ToArray();
         }
 
         public void Dispose() => Directory.Delete(_root, true);

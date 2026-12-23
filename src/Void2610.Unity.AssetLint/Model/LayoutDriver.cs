@@ -8,7 +8,8 @@ namespace Void2610.Unity.AssetLint.Model
         private const string WORLD_SPACE = "2";
         private const string AUTO_HIDE_AND_EXPAND_VIEWPORT = "2";
 
-        private static readonly string[] Groups = { "HorizontalLayoutGroup", "VerticalLayoutGroup", "GridLayoutGroup" };
+        /// <summary>子を並べる部品</summary>
+        public static readonly string[] Groups = { "HorizontalLayoutGroup", "VerticalLayoutGroup", "GridLayoutGroup" };
 
         // 部品と、その部品が動かす相手を指すフィールド
         private static readonly (string TypeName, string Property)[] Handles =

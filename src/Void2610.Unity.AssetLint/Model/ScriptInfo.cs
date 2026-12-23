@@ -15,6 +15,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>[SerializeField] の付いたフィールドの名前</summary>
         public IEnumerable<string> SerializedFields => Hierarchy.SelectMany(script => script._serializedFields);
 
+        /// <summary>そのうち、[CanBeNull] で空でよいと示しているもの</summary>
+        public IEnumerable<string> OptionalFields => Hierarchy.SelectMany(script => script._optionalFields);
+
         /// <summary>Instantiate で複製しているフィールドの名前</summary>
         public IEnumerable<string> InstantiatedFields => Hierarchy.SelectMany(script => script._instantiatedFields);
 
@@ -24,6 +27,7 @@ namespace Void2610.Unity.AssetLint.Model
         private readonly HashSet<string> _baseTypeNames;
         private readonly HashSet<string> _publicMethods;
         private readonly List<string> _serializedFields;
+        private readonly List<string> _optionalFields;
         private readonly List<string> _instantiatedFields;
 
         internal ScriptInfo(string path, string text, UnityProject project)
@@ -35,7 +39,9 @@ namespace Void2610.Unity.AssetLint.Model
             var classes = CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == name).ToList();
             _baseTypeNames = classes.SelectMany(type => type.BaseList?.Types ?? default).Select(type => NameOf(type.Type)).ToHashSet();
             _publicMethods = classes.SelectMany(type => type.Members).OfType<MethodDeclarationSyntax>().Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword)).Select(method => method.Identifier.Text).ToHashSet();
-            _serializedFields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(IsSerialized).SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.Text).ToList();
+            var fields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(field => HasAttribute(field, "SerializeField")).ToList();
+            _serializedFields = GetNames(fields);
+            _optionalFields = GetNames(fields.Where(field => HasAttribute(field, "CanBeNull")));
             var instantiated = classes.SelectMany(type => type.DescendantNodes()).OfType<InvocationExpressionSyntax>().Where(IsInstantiate).Select(call => call.ArgumentList.Arguments[0].Expression).OfType<IdentifierNameSyntax>().Select(argument => argument.Identifier.Text).ToHashSet();
             _instantiatedFields = _serializedFields.Where(instantiated.Contains).ToList();
         }
@@ -52,7 +58,9 @@ namespace Void2610.Unity.AssetLint.Model
             _ => type.ToString(),
         };
 
-        private static bool IsSerialized(FieldDeclarationSyntax field) => field.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => NameOf(attribute.Name) is "SerializeField" or "SerializeFieldAttribute");
+        private static bool HasAttribute(FieldDeclarationSyntax field, string name) => field.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => NameOf(attribute.Name) == name);
+
+        private static List<string> GetNames(IEnumerable<FieldDeclarationSyntax> fields) => fields.SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.Text).ToList();
 
         private static bool IsInstantiate(InvocationExpressionSyntax call)
         {
