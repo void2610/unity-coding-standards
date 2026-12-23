@@ -27,6 +27,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1014 | Design | Warning | `*Presenter`・`*Model` は `MonoBehaviour` を継承しない |
 | VUA1015 | Design | Warning | 自分の bool フィールドを `WaitUntil` で見張らない |
 | VUA1016 | Design | Warning | ScriptableObject に、自分と同じ型の設定を持たせない |
+| VUA1018 | Design | Warning | View の `Show` / `Hide` で `SetActive` を使わず `CanvasGroup` で切り替える |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -60,6 +61,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1014 — Presenter と Model はピュア C#**: `MonoBehaviour` を継承するのは View だけにする。
 - **VUA1015 — 自分のフラグを毎フレーム見張らない**: `WaitUntil(() => !_isWaiting)` ではなく、`UniTaskCompletionSource` か `Observable` で完了そのものを待つ。
 - **VUA1016 — 設定データを自分と同じ型で入れ子にしない**: 場面ごとに変える設定は、別の型 (継承した設定など) に持たせる。
+- **VUA1018 — View の出し消しに `SetActive` を使わない**: `*View` の `Show` / `Hide` で View 全体を出し消しするときは `CanvasGroup` を使う。条件で変わる部品ごとの出し分けは対象外。
 
 ### Naming
 

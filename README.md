@@ -23,6 +23,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1014 | Design | Warning | `*Presenter`・`*Model` は `MonoBehaviour` を継承しない |
 | VUA1015 | Design | Warning | 自分の bool フィールドを `WaitUntil` で見張らない |
 | VUA1016 | Design | Warning | ScriptableObject に、自分と同じ型の設定を持たせない |
+| VUA1018 | Design | Warning | View の `Show` / `Hide` で `SetActive` を使わず `CanvasGroup` で切り替える |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
