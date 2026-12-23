@@ -6,6 +6,7 @@ namespace Void2610.Unity.AssetLint.Model
     public static class LayoutDriver
     {
         private const string WORLD_SPACE = "2";
+        private const string AUTO_HIDE_AND_EXPAND_VIEWPORT = "2";
 
         private static readonly string[] Groups = { "HorizontalLayoutGroup", "VerticalLayoutGroup", "GridLayoutGroup" };
 
@@ -14,6 +15,12 @@ namespace Void2610.Unity.AssetLint.Model
         {
             ("ScrollRect", "m_Content"), ("ScrollRect", "m_Viewport"), ("Slider", "m_FillRect"), ("Slider", "m_HandleRect"),
             ("Scrollbar", "m_HandleRect"), ("TMP_InputField", "m_TextViewport"), ("TMP_Dropdown", "m_Template"),
+        };
+
+        // ScrollRect が長さを決めるスクロールバー。「出ている間だけ枠を縮める」設定のときに限る
+        private static readonly (string Visibility, string Property)[] Scrollbars =
+        {
+            ("m_HorizontalScrollbarVisibility", "m_HorizontalScrollbar"), ("m_VerticalScrollbarVisibility", "m_VerticalScrollbar"),
         };
 
         /// <summary>決めている部品の名前。自分で決めていれば null</summary>
@@ -26,7 +33,16 @@ namespace Void2610.Unity.AssetLint.Model
             // LayoutElement で外していれば、並べる部品の下でも自分で決める
             if (Array.Find(Groups, group => node.Parent?.Find(group) is { } layout && layout.Get("m_Enabled") != "0") is { } name && node.Find("LayoutElement")?.Get("m_IgnoreLayout") != "1") return name;
 
+            // つまみの動ける範囲は、長さの変わるスクロールバーに付いていく
+            if (IsScrollbar(node) || node.Parent != null && IsScrollbar(node.Parent)) return "ScrollRect";
+
             return Array.Find(Handles, handle => ancestors.Exists(ancestor => ancestor.Find(handle.TypeName)?.GetComponent(handle.Property) == rect)).TypeName;
+        }
+
+        private static bool IsScrollbar(GameObjectNode node)
+        {
+            return GetAncestors(node).Any(ancestor => ancestor.Find("ScrollRect") is { } scroll
+                && Array.Exists(Scrollbars, bar => scroll.Get(bar.Visibility) == AUTO_HIDE_AND_EXPAND_VIEWPORT && scroll.GetComponent(bar.Property)?.Owner == node));
         }
 
         private static IEnumerable<GameObjectNode> GetAncestors(GameObjectNode node)

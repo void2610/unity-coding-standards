@@ -31,9 +31,8 @@ namespace Void2610.Unity.AssetLint.Model
             foreach (var instance in instances.Values) Expand(instance, project);
             foreach (var source in sources.Where(source => source.IsStripped))
             {
-                if (source.GetReference("m_PrefabInstance") is not { } instance || source.GetReference("m_CorrespondingSourceObject") is not { } original) continue;
-
-                _aliases[source.FileId] = instances[instance.FileId].ToLocalId(original.FileId);
+                if (source.GetReference("m_PrefabInstance") is not { } reference || source.GetReference("m_CorrespondingSourceObject") is not { } original) continue;
+                if (instances.TryGetValue(reference.FileId, out var instance)) _aliases[source.FileId] = instance.ToLocalId(original.FileId);
             }
             GameObjects = CreateHierarchy(project);
         }

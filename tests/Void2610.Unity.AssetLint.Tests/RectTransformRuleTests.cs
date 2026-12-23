@@ -45,6 +45,22 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "A.prefab VUA6001 Free" }, project.Check());
         }
 
+        [Theory]
+        [InlineData(0, 2)]
+        [InlineData(2, 0)]
+        public void ScrollRectが長さを決めるスクロールバーは対象外(int visibility, int violations)
+        {
+            var prefab = new PrefabText();
+            var scroll = prefab.Add("Scroll");
+            var bar = prefab.Add("Bar", scroll, "1, 0", "1, 1");
+            prefab.Add("Sliding Area", bar, "0, 0", "1, 1");
+            prefab.With(bar, "Scrollbar", "", out var id);
+            prefab.With(scroll, "ScrollRect", $"m_VerticalScrollbar: {{fileID: {id}}}\n  m_VerticalScrollbarVisibility: {visibility}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(violations, project.Check().Length);
+        }
+
         [Fact]
         public void 入れ子のPrefabは上書きした側で検出()
         {

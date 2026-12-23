@@ -13,6 +13,7 @@ namespace Void2610.Unity.AssetLint.Tests
         {
             ["HorizontalLayoutGroup"] = "30649d3a9faa99c48a7b1166b86bf2a0",
             ["LayoutElement"] = "306cc8c2b49d7114eaa3623786fc2126",
+            ["Scrollbar"] = "2a4db7a114972834c8e4117be1d82ba3",
             ["ScrollRect"] = "1aa08ab6e0800fa44ae55d278d1423e3",
             ["Slider"] = "67db9e8f0e2ae9c40bc1e2b64352a6b4",
         };
@@ -38,9 +39,12 @@ namespace Void2610.Unity.AssetLint.Tests
         public long GameObjectOf(long rect) => _gameObjects[rect];
 
         /// <summary>RectTransform と同じオブジェクトに部品を足す</summary>
-        public PrefabText With(long rect, string typeName, string properties = "")
+        public PrefabText With(long rect, string typeName, string properties = "") => With(rect, typeName, properties, out _);
+
+        public PrefabText With(long rect, string typeName, string properties, out long id)
         {
-            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{NewId()}\n{typeName}:\n" : $"--- !u!114 &{NewId()}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
+            id = NewId();
+            var header = BuiltIn.TryGetValue(typeName, out var classId) ? $"--- !u!{classId} &{id}\n{typeName}:\n" : $"--- !u!114 &{id}\nMonoBehaviour:\n  m_Script: {{fileID: 11500000, guid: {Scripts[typeName]}, type: 3}}\n";
             _text.Append(header).Append($"  m_GameObject: {{fileID: {_gameObjects[rect]}}}\n");
             if (properties.Length > 0) _text.Append($"  {properties}\n");
             return this;
