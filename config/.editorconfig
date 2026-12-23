@@ -243,12 +243,19 @@ dotnet_diagnostic.VUA6007.severity = warning
 dotnet_diagnostic.VUA6008.severity = warning
 dotnet_diagnostic.VUA6009.severity = warning
 dotnet_diagnostic.VUA6010.severity = warning
+dotnet_diagnostic.VUA6011.severity = warning
+dotnet_diagnostic.VUA6012.severity = warning
 dotnet_diagnostic.VUA6018.severity = warning
+dotnet_diagnostic.VUA6019.severity = warning
+dotnet_diagnostic.VUA6020.severity = warning
 dotnet_diagnostic.VUA6021.severity = warning
 dotnet_diagnostic.VUA6023.severity = warning
 dotnet_diagnostic.VUA6025.severity = warning
 dotnet_diagnostic.VUA6028.severity = warning
+dotnet_diagnostic.VUA6029.severity = warning
+dotnet_diagnostic.VUA6030.severity = warning
 dotnet_diagnostic.VUA6031.severity = warning
+dotnet_diagnostic.VUA6032.severity = warning
 
 # XML, JSON
 [*.{xml,json,yml,yaml}]

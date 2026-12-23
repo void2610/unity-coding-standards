@@ -55,12 +55,19 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
+| VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |
+| VUA6012 | Prefab | Warning | `Show` / `Hide` を持つ View の Prefab は、根に `CanvasGroup` を付ける |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
+| VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
+| VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
+| VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
+| VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
+| VUA6032 | Prefab | Warning | 子を無効にしたまま保存しない |
 
 ## 各ルールの意図と書き方
 
@@ -123,12 +130,19 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6008 — ボタンの音と演出**: `ButtonSe` はマウスにしか効かない。パッドで選んだときにも鳴って動く `SelectableSe` と `SelectableTween` を付ける。
 - **VUA6009 — 参照を空のまま残さない**: `VUA1001` は配線されている前提で null チェックを禁じている。その前提を Prefab の側で確かめる。空でよいフィールドは C# に `[CanBeNull]` を付けて示し、そのときだけ有無を見てよい。
 - **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
+- **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。
+- **VUA6012 — 出し入れする View の根に CanvasGroup**: C# に公開の `Show` / `Hide` がある View だけが対象。`VUA1018` の Prefab 側。
 - **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
+- **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
+- **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
 - **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
 - **VUA6023 — クリックをインスペクタで配線しない**: C# で `OnClickAsObservable` を購読する。インスペクタの配線は、検索しても見つからない。
 - **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
 - **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
+- **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。
+- **VUA6030 — 1 つの Prefab に View は 1 つ**: 中の View は別の Prefab に分けて入れ子にする。
 - **VUA6031 — 数の決まった並びに LayoutGroup を使わない**: 位置を数値で置く。実行時に増える並び、出し入れで詰め直す並び、文字の長さで大きさが変わる並びには使ってよい。
+- **VUA6032 — 子を無効にしたまま保存しない**: 有効にして保存し、隠すのは実行時に C# で行う。
 
 ## ルールの抑制
 

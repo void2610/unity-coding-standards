@@ -51,12 +51,19 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
+| VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |
+| VUA6012 | Prefab | Warning | `Show` / `Hide` を持つ View の Prefab は、根に `CanvasGroup` を付ける |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
+| VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
+| VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
+| VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
+| VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
+| VUA6032 | Prefab | Warning | 子を無効にしたまま保存しない |
 
 ## Prefab とシーンのルール (VUA6xxx)
 
