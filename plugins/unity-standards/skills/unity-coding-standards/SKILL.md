@@ -57,11 +57,17 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
 | VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |
 | VUA6012 | Prefab | Warning | `Show` / `Hide` を持つ View の Prefab は、根に `CanvasGroup` を付ける |
+| VUA6013 | Prefab | Warning | 透明で保存する `CanvasGroup` は、入力も切っておく |
+| VUA6014 | Prefab | Warning | シーンの UI は Prefab にして置く |
+| VUA6015 | Prefab | Warning | シーンの `Canvas` は 1 つ |
+| VUA6016 | Prefab | Warning | `CanvasScaler` は 1920×1080 に合わせる |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
 | VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
+| VUA6022 | Prefab | Warning | UI の奥行き（z）は 0 にする |
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
+| VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
@@ -132,11 +138,17 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
 - **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。
 - **VUA6012 — 出し入れする View の根に CanvasGroup**: C# に公開の `Show` / `Hide` がある View だけが対象。`VUA1018` の Prefab 側。
+- **VUA6013 — 透明なら入力も切る**: Alpha が 0 なのに Interactable か Blocks Raycasts が有効だと、見えないものが押せて、後ろの部品が反応しなくなる。
+- **VUA6014 — シーンの UI は Prefab**: 画像・文字・ボタンをシーンに直接組まない。
+- **VUA6015 — シーンの Canvas は 1 つ**: 前後は Canvas を分けずに、並び順で決める。世界に置く Canvas と、Canvas の中の Canvas は数えない。
+- **VUA6016 — CanvasScaler の基準**: Scale With Screen Size、1920×1080 にそろえる。
 - **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
 - **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
 - **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
 - **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
+- **VUA6022 — UI の奥行きは 0**: カメラで描く Canvas では、描く範囲から外れて消える原因になる。
 - **VUA6023 — クリックをインスペクタで配線しない**: C# で `OnClickAsObservable` を購読する。インスペクタの配線は、検索しても見つからない。
+- **VUA6024 — 見せるだけのものは Raycast Target を切る**: 自分も祖先も操作を受けなければ警告する。`IPointerClickHandler` などを実装した自作の部品も、受けるものとして数える。後ろの入力を止めるための覆いは、理由を書いて例外にする。
 - **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
 - **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
 - **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。

@@ -53,11 +53,17 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
 | VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |
 | VUA6012 | Prefab | Warning | `Show` / `Hide` を持つ View の Prefab は、根に `CanvasGroup` を付ける |
+| VUA6013 | Prefab | Warning | 透明で保存する `CanvasGroup` は、入力も切っておく |
+| VUA6014 | Prefab | Warning | シーンの UI は Prefab にして置く |
+| VUA6015 | Prefab | Warning | シーンの `Canvas` は 1 つ |
+| VUA6016 | Prefab | Warning | `CanvasScaler` は 1920×1080 に合わせる |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
 | VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
+| VUA6022 | Prefab | Warning | UI の奥行き（z）は 0 にする |
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
+| VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
