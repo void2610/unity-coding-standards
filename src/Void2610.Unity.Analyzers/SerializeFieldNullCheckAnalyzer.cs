@@ -106,8 +106,12 @@ namespace Void2610.Unity.Analyzers
             var hasSerializeField = field.GetAttributes().Any(a =>
                 a.AttributeClass?.Name == "SerializeField" ||
                 a.AttributeClass?.Name == "SerializeFieldAttribute");
+            // 空でよいと示したフィールドは、有無を見て分けるのが正しい
+            var canBeNull = field.GetAttributes().Any(a =>
+                a.AttributeClass?.Name == "CanBeNull" ||
+                a.AttributeClass?.Name == "CanBeNullAttribute");
 
-            if (hasSerializeField)
+            if (hasSerializeField && !canBeNull)
             {
                 context.ReportDiagnostic(Diagnostic.Create(VUA1001, location, field.Name));
             }

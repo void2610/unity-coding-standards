@@ -25,6 +25,23 @@ namespace UnityEngine
 ";
 
         [Fact]
+        public async Task CanBeNullの付いたフィールドは対象外()
+        {
+            var test = SerializeFieldAttribute + @"
+public class CanBeNullAttribute : System.Attribute { }
+
+public class TestClass
+{
+    [UnityEngine.SerializeField, CanBeNull] private UnityEngine.SerializeField target;
+    public void Method()
+    {
+        if (target == null) return;
+    }
+}";
+            await Verify.VerifyAnalyzerAsync(test);
+        }
+
+        [Fact]
         public async Task SerializeFieldEqualsNull_VUA1001()
         {
             // field == null → 検出

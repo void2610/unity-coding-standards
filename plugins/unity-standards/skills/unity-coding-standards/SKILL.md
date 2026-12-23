@@ -55,7 +55,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 ### Design
 
-- **VUA1001 — SerializeField に防御的 null チェックを書かない**: `[SerializeField]` は Inspector で必ずワイヤリングされる前提。`if (_target == null) return;` のような防御コードは、本来 Inspector 設定漏れとして気づくべきバグを握り潰す。null なら早期に例外で気づかせる。
+- **VUA1001 — SerializeField に防御的 null チェックを書かない**: `[SerializeField]` は Inspector で必ずワイヤリングされる前提。`if (_target == null) return;` のような防御コードは、本来 Inspector 設定漏れとして気づくべきバグを握り潰す。null なら早期に例外で気づかせる。空でよいフィールドには `[CanBeNull]` を付ける。付けたフィールドだけは有無を見てよい。
 - **VUA1002 — `event` とデリゲートを持たない**: 通知は R3 の `Subject<T>` を持ち、外へは `Observable<T>` で公開する。通知でない `Func` などのフィールド・プロパティも持たず、値そのものか、インターフェースや小さな型で渡す。LINQ などの引数に渡すラムダは対象外。変え方そのものを渡す側が決め、1 回の計算の間だけ預かる処理は、値に置き換えると表せる範囲が狭まるので、`#pragma` で理由と一緒に抑制して関数のまま持つ。※自動修正されないため、購読側（`+=` / `-=`）も含めて手動で置き換える。
 - **VUA1003 — `if (IsActive()) Cancel()` ではなく `TryCancel()`**: 「状態を確認してから操作」の 2 段構えは競合しやすい。`TryXxx()` として 1 メソッドに畳み、内部で状態確認と操作を完結させる。
 - **VUA1004 — `StartCoroutine` 禁止**: コルーチンではなく UniTask（`async UniTask` / `CancellationToken`）で非同期を書く。キャンセル・例外・戻り値の扱いが素直になる。
