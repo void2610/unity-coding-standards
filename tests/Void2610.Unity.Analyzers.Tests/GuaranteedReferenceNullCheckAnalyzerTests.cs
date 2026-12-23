@@ -44,6 +44,24 @@ public class Service
         }
 
         [Fact]
+        public Task 生成した後で探す参照は対象外()
+        {
+            return RuleTest.AnalyzeAsync<GuaranteedReferenceNullCheckAnalyzer>(@"
+public class BattlePresenter
+{
+    private BattleInput _input;
+    private BattleView _view;
+    void Awake() { _view = Object.FindFirstObjectByType<BattleView>(); }
+    void StartBattle() { _input = Object.FindFirstObjectByType<BattleInput>(); }
+    void Run()
+    {
+        if (_input == null) return;
+        if ({|VUA1017:_view|} == null) return;
+    }
+}");
+        }
+
+        [Fact]
         public Task 破棄の前の確認は対象外()
         {
             return RuleTest.AnalyzeAsync<GuaranteedReferenceNullCheckAnalyzer>(@"

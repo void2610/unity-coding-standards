@@ -22,6 +22,7 @@ namespace Void2610.Unity.Analyzers
             isEnabledByDefault: true);
 
         private static readonly HashSet<string> FindMethods = new HashSet<string> { "FindFirstObjectByType", "FindAnyObjectByType", "FindObjectOfType" };
+        private static readonly HashSet<string> CreationMethods = new HashSet<string> { "Awake", "OnEnable", "Start" };
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
             ImmutableArray.Create(VUA1017);
@@ -64,8 +65,8 @@ namespace Void2610.Unity.Analyzers
                 .SelectMany(r => r.GetSyntax().DescendantNodes().OfType<AssignmentExpressionSyntax>())
                 .Where(a => IsNameOf(a.Left, field.Name))
                 .ToList();
-            // ほかの値や null も入るフィールドと、「無ければ探す」形で遅れて取るフィールドは、null に意味がある
-            return assignments.Count > 0 && assignments.All(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression) && IsFind(a.Right) && !IsLazy(a, field.Name));
+            // ほかの値や null も入るフィールドと、生成した後で遅れて取るフィールドは、null に意味がある
+            return assignments.Count > 0 && assignments.All(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression) && IsFind(a.Right) && IsInCreation(a) && !IsLazy(a, field.Name));
         }
 
         private static bool IsFoundLocal(ILocalSymbol local)
@@ -85,6 +86,13 @@ namespace Void2610.Unity.Analyzers
         {
             return (expression as IdentifierNameSyntax)?.Identifier.Text == name
                 || (expression is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax _ } access && access.Name.Identifier.Text == name);
+        }
+
+        // 生成と同時に終わる所 (コンストラクタと、Unity が最初に呼ぶメソッド) での代入か
+        private static bool IsInCreation(AssignmentExpressionSyntax assignment)
+        {
+            var member = assignment.FirstAncestorOrSelf<MemberDeclarationSyntax>();
+            return member is ConstructorDeclarationSyntax || (member is MethodDeclarationSyntax method && CreationMethods.Contains(method.Identifier.Text));
         }
 
         // 同じメンバーの中で、代入より前に自分を見ていれば、無いときだけ探す形

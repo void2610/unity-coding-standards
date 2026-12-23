@@ -27,7 +27,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1014 | Design | Warning | `*Presenter`・`*Model` は `MonoBehaviour` を継承しない |
 | VUA1015 | Design | Warning | 自分の bool フィールドを `WaitUntil` で見張らない |
 | VUA1016 | Design | Warning | ScriptableObject に、自分と同じ型の設定を持たせない |
-| VUA1017 | Design | Warning | `FindFirstObjectByType` の結果と `readonly` で `new` したフィールドに null チェックを書かない（`?.` は一部自動修正） |
+| VUA1017 | Design | Warning | 生成時に `FindFirstObjectByType` で探した結果と `readonly` で `new` したフィールドに null チェックを書かない（`?.` は一部自動修正） |
 | VUA1018 | Design | Warning | View の `Show` / `Hide` で `SetActive` を使わず `CanvasGroup` で切り替える |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
@@ -65,7 +65,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1014 — Presenter と Model はピュア C#**: `MonoBehaviour` を継承するのは View だけにする。
 - **VUA1015 — 自分のフラグを毎フレーム見張らない**: `WaitUntil(() => !_isWaiting)` ではなく、`UniTaskCompletionSource` か `Observable` で完了そのものを待つ。
 - **VUA1016 — 設定データを自分と同じ型で入れ子にしない**: 場面ごとに変える設定は、別の型 (継承した設定など) に持たせる。
-- **VUA1017 — 必ずある参照に null チェックを書かない**: 無ければその場で例外にして、原因を隠さない。シーンによって無い View は `#pragma` で理由と一緒に抑制する。`Destroy` の直前に破棄済みかを見る形と、無ければ探す形は対象外。
+- **VUA1017 — 必ずある参照に null チェックを書かない**: 無ければその場で例外にして、原因を隠さない。シーンによって無い View は `#pragma` で理由と一緒に抑制する。`Destroy` の直前に破棄済みかを見る形と、生成した後で探す形（戦闘の開始時など）は対象外。
 - **VUA1018 — View の出し消しに `SetActive` を使わない**: `*View` の `Show` / `Hide` で View 全体を出し消しするときは `CanvasGroup` を使う。条件で変わる部品ごとの出し分けは対象外。
 
 ### Naming
