@@ -32,6 +32,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA3003 | Style | Warning | メンバー間の空行の入れ方をそろえる |
 | VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
 | VUA3005 | Style | Warning | 1 行に複数のメンバー宣言を置かない (自動修正で次の行へ移す) |
+| VUA3006 | Style | Warning | 同じ値を enum と比べる `if` が 3 つ以上続いたら `switch` にする |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 
 ## 使用方法

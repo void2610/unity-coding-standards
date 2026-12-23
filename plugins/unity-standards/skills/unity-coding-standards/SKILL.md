@@ -36,6 +36,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA3003 | Style | Warning | メンバー間の空行の入れ方をそろえる |
 | VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
 | VUA3005 | Style | Warning | 1 行に複数のメンバー宣言を置かない (自動修正で次の行へ移す) |
+| VUA3006 | Style | Warning | 同じ値を enum と比べる `if` が 3 つ以上続いたら `switch` にする |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 
 ## 各ルールの意図と書き方
@@ -69,6 +70,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA3001 — 単一文の public メソッドは式本体**: 本体が 1 文だけの public メソッドは `public int Double(int x) => x * 2;` の式本体形式にする。
 - **VUA3002 — メンバー宣言順序**: クラス内のメンバーは規定の順序（アクセシビリティ・種別ごと）で並べる。順序は `.editorconfig` / アナライザーの定義に従う。
 - **VUA3005 — 1 行に 1 メンバー**: 直前のメンバーと同じ行でメンバー宣言を始めない。行単位の置換や削除で改行ごと消えた連結 (`private int _a; private int _b;`) を拾う。`dotnet format whitespace` は宣言を行に分けないため、このルールで検出して自動修正する。
+- **VUA3006 — 同じ enum を比べる `if` は `switch` にする**: `else if` の連なりと、並んだ `if` のどちらも対象。2 つまでは `if` でよい。
 
 ### Documentation
 
