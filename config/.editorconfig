@@ -220,6 +220,7 @@ dotnet_diagnostic.VUA3005.severity = warning
 dotnet_diagnostic.VUA3006.severity = warning
 dotnet_diagnostic.VUA3009.severity = warning
 dotnet_diagnostic.VUA4001.severity = warning
+dotnet_diagnostic.VUA5001.severity = warning
 
 # Rider/ReSharper: 「名前空間がファイルの場所に対応していません」インスペクションを無効化。
 # Unity の asmdef レイアウトでは Rider が project ルート + フォルダパスから期待名前空間を推測するため、

@@ -41,6 +41,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA3006 | Style | Warning | 同じ値を enum と比べる `if` が 3 つ以上続いたら `switch` にする |
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
+| VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
 
 ## 各ルールの意図と書き方
 
@@ -81,6 +82,10 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 ### Documentation
 
 - **VUA4001 — トップレベル enum メンバーに summary**: トップレベル（ネストしていない）enum の各メンバーに `/// <summary>` を付ける。
+
+### Testing
+
+- **VUA5001 — テストで秒数を待たない**: `WaitSeconds`・`WaitForSeconds`・`UniTask.Delay` を使わず、状態を条件に待つ。`Tests` フォルダと `*Scenarios.cs`・`*Test.cs` が対象。
 
 ## ルールの抑制
 
