@@ -1,0 +1,3 @@
+<Project>
+    <!-- サブモジュールとして置いたゲームの Directory.Build.targets を、ツールのビルドが拾わないようにする -->
+</Project>
