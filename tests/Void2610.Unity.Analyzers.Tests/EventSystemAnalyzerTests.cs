@@ -56,21 +56,9 @@ public class TestClass
         }
 
         [Fact]
-        public async Task FuncProperty_NoDiagnostic()
-        {
-            var test = @"
-using System;
-public class TestClass
-{
-    public Func<int> GetValue { get; set; }
-}";
-            await Verify.VerifyAnalyzerAsync(test);
-        }
-
-        [Fact]
         public async Task SubjectField_NoDiagnostic()
         {
-            // R3のSubjectはAction/Funcではないため検出されない
+            // R3のSubjectはデリゲートではないため検出されない
             var test = @"
 public class Subject<T> { }
 public class TestClass
@@ -107,6 +95,37 @@ public class TestClass
     }
 }";
             await Verify.VerifyAnalyzerAsync(test);
+        }
+
+        [Fact]
+        public Task Func等のデリゲートを持つと検出()
+        {
+            return RuleTest.AnalyzeAsync<EventSystemAnalyzer>(@"
+using System;
+using System.Collections.Generic;
+
+public delegate int {|VUA1002:Convert|}(int value);
+public class NovelView
+{
+    private Func<string, bool> {|VUA1002:_isCollected|};
+    private List<(object Owner, Func<int, int> Adjust)> {|VUA1002:_adjustments|};
+    private UnityAction {|VUA1002:_onClick|};
+    public Predicate<int> {|VUA1002:Filter|} { get; }
+}");
+        }
+
+        [Fact]
+        public Task デリゲートの引数と戻り値は対象外()
+        {
+            return RuleTest.AnalyzeAsync<EventSystemAnalyzer>(@"
+using System;
+
+public class Query
+{
+    private int _count;
+    public int Count(Func<int, bool> filter) => _count;
+    public static Func<int, int> Double() => value => value * 2;
+}");
         }
     }
 }

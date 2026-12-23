@@ -8,13 +8,13 @@ namespace Void2610.Unity.Analyzers
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class EventSystemAnalyzer : DiagnosticAnalyzer
     {
-        // C#標準のeventやActionフィールドの代わりにR3のSubjectを使用するよう警告する (報告のみ)。
+        // C#標準のeventと、デリゲートのフィールド・プロパティ・宣言を警告する (報告のみ)。通知はR3のSubject、値の受け渡しは値そのものか小さな型で表す。
         // event/Action → Subject の変換は呼び出し側 (Invoke/+=/代入) の書き換えを伴う意味的リファクタで、
         // 宣言だけを機械的に置換するとコンパイル不能になるため自動修正 (CodeFix) は提供しない。手動で置換する。
         public static readonly DiagnosticDescriptor VUA1002 = new DiagnosticDescriptor(
             "VUA1002",
-            "イベントにはR3のSubjectを使用してください",
-            "'{0}' はC#標準のイベント/デリゲートです。R3のSubject<T>を使用してください",
+            "C#標準のイベント/デリゲートを使っています",
+            "'{0}' はC#標準のイベント/デリゲートです。通知ならR3のSubject<T>、それ以外は値そのものや小さな型で渡してください",
             "Design",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true);
@@ -29,6 +29,7 @@ namespace Void2610.Unity.Analyzers
             context.RegisterSymbolAction(AnalyzeField, SymbolKind.Field);
             context.RegisterSymbolAction(AnalyzeProperty, SymbolKind.Property);
             context.RegisterSymbolAction(AnalyzeEvent, SymbolKind.Event);
+            context.RegisterSymbolAction(AnalyzeDelegateDeclaration, SymbolKind.NamedType);
         }
 
         private static void AnalyzeEvent(SymbolAnalysisContext context)
@@ -53,7 +54,7 @@ namespace Void2610.Unity.Analyzers
             if (field.IsImplicitlyDeclared)
                 return;
 
-            if (IsActionType(field.Type))
+            if (HoldsDelegate(field.Type))
             {
                 context.ReportDiagnostic(
                     Diagnostic.Create(VUA1002, field.Locations[0], field.Name));
@@ -65,22 +66,31 @@ namespace Void2610.Unity.Analyzers
             if (GeneratedCodeHelper.IsGenerated(context.Symbol)) return;
             var property = (IPropertySymbol)context.Symbol;
 
-            if (IsActionType(property.Type))
+            if (HoldsDelegate(property.Type))
             {
                 context.ReportDiagnostic(
                     Diagnostic.Create(VUA1002, property.Locations[0], property.Name));
             }
         }
 
-        private static bool IsActionType(ITypeSymbol type)
+        private static void AnalyzeDelegateDeclaration(SymbolAnalysisContext context)
         {
-            if (type == null)
-                return false;
+            if (GeneratedCodeHelper.IsGenerated(context.Symbol)) return;
+            var type = (INamedTypeSymbol)context.Symbol;
+            if (type.TypeKind == TypeKind.Delegate) context.ReportDiagnostic(Diagnostic.Create(VUA1002, type.Locations[0], type.Name));
+        }
 
-            var name = type.Name;
-            var ns = type.ContainingNamespace?.ToDisplayString();
+        /// <summary>
+        /// デリゲートか、デリゲートを要素に持つ配列・コレクションか
+        /// </summary>
+        private static bool HoldsDelegate(ITypeSymbol type)
+        {
+            if (type is IArrayTypeSymbol array) return HoldsDelegate(array.ElementType);
+            if (type == null) return false;
+            // UnityAction は dotnet format では解決できないので名前で見分ける
+            if (type.TypeKind == TypeKind.Delegate || (type.TypeKind == TypeKind.Error && type.Name == "UnityAction")) return true;
 
-            return ns == "System" && name == "Action";
+            return type is INamedTypeSymbol named && named.TypeArguments.Any(HoldsDelegate);
         }
     }
 }

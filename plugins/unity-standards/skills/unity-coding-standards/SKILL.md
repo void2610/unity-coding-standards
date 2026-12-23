@@ -12,7 +12,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | ID | カテゴリ | 重大度 | 説明 |
 |---|---|---|---|
 | VUA1001 | Design | Warning | `[SerializeField]` フィールドに対する防御的 null チェックを禁止 |
-| VUA1002 | Design | Warning | C# 標準イベント/デリゲート禁止（R3 の `Subject<T>` を使用。報告のみ・自動修正なし＝呼び出し側を含む手動置換が必要） |
+| VUA1002 | Design | Warning | C# 標準の `event` と、`Action`・`Func`・`UnityAction` などのデリゲートを持つことを禁止（報告のみ・自動修正なし＝呼び出し側を含む手動置換が必要） |
 | VUA1003 | Design | Warning | `if(IsActive()) Cancel()` ではなく `TryCancel()` を使用 |
 | VUA1004 | Design | Warning | `StartCoroutine` の使用を禁止（UniTask などの代替を使用） |
 | VUA1005 | Design | Warning | タプルの要素は 3 つまで（多ければ record などの名前の付いた型にする） |
@@ -32,7 +32,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 ### Design
 
 - **VUA1001 — SerializeField に防御的 null チェックを書かない**: `[SerializeField]` は Inspector で必ずワイヤリングされる前提。`if (_target == null) return;` のような防御コードは、本来 Inspector 設定漏れとして気づくべきバグを握り潰す。null なら早期に例外で気づかせる。
-- **VUA1002 — 標準 event / delegate ではなく R3 の `Subject<T>`**: C# の `event`・`Action`・`Func` を公開通知に使わない。R3 の `Subject<T>` を持ち、外へは `AsObservable()` で公開する。※このルールは報告のみで自動修正されないため、購読側（`+=` / `-=`）も含めて手動で置き換える。
+- **VUA1002 — `event` とデリゲートを持たない**: 通知は R3 の `Subject<T>` を持ち、外へは `Observable<T>` で公開する。通知でない `Func` などのフィールド・プロパティも持たず、値そのものか、インターフェースや小さな型で渡す。LINQ などの引数に渡すラムダは対象外。※自動修正されないため、購読側（`+=` / `-=`）も含めて手動で置き換える。
 - **VUA1003 — `if (IsActive()) Cancel()` ではなく `TryCancel()`**: 「状態を確認してから操作」の 2 段構えは競合しやすい。`TryXxx()` として 1 メソッドに畳み、内部で状態確認と操作を完結させる。
 - **VUA1004 — `StartCoroutine` 禁止**: コルーチンではなく UniTask（`async UniTask` / `CancellationToken`）で非同期を書く。キャンセル・例外・戻り値の扱いが素直になる。
 - **VUA1005 — タプルの要素は 3 つまで**: フィールド・引数・戻り値・型引数・`var x = (a, b, c, d)` のどこでも、要素が 4 つ以上のタプルを使わない。`record` や `readonly struct` などの名前の付いた型にする。値を覚えて比べるためだけの束なら、そもそも要るのかを先に疑う（変化の通知を購読すれば要らないことが多い）。
