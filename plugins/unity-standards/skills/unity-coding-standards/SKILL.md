@@ -20,6 +20,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1007 | Design | Warning | `EventSystem.SetSelectedGameObject` を直接呼ばない |
 | VUA1008 | Design | Warning | UI の部品を実行時に `AddComponent` で組み立てない（Prefab に置く） |
 | VUA1009 | Design | Warning | `Debug.Log` を使わずロガーで出力する |
+| VUA1010 | Design | Warning | `CanvasGroup` の 3 つの値をまとめて代入せず `Show()` / `Hide()` を使う（自動修正あり） |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -44,6 +45,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1007 — `SetSelectedGameObject` を直接呼ばない**: フォーカスを管理する arinn と選択を取り合う。既定の要素やフォーカスの指定など、arinn の仕組みで選ぶ。
 - **VUA1008 — UI の部品を実行時に組み立てない**: `Image`・`Canvas`・`CanvasGroup` などを `AddComponent` せず、Prefab に置いて `[SerializeField]` で参照する。エディタ拡張・デバッグ機能・テストは対象外。
 - **VUA1009 — `Debug.Log` を使わない**: プロジェクトのロガーで出す。エディタ拡張とテストは対象外。
+- **VUA1010 — `CanvasGroup` の状態は拡張メソッドで切り替える**: `alpha`・`interactable`・`blocksRaycasts` を並べて全部出す・全部隠す形は、my-unity-utils の `Show()` / `Hide()` にする。
 
 ### Naming
 
