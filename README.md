@@ -14,8 +14,12 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1005 | Design | Warning | タプルの要素は 3 つまで（多ければ record などの名前の付いた型にする） |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
+| VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
+| VUA2004 | Naming | Warning | protected フィールドは先頭大文字のパスカルケース |
 | VUA3001 | Style | Warning | 単一文の public メソッドには式本体 (`=>`) を使用。呼び出しごとに改行したメソッドチェーンは複数行のまま許可 |
 | VUA3002 | Style | Warning | クラスメンバーの宣言順序を強制 |
+| VUA3003 | Style | Warning | メンバー間の空行の入れ方をそろえる |
+| VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
 | VUA3005 | Style | Warning | 1 行に複数のメンバー宣言を置かない (自動修正で次の行へ移す) |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 
