@@ -81,6 +81,15 @@ runs:
         # git 管理外ファイルをビルドキャッシュとして保持するため clean を無効にする。
         clean: false
 
+    - name: Remove leftovers of interrupted runs
+      shell: bash
+      run: |
+        # 途中で取り消された run は、テストが Assets/ に置いた一時ファイルを消せずに終わり、次の run のテストがそれを拾って落ちる。
+        # clean: false の代わりに、git が管理も無視もしていないファイルだけを消す。Assets/Packages は復元した NuGet を管理外のまま使い回すリポジトリがあるので残す。
+        # ジャンクションのリンク先まで消えないよう、symlink を実体化する前に行う。
+        git clean -ffd -e Assets/Packages -e Assets/Packages.meta -- Assets Packages ProjectSettings \
+          || echo "::warning::前の run が残したファイルを消しきれませんでした"
+
     - name: Materialize symlinks on Windows
       if: runner.os == 'Windows'
       shell: bash
