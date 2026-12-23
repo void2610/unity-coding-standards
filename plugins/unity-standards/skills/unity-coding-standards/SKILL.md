@@ -15,6 +15,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1002 | Design | Warning | C# 標準イベント/デリゲート禁止（R3 の `Subject<T>` を使用。報告のみ・自動修正なし＝呼び出し側を含む手動置換が必要） |
 | VUA1003 | Design | Warning | `if(IsActive()) Cancel()` ではなく `TryCancel()` を使用 |
 | VUA1004 | Design | Warning | `StartCoroutine` の使用を禁止（UniTask などの代替を使用） |
+| VUA1005 | Design | Warning | タプルの要素は 3 つまで（多ければ record などの名前の付いた型にする） |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA3001 | Style | Warning | 単一文の public メソッドには式本体 (`=>`) を使用 |
@@ -30,6 +31,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1002 — 標準 event / delegate ではなく R3 の `Subject<T>`**: C# の `event`・`Action`・`Func` を公開通知に使わない。R3 の `Subject<T>` を持ち、外へは `AsObservable()` で公開する。※このルールは報告のみで自動修正されないため、購読側（`+=` / `-=`）も含めて手動で置き換える。
 - **VUA1003 — `if (IsActive()) Cancel()` ではなく `TryCancel()`**: 「状態を確認してから操作」の 2 段構えは競合しやすい。`TryXxx()` として 1 メソッドに畳み、内部で状態確認と操作を完結させる。
 - **VUA1004 — `StartCoroutine` 禁止**: コルーチンではなく UniTask（`async UniTask` / `CancellationToken`）で非同期を書く。キャンセル・例外・戻り値の扱いが素直になる。
+- **VUA1005 — タプルの要素は 3 つまで**: フィールド・引数・戻り値・型引数・`var x = (a, b, c, d)` のどこでも、要素が 4 つ以上のタプルを使わない。`record` や `readonly struct` などの名前の付いた型にする。値を覚えて比べるためだけの束なら、そもそも要るのかを先に疑う（変化の通知を購読すれば要らないことが多い）。
 
 ### Naming
 
