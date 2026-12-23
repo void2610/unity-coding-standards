@@ -57,6 +57,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6014 | Prefab | Warning | シーンの UI は Prefab にして置く |
 | VUA6015 | Prefab | Warning | シーンの `Canvas` は 1 つ |
 | VUA6016 | Prefab | Warning | `CanvasScaler` は 1920×1080 に合わせる |
+| VUA6017 | Prefab | Warning | フォントは決めたものだけを使う |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
 | VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
@@ -65,6 +66,8 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
+| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない |
+| VUA6027 | Prefab | Warning | 文字の枠を、下の画像からはみ出させない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |

@@ -61,6 +61,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6014 | Prefab | Warning | シーンの UI は Prefab にして置く |
 | VUA6015 | Prefab | Warning | シーンの `Canvas` は 1 つ |
 | VUA6016 | Prefab | Warning | `CanvasScaler` は 1920×1080 に合わせる |
+| VUA6017 | Prefab | Warning | フォントは決めたものだけを使う |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
 | VUA6019 | Prefab | Warning | Unity が付けた名前（`Image`・`Text (TMP)`・`〜 (1)` など）のままにしない |
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
@@ -69,6 +70,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
+| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない |
+| VUA6027 | Prefab | Warning | 文字の枠を、下の画像からはみ出させない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
@@ -142,6 +145,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6014 — シーンの UI は Prefab**: 画像・文字・ボタンをシーンに直接組まない。
 - **VUA6015 — シーンの Canvas は 1 つ**: 前後は Canvas を分けずに、並び順で決める。世界に置く Canvas と、Canvas の中の Canvas は数えない。
 - **VUA6016 — CanvasScaler の基準**: Scale With Screen Size、1920×1080 にそろえる。
+- **VUA6017 — フォントは決めたものだけ**: 使ってよいフォントを、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6017.allowed_fonts = 名前, 名前` で並べる。空のフォントはいつも警告する。
 - **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
 - **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
 - **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
@@ -150,6 +154,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6023 — クリックをインスペクタで配線しない**: C# で `OnClickAsObservable` を購読する。インスペクタの配線は、検索しても見つからない。
 - **VUA6024 — 見せるだけのものは Raycast Target を切る**: 自分も祖先も操作を受けなければ警告する。`IPointerClickHandler` などを実装した自作の部品も、受けるものとして数える。後ろの入力を止めるための覆いは、理由を書いて例外にする。
 - **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
+- **VUA6026 — 同時に出る文字を重ねない**: Prefab の中で、有効な文字の枠が 1 割以上重なれば警告する。
+- **VUA6027 — 文字の枠をはみ出させない**: Prefab の中で、下に敷いた画像から 8 px を超えて出れば警告する。
 - **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
 - **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。
 - **VUA6030 — 1 つの Prefab に View は 1 つ**: 中の View は別の Prefab に分けて入れ子にする。
