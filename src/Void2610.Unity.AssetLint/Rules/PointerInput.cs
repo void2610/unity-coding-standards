@@ -7,7 +7,8 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     internal static class PointerInput
     {
-        private static readonly string[] BuiltIn = { "ScrollRect", "Scrollbar", "TMP_InputField", "TMP_Dropdown", "EventTrigger" };
+        // RaycastBlocker は、後ろへクリックを通さない覆いに付ける印
+        private static readonly string[] BuiltIn = { "ScrollRect", "Scrollbar", "TMP_InputField", "TMP_Dropdown", "EventTrigger", "UnmaskRaycastFilter", "RaycastBlocker" };
 
         private static readonly string[] Interfaces =
         {

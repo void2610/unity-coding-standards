@@ -53,6 +53,7 @@ namespace Void2610.Unity.AssetLint.Model
             ["e19747de3f5aca642ab2be37e372fb86"] = "Outline",
             ["f4688fdb7df04437aeb418b961361dc5"] = "TextMeshProUGUI",
             ["2da0c512f12947e489f739169773d7ca"] = "TMP_InputField",
+            ["0bb9714b62a114d45b65f30fc946ea5c"] = "UnmaskRaycastFilter",
             ["7b743370ac3e4ec2a1668f5455a8ef8a"] = "TMP_Dropdown",
         };
 
