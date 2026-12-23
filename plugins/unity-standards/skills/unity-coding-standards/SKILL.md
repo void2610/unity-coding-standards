@@ -48,6 +48,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
+| VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 
 ## 各ルールの意図と書き方
 
@@ -103,6 +104,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6002 — ピボットは中央**: 要素ごとに基準点を変えない。
 - **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
 - **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
+- **VUA6005 — 文字の自動サイズを使わない**: 文の長さや言語で大きさが変わり、同じ役割の文字どうしがそろわない。いちばん長い文が収まる大きさを `fontSize` に決める。収まらなければ、文字を縮めずに枠か文を直す。
 
 ## ルールの抑制
 

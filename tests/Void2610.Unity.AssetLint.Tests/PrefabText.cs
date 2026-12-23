@@ -16,6 +16,7 @@ namespace Void2610.Unity.AssetLint.Tests
             ["Scrollbar"] = "2a4db7a114972834c8e4117be1d82ba3",
             ["ScrollRect"] = "1aa08ab6e0800fa44ae55d278d1423e3",
             ["Slider"] = "67db9e8f0e2ae9c40bc1e2b64352a6b4",
+            ["TextMeshProUGUI"] = "f4688fdb7df04437aeb418b961361dc5",
         };
 
         private static long idCount;

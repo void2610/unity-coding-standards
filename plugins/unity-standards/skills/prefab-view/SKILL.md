@@ -16,7 +16,7 @@ Unity の UI View を **最初から Prefab + SerializeField** で作るため�
 - コードで手続き的に UI GameObject を新規生成しない。Prefab に置いた既存オブジェクトを操作 (色・文字の差し替え / CanvasGroup の表示切替 / LitMotion で animate) するのは可。
 - **`Assets/Scripts/Utils/Core/Extensions/LitMotionExtensions.cs` に既存のアニメーション拡張メソッド群がある。View のアニメーション・表示演出はこのファイルを起点に考える** (フェード・スライド等、`CanvasGroup` / `Image` / `TextMeshProUGUI` / `SpriteRenderer` / `RectTransform` 等の拡張が揃っている)。新しい演出が要る場面では **まずこのファイルを grep してから** `LMotion.Create(...)` を書き始める (詳細は下「鉄則: 表示/非表示は CanvasGroup、アニメーションは LitMotion + Utils 拡張メソッド」)。
 
-ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6001` アンカー / `VUA6002` ピボット / `VUA6003` 根の大きさ / `VUA6004` Canvas)。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
+ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6001` アンカー / `VUA6002` ピボット / `VUA6003` 根の大きさ / `VUA6004` Canvas / `VUA6005` 文字の自動サイズ)。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
 
 ## 中核の設計判断: 固定要素 と 反復要素 を分ける
 

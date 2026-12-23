@@ -44,6 +44,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
+| VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 
 ## Prefab とシーンのルール (VUA6xxx)
 
