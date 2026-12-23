@@ -1,0 +1,58 @@
+namespace Void2610.Unity.AssetLint.Model
+{
+    /// <summary>
+    /// RectTransform の、ファイルの根から見た範囲
+    /// </summary>
+    public static class RectGeometry
+    {
+        // どちらのゲームも画面を 16:9 に固定していて、Canvas の大きさはいつも同じ
+        private static readonly Vector2 Screen = new(1920f, 1080f);
+
+        /// <summary>範囲。並べる部品が実行時に決めるもの、回っているもの、その中のものは分からないので null</summary>
+        public static Rect? Of(ComponentNode rect) => Measure(rect)?.ToRect();
+
+        private static Frame? Measure(ComponentNode rect)
+        {
+            if (rect.GetVector2("m_AnchorMin") is not { } min || rect.GetVector2("m_AnchorMax") is not { } max || rect.GetVector2("m_SizeDelta") is not { } delta
+                || rect.GetVector2("m_AnchoredPosition") is not { } position || rect.GetVector2("m_Pivot") is not { } pivot || rect.GetVector2("m_LocalScale") is not { } scale) return null;
+
+            if (rect.Owner.Parent?.Find(ComponentTypes.RECT_TRANSFORM) is not { } parentRect) return new Frame(default, new Vector2(1f, 1f), (max - min) * Screen + delta);
+            if (LayoutDriver.Of(rect) is { } driver && driver != ComponentTypes.CANVAS || IsRotated(rect) || Measure(parentRect) is not { } parent) return null;
+
+            var size = (max - min) * parent.Size + delta;
+            // 親の中心から見た、ピボットの位置と中心の位置
+            var pivotPosition = (min + (max - min) * pivot - Vector2.Center) * parent.Size + position;
+            var center = pivotPosition + (Vector2.Center - pivot) * size * scale;
+            return new Frame(parent.Center + center * parent.Scale, parent.Scale * scale, size);
+        }
+
+        private static bool IsRotated(ComponentNode rect) => Math.Abs(rect.GetFloat("m_LocalRotation.z") ?? 0f) > 0.001f;
+
+        // 中心は根から見た位置、大きさは倍率を掛ける前の値
+        private readonly record struct Frame(Vector2 Center, Vector2 Scale, Vector2 Size)
+        {
+            public Rect ToRect() => new(Center, new Vector2(Math.Abs(Size.X * Scale.X), Math.Abs(Size.Y * Scale.Y)));
+        }
+    }
+
+    /// <summary>中心と大きさで表した範囲</summary>
+    public readonly record struct Rect(Vector2 Center, Vector2 Size)
+    {
+        public float Area => Size.X * Size.Y;
+        private float Left => Center.X - Size.X / 2f;
+        private float Right => Center.X + Size.X / 2f;
+        private float Bottom => Center.Y - Size.Y / 2f;
+        private float Top => Center.Y + Size.Y / 2f;
+
+        /// <summary>重なっている部分の広さ</summary>
+        public float OverlapArea(Rect other)
+        {
+            var width = Math.Min(Right, other.Right) - Math.Max(Left, other.Left);
+            var height = Math.Min(Top, other.Top) - Math.Max(Bottom, other.Bottom);
+            return width > 0f && height > 0f ? width * height : 0f;
+        }
+
+        /// <summary>枠からいちばん大きくはみ出している長さ。収まっていれば 0 以下</summary>
+        public float OverflowFrom(Rect frame) => Math.Max(Math.Max(frame.Left - Left, Right - frame.Right), Math.Max(frame.Bottom - Bottom, Top - frame.Top));
+    }
+}

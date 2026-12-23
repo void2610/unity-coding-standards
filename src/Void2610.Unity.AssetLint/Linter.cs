@@ -8,6 +8,8 @@ namespace Void2610.Unity.AssetLint
     /// </summary>
     public sealed class Linter
     {
+        private const string EXCLUDED_OBJECTS = "excluded_objects";
+
         private readonly IReadOnlyList<AssetRule> _rules;
 
         public Linter(IEnumerable<AssetRule> rules) => _rules = rules.OrderBy(rule => rule.Id, StringComparer.Ordinal).ToList();
@@ -25,7 +27,9 @@ namespace Void2610.Unity.AssetLint
             {
                 foreach (var rule in _rules.Where(rule => config.IsEnabled(path, rule)))
                 {
-                    foreach (var diagnostic in rule.Check(project.Load(path)).Where(diagnostic => !config.IsExcluded(path, rule, diagnostic.ObjectName)).OrderBy(diagnostic => diagnostic.Line))
+                    var options = config.GetOptions(path, rule);
+                    var excluded = options.GetNames(EXCLUDED_OBJECTS);
+                    foreach (var diagnostic in rule.Check(project.Load(path), options).Where(diagnostic => !excluded.Contains(diagnostic.ObjectName)).OrderBy(diagnostic => diagnostic.Line))
                         yield return new LintResult(path, rule.Id, diagnostic);
                 }
             }

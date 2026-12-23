@@ -76,7 +76,7 @@ dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
     {
         public override string Id => "VUA6004";
 
-        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
+        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             if (!asset.IsPrefab) yield break;
 

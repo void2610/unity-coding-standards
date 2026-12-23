@@ -12,7 +12,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override string Id => "VUA6001";
 
-        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
+        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM))
             {

@@ -11,7 +11,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override string Id => "VUA6005";
 
-        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
+        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             // この値を持つのは TextMesh Pro の文字だけなので、UI 用か 3D 用かは見分けない
             foreach (var text in asset.GameObjects.SelectMany(node => node.Components).Where(component => component.Get(AUTO_SIZE) == "1" && component.Declares(AUTO_SIZE)))

@@ -9,7 +9,7 @@
         <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
     <ItemGroup>
-        <!-- .editorconfig を C# のルールと同じ解釈で読むために使う -->
-        <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.3.0" />
+        <!-- .editorconfig を C# のルールと同じ解釈で読むためと、部品のスクリプトの中身を見るために使う -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" />
     </ItemGroup>
 </Project>

@@ -27,7 +27,7 @@ namespace Void2610.Unity.AssetLint.Model
         public static string? Of(ComponentNode rect)
         {
             var node = rect.Owner;
-            var ancestors = GetAncestors(node).ToList();
+            var ancestors = node.Ancestors.ToList();
             // いちばん外の Canvas は、描く先の大きさから Unity が決める
             if (node.Find(ComponentTypes.CANVAS) is { } canvas && canvas.Get("m_RenderMode") != WORLD_SPACE && !ancestors.Exists(ancestor => ancestor.Find(ComponentTypes.CANVAS) != null)) return ComponentTypes.CANVAS;
             // LayoutElement で外していれば、並べる部品の下でも自分で決める
@@ -41,13 +41,8 @@ namespace Void2610.Unity.AssetLint.Model
 
         private static bool IsScrollbar(GameObjectNode node)
         {
-            return GetAncestors(node).Any(ancestor => ancestor.Find("ScrollRect") is { } scroll
+            return node.Ancestors.Any(ancestor => ancestor.Find("ScrollRect") is { } scroll
                 && Array.Exists(Scrollbars, bar => scroll.Get(bar.Visibility) == AUTO_HIDE_AND_EXPAND_VIEWPORT && scroll.GetComponent(bar.Property)?.Owner == node));
-        }
-
-        private static IEnumerable<GameObjectNode> GetAncestors(GameObjectNode node)
-        {
-            for (var ancestor = node.Parent; ancestor != null; ancestor = ancestor.Parent) yield return ancestor;
         }
     }
 }

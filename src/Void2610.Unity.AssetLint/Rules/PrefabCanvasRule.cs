@@ -9,7 +9,7 @@ namespace Void2610.Unity.AssetLint.Rules
     {
         public override string Id => "VUA6004";
 
-        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset)
+        public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             if (!asset.IsPrefab) yield break;
 

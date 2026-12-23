@@ -39,6 +39,8 @@ namespace Void2610.Unity.AssetLint.Model
     {
         public override int ClassId => _original.ClassId;
 
+        public IEnumerable<string> OverriddenPaths => _overrides.Keys;
+
         private readonly AssetObject _original;
         private readonly PrefabInstance _instance;
         private readonly IReadOnlyDictionary<string, UnityValue> _overrides;

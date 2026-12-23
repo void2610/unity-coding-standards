@@ -9,6 +9,13 @@ namespace Void2610.Unity.AssetLint.Model
         public GameObjectNode? Parent { get; private set; }
         public IReadOnlyList<GameObjectNode> Children => _children;
         public IReadOnlyList<ComponentNode> Components => _components;
+        public bool IsActive => Get("m_IsActive") != "0";
+
+        /// <summary>親から根までを、近い順に返す</summary>
+        public IEnumerable<GameObjectNode> Ancestors => Parent == null ? Enumerable.Empty<GameObjectNode>() : Parent.Ancestors.Prepend(Parent);
+
+        /// <summary>自分と子孫</summary>
+        public IEnumerable<GameObjectNode> SelfAndDescendants => _children.SelectMany(child => child.SelfAndDescendants).Prepend(this);
 
         /// <summary>ファイルの根のオブジェクトか</summary>
         public bool IsRoot => Transform?.Source.GetReference("m_Father") == null;
@@ -23,6 +30,8 @@ namespace Void2610.Unity.AssetLint.Model
 
         public ComponentNode? Find(string typeName) => _components.Find(component => component.TypeName == typeName);
 
+        public bool Has(params string[] typeNames) => _components.Exists(component => typeNames.Contains(component.TypeName));
+
         internal void Add(ComponentNode component) => _components.Add(component);
 
         internal void SetParent(GameObjectNode parent)
@@ -32,6 +41,6 @@ namespace Void2610.Unity.AssetLint.Model
         }
 
         /// <summary>自分と子孫の、GameObject と部品の ID</summary>
-        internal IEnumerable<long> GetIds() => _components.Select(component => component.FileId).Append(FileId).Concat(_children.SelectMany(child => child.GetIds()));
+        internal IEnumerable<long> GetIds() => SelfAndDescendants.SelectMany(node => node._components.Select(component => component.FileId).Append(node.FileId));
     }
 }

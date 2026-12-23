@@ -12,9 +12,13 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>型の名前。名前空間は付けない</summary>
         public string TypeName { get; }
 
+        /// <summary>プロジェクトの中にあるスクリプト。Unity やパッケージの部品なら null</summary>
+        public ScriptInfo? Script => _script ??= Source.GetReference("m_Script") is { } reference ? _asset.Project.LoadScript(reference) : null;
+
         internal long FileId { get; }
 
         private readonly UnityAsset _asset;
+        private ScriptInfo? _script;
 
         internal ComponentNode(UnityAsset asset, GameObjectNode owner, string typeName, long fileId, AssetObject source) : base(source)
         {
@@ -25,6 +29,9 @@ namespace Void2610.Unity.AssetLint.Model
         }
 
         /// <summary>フィールドが指している、同じファイルの中の部品。指していなければ null</summary>
-        public ComponentNode? GetComponent(string propertyPath) => Source.GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference) : null;
+        public ComponentNode? GetComponent(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference) : null;
+
+        /// <summary>スプライトのフィールドが指している画像の、縦横のピクセル数。読めなければ null</summary>
+        public Vector2? GetSpriteSize(string propertyPath) => GetReference(propertyPath) is { } sprite ? _asset.Project.FindSpriteSize(sprite) : null;
     }
 }

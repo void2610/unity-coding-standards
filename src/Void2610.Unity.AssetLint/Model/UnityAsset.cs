@@ -13,6 +13,11 @@ namespace Void2610.Unity.AssetLint.Model
         public string Path { get; }
         public bool IsPrefab => Path.EndsWith(".prefab", StringComparison.Ordinal);
 
+        public UnityProject Project { get; }
+
+        /// <summary>根の GameObject。シーンには複数ある</summary>
+        public IEnumerable<GameObjectNode> Roots => GameObjects.Where(node => node.IsRoot);
+
         /// <summary>すべての GameObject。入れ子の Prefab の中身も含む</summary>
         public IReadOnlyList<GameObjectNode> GameObjects { get; }
 
@@ -24,6 +29,7 @@ namespace Void2610.Unity.AssetLint.Model
         internal UnityAsset(string path, string text, UnityProject project)
         {
             Path = path;
+            Project = project;
             var sources = UnityYamlReader.Read(text);
             foreach (var source in sources.Where(source => !source.IsStripped && source.ClassId != PrefabInstance.CLASS_ID)) _objects[source.FileId] = new DirectObject(source);
 
@@ -37,8 +43,8 @@ namespace Void2610.Unity.AssetLint.Model
             GameObjects = CreateHierarchy(project);
         }
 
-        /// <summary>その型の部品をすべて返す。入れ子の Prefab の中の部品も含む</summary>
-        public IEnumerable<ComponentNode> FindComponents(string typeName) => GameObjects.SelectMany(node => node.Components).Where(component => component.TypeName == typeName);
+        /// <summary>その型の部品をすべて返す。型を渡さなければ、すべての部品を返す。入れ子の Prefab の中の部品も含む</summary>
+        public IEnumerable<ComponentNode> FindComponents(params string[] typeNames) => GameObjects.SelectMany(node => node.Components).Where(component => typeNames.Length == 0 || typeNames.Contains(component.TypeName));
 
         internal ComponentNode? FindComponent(UnityReference reference) => _components.GetValueOrDefault(Resolve(reference));
 

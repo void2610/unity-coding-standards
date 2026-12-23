@@ -1,11 +1,10 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Void2610.Unity.AssetLint.Rules;
 
 namespace Void2610.Unity.AssetLint
 {
     /// <summary>
-    /// ルールの重大度と例外を .editorconfig から読む。C# のルールと同じ書き方・同じ優先順位になるよう、解釈は Roslyn に任せる
+    /// ルールの重大度と設定を .editorconfig から読む。C# のルールと同じ書き方・同じ優先順位になるよう、解釈は Roslyn に任せる
     /// </summary>
     public sealed class LintConfig
     {
@@ -25,17 +24,11 @@ namespace Void2610.Unity.AssetLint
         /// <summary>警告として出すか。severity が無ければ出し、none や suggestion なら出さない</summary>
         public bool IsEnabled(string assetPath, AssetRule rule)
         {
-            return !OptionsOf(assetPath).TreeOptions.TryGetValue(rule.Id, out var severity) || severity is ReportDiagnostic.Warn or ReportDiagnostic.Error or ReportDiagnostic.Default;
+            return !Find(assetPath).TreeOptions.TryGetValue(rule.Id, out var severity) || severity is ReportDiagnostic.Warn or ReportDiagnostic.Error or ReportDiagnostic.Default;
         }
 
-        /// <summary>例外として名前を挙げてあるオブジェクトか</summary>
-        public bool IsExcluded(string assetPath, AssetRule rule, string objectName)
-        {
-            // Roslyn は名前の側だけを小文字にして持つ
-            var key = $"dotnet_code_quality.{rule.Id}.excluded_objects".ToLowerInvariant();
-            return OptionsOf(assetPath).AnalyzerOptions.TryGetValue(key, out var names) && names.Split(',', StringSplitOptions.TrimEntries).Contains(objectName);
-        }
+        public RuleOptions GetOptions(string assetPath, AssetRule rule) => new(rule.Id, Find(assetPath).AnalyzerOptions);
 
-        private AnalyzerConfigOptionsResult OptionsOf(string assetPath) => _configs.GetOptionsForSourcePath(Path.Combine(_root, assetPath));
+        private AnalyzerConfigOptionsResult Find(string assetPath) => _configs.GetOptionsForSourcePath(Path.Combine(_root, assetPath));
     }
 }

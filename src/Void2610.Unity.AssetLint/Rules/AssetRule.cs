@@ -9,7 +9,7 @@ namespace Void2610.Unity.AssetLint.Rules
     {
         public abstract string Id { get; }
 
-        public abstract IEnumerable<AssetDiagnostic> Check(UnityAsset asset);
+        public abstract IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options);
     }
 
     /// <summary>
@@ -20,5 +20,8 @@ namespace Void2610.Unity.AssetLint.Rules
     {
         /// <summary>部品の値の違反。値を決めている行を指す</summary>
         public static AssetDiagnostic At(ComponentNode component, string message, params string[] propertyPaths) => new(component.LineOf(propertyPaths), component.Owner.Name, message);
+
+        /// <summary>GameObject の違反</summary>
+        public static AssetDiagnostic At(GameObjectNode node, string message, string propertyPath = "m_Name") => new(node.LineOf(propertyPath), node.Name, message);
     }
 }
