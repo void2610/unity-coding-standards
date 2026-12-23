@@ -23,6 +23,7 @@ namespace Void2610.Unity.AssetLint.Model
 
         private readonly Dictionary<long, AssetObject> _objects = new();
         private readonly Dictionary<long, ComponentNode> _components = new();
+        private readonly Dictionary<long, PrefabInstance> _instances;
         // シーンでは、入れ子の Prefab の中を指す ID が、式で決まる ID と違う
         private readonly Dictionary<long, long> _aliases = new();
 
@@ -33,18 +34,21 @@ namespace Void2610.Unity.AssetLint.Model
             var sources = UnityYamlReader.Read(text);
             foreach (var source in sources.Where(source => !source.IsStripped && source.ClassId != PrefabInstance.CLASS_ID)) _objects[source.FileId] = new DirectObject(source);
 
-            var instances = sources.Where(source => source.ClassId == PrefabInstance.CLASS_ID).ToDictionary(source => source.FileId, source => new PrefabInstance(source));
-            foreach (var instance in instances.Values) Expand(instance, project);
+            _instances = sources.Where(source => source.ClassId == PrefabInstance.CLASS_ID).ToDictionary(source => source.FileId, source => new PrefabInstance(source));
+            foreach (var instance in _instances.Values) Expand(instance, project);
             foreach (var source in sources.Where(source => source.IsStripped))
             {
                 if (source.GetReference("m_PrefabInstance") is not { } reference || source.GetReference("m_CorrespondingSourceObject") is not { } original) continue;
-                if (instances.TryGetValue(reference.FileId, out var instance)) _aliases[source.FileId] = instance.ToLocalId(original.FileId);
+                if (_instances.TryGetValue(reference.FileId, out var instance)) _aliases[source.FileId] = instance.ToLocalId(original.FileId);
             }
             GameObjects = CreateHierarchy(project);
         }
 
         /// <summary>その型の部品をすべて返す。型を渡さなければ、すべての部品を返す。入れ子の Prefab の中の部品も含む</summary>
         public IEnumerable<ComponentNode> FindComponents(params string[] typeNames) => GameObjects.SelectMany(node => node.Components).Where(component => typeNames.Length == 0 || typeNames.Contains(component.TypeName));
+
+        /// <summary>このファイルに置いた Prefab の中の、その部品にあたるもの</summary>
+        internal IEnumerable<ComponentNode> FindPlaced(string prefabGuid, long sourceId) => _instances.Values.Where(instance => instance.SourceGuid == prefabGuid).Select(instance => _components.GetValueOrDefault(instance.ToLocalId(sourceId))).OfType<ComponentNode>();
 
         internal ComponentNode? FindComponent(UnityReference reference) => _components.GetValueOrDefault(Resolve(reference));
 

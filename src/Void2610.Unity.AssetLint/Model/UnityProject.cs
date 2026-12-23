@@ -53,6 +53,13 @@ namespace Void2610.Unity.AssetLint.Model
 
         internal UnityAsset? FindPrefab(string? guid) => FindPath(guid) is { } path && HasExtension(path, ".prefab") ? Load(path) : null;
 
+        /// <summary>Prefab の部品を、その Prefab を置いたすべてのファイルから探す</summary>
+        internal IEnumerable<ComponentNode> FindPlaced(string prefabPath, long sourceId)
+        {
+            var guid = _pathByGuid.FirstOrDefault(pair => pair.Value == prefabPath).Key;
+            return guid == null ? Enumerable.Empty<ComponentNode>() : AssetPaths.Select(Load).SelectMany(asset => asset.FindPlaced(guid, sourceId));
+        }
+
         /// <summary>型の名前からスクリプトを探す。プロジェクトの外の型なら null</summary>
         internal ScriptInfo? FindScript(string typeName) => _scriptByTypeName.TryGetValue(typeName, out var path) ? LoadScript(path) : null;
 

@@ -34,6 +34,13 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>フィールドが指している、同じファイルの中の GameObject。部品を指していれば、その部品の付いた GameObject</summary>
         public GameObjectNode? GetObject(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference)?.Owner ?? _asset.FindGameObject(reference) : null;
 
+        /// <summary>Prefab の中では空の参照が、その Prefab を置いた所すべてで入っているか</summary>
+        public bool IsWiredWherePlaced(string propertyPath)
+        {
+            var placed = _asset.Project.FindPlaced(_asset.Path, FileId).ToList();
+            return placed.Count > 0 && placed.TrueForAll(component => component.GetReference(propertyPath) != null || component.IsWiredWherePlaced(propertyPath));
+        }
+
         /// <summary>フィールドが指しているアセットの、拡張子を除いたファイル名。プロジェクトの外のアセットなら null</summary>
         public string? GetAssetName(string propertyPath) => GetReference(propertyPath) is { } reference ? _asset.Project.FindAssetName(reference) : null;
 
