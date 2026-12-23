@@ -49,11 +49,14 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
 | VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
+| VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
+| VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
 | VUA6018 | Prefab | Warning | Navigation に Explicit を使わない |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
 | VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
+| VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
 
 ## Prefab とシーンのルール (VUA6xxx)
 

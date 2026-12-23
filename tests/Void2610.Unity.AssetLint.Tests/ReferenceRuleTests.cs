@@ -1,0 +1,90 @@
+using Xunit;
+
+namespace Void2610.Unity.AssetLint.Tests
+{
+    /// <summary>
+    /// 参照の配線 (VUA6009・VUA6010) と、数の決まった並び (VUA6031)
+    /// </summary>
+    public class ReferenceRuleTests
+    {
+        private const string VIEW = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        private const string BASE_VIEW = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+        [Fact]
+        public void 空の参照を継承元のフィールドまで検出()
+        {
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("Root"), VIEW, "title: {fileID: 0}\n  icon: {fileID: 0}\n  closeButton: {fileID: 0}\n  slots:\n  - {fileID: 5}\n  - {fileID: 0}\n  removed: {fileID: 0}\n  label: {fileID: 7}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab)
+                .Add("Assets/ShopView.cs", """
+                    public class ShopView : WindowBase
+                    {
+                        [SerializeField] private Text title;
+                        [SerializeField, CanBeNull] private Image icon;
+                        [SerializeField] private Image[] slots;
+                        [SerializeField] private Text label;
+                    }
+                    """, VIEW)
+                .Add("Assets/WindowBase.cs", "public abstract class WindowBase : MonoBehaviour { [SerializeField] private Button closeButton; }", BASE_VIEW);
+            // 名前はオブジェクトの名前なので、フィールドの数だけ並ぶ。C# に無い removed は数えない
+            Assert.Equal(new[] { "A.prefab Root", "A.prefab Root", "A.prefab Root" }, project.Check("VUA6009"));
+        }
+
+        [Fact]
+        public void 同じPrefabの中の見本を複製していれば検出()
+        {
+            const string row = "cccccccccccccccccccccccccccccccc";
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            var template = prefab.Add("RowTemplate", root);
+            prefab.With(root, VIEW, $"rowTemplate: {{fileID: {template}}}\n  cellPrefab: {{fileID: 1, guid: {row}, type: 3}}\n  container: {{fileID: {root}}}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/ListView.cs", """
+                public class ListView : MonoBehaviour
+                {
+                    [SerializeField] private GameObject rowTemplate;
+                    [SerializeField] private GameObject cellPrefab;
+                    [SerializeField] private Transform container;
+                    private void Build()
+                    {
+                        Instantiate(rowTemplate, container);
+                        Object.Instantiate(cellPrefab, container);
+                    }
+                }
+                """, VIEW);
+            Assert.Equal(new[] { "A.prefab Root" }, project.Check("VUA6010"));
+        }
+
+        [Fact]
+        public void 数の決まった並びのLayoutGroupを検出()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            long AddRow(string name, string layout = "m_ChildControlWidth: 0")
+            {
+                var row = prefab.Add(name, root);
+                prefab.With(row, "HorizontalLayoutGroup", layout);
+                return row;
+            }
+            prefab.Add("Icon", AddRow("Fixed"));
+            AddRow("Empty");
+            var filled = AddRow("Filled");
+            prefab.Add("Sample", filled);
+            prefab.With(root, VIEW, $"container: {{fileID: {filled}}}");
+            prefab.With(prefab.Add("Label", AddRow("Text", "m_ChildControlWidth: 1")), "TextMeshProUGUI");
+            var sized = prefab.Add("Label", AddRow("SizedText", "m_ChildControlWidth: 1"));
+            prefab.With(sized, "TextMeshProUGUI").With(sized, "LayoutElement", "m_PreferredWidth: 100");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/ListView.cs", """
+                public class ListView : MonoBehaviour
+                {
+                    [SerializeField] private GameObject cellPrefab;
+                    [SerializeField] private Transform container;
+                    private void Build() => Instantiate(cellPrefab, container);
+                }
+                """, VIEW);
+            Assert.Equal(new[] { "A.prefab Fixed", "A.prefab SizedText" }, project.Check("VUA6031"));
+        }
+    }
+}
