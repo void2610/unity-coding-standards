@@ -14,6 +14,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1005 | Design | Warning | タプルの要素は 3 つまで（多ければ record などの名前の付いた型にする） |
 | VUA1006 | Design | Warning | 2 つの型が互いをフィールドで持ち合わない（片方は通知だけする） |
 | VUA1007 | Design | Warning | `EventSystem.SetSelectedGameObject` を直接呼ばない |
+| VUA1008 | Design | Warning | UI の部品を実行時に `AddComponent` で組み立てない（Prefab に置く） |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
