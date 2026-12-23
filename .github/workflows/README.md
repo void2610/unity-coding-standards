@@ -18,9 +18,10 @@ void2610 の Unity プロジェクトから `uses:` で呼び出すことを想�
 
 `runner-labels` を受け取るものは JSON 配列の文字列で渡す。
 
-```yaml
-runner-labels: '["self-hosted","macOS"]'
-```
+| 動かすもの | 値 |
+|---|---|
+| Unity のテスト（macOS と Windows のどちらでも動く） | `'["self-hosted","unity"]'` |
+| WebGL ビルドなど、macOS のランナーが要るもの | `'["self-hosted","macos","apple-silicon"]'` |
 
 ### 共通 secrets
 
