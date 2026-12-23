@@ -48,7 +48,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
 | VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
-| VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
+| VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付ける（パッドで選ばせないボタンには `ButtonSe`） |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
 | VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |

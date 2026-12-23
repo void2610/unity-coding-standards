@@ -52,7 +52,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
 | VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
-| VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
+| VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付ける（パッドで選ばせないボタンには `ButtonSe`） |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
 | VUA6011 | Prefab | Warning | 同じ形の兄弟は、1 つの Prefab にまとめる |
@@ -136,7 +136,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6005 — 文字の自動サイズを使わない**: 文の長さや言語で大きさが変わり、同じ役割の文字どうしがそろわない。いちばん長い文が収まる大きさを `fontSize` に決める。収まらなければ、文字を縮めずに枠か文を直す。
 - **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。Sliced と Tiled は対象外。
 - **VUA6007 — 素の Button を置かない**: 共通ボタンの Prefab を入れ子にし、文字や大きさだけを変える。共通ボタンを置くフォルダでは、プロジェクトの `Assets/.editorconfig` で切っておく。全面の「押すと進む」のような透明な受け皿は、理由を書いて例外にする。
-- **VUA6008 — ボタンの音と演出**: `ButtonSe` はマウスにしか効かない。パッドで選んだときにも鳴って動く `SelectableSe` と `SelectableTween` を付ける。
+- **VUA6008 — ボタンの音と演出**: `ButtonSe` はマウスにしか効かない。パッドで選んだときにも鳴って動く `SelectableSe` と `SelectableTween` を付ける。選択の動きを Animator で付けていれば `SelectableTween` は要らない。Navigation が None のボタンは選ばれないので `SelectableSe` が鳴らず、`ButtonSe` を付ける。
 - **VUA6009 — 参照を空のまま残さない**: `VUA1001` は配線されている前提で null チェックを禁じている。その前提を Prefab の側で確かめる。空でよいフィールドは C# に `[CanBeNull]` を付けて示し、そのときだけ有無を見てよい。
 - **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
 - **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。

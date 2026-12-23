@@ -13,6 +13,7 @@ namespace Void2610.Unity.AssetLint.Tests
         private const string OLD_SE = "dddddddddddddddddddddddddddddddd";
         private const string GLOW = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
         private const string AUTOMATIC = "m_Navigation:\n    m_Mode: 3";
+        private const string MOUSE_ONLY = "m_Navigation:\n    m_Mode: 0";
 
         private static TempProject CreateProject() => new TempProject()
             .Add("Assets/SelectableSe.cs", "public class SelectableSe : MonoBehaviour, ISelectHandler { }", SE)
@@ -35,20 +36,22 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "Parent.prefab Raw" }, project.Check("VUA6007"));
         }
 
-        [Fact]
-        public void 効果音か演出の無いボタンとButtonSeを検出()
+        [Theory]
+        [InlineData(AUTOMATIC, new[] { SE, TWEEN }, true)]
+        [InlineData(AUTOMATIC, new[] { SE }, false)]
+        [InlineData(AUTOMATIC, new[] { SE, TWEEN, OLD_SE }, false)]
+        [InlineData(AUTOMATIC + "\n  m_Transition: 3", new[] { SE }, true)]
+        [InlineData(MOUSE_ONLY, new[] { OLD_SE }, true)]
+        [InlineData(MOUSE_ONLY, new[] { SE, TWEEN }, false)]
+        public void 選べるかどうかに合った効果音と演出が付いていなければ検出(string button, string[] scripts, bool isValid)
         {
             var prefab = new PrefabText();
-            var root = prefab.Add("Root");
-            var full = prefab.Add("Full", root);
-            prefab.With(full, "Button").With(full, SE).With(full, TWEEN);
-            var half = prefab.Add("Half", root);
-            prefab.With(half, "Button").With(half, SE);
-            var old = prefab.Add("Old", root);
-            prefab.With(old, "Button").With(old, SE).With(old, TWEEN).With(old, OLD_SE);
+            var target = prefab.Add("Target", prefab.Add("Root"));
+            prefab.With(target, "Button", button);
+            foreach (var script in scripts) prefab.With(target, script);
 
             using var project = CreateProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(new[] { "A.prefab Half", "A.prefab Old" }, project.Check("VUA6008"));
+            Assert.Equal(isValid ? Array.Empty<string>() : new[] { "A.prefab Target" }, project.Check("VUA6008"));
         }
 
         [Fact]
