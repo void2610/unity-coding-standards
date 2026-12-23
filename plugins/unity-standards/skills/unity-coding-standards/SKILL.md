@@ -19,6 +19,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1006 | Design | Warning | 2 つの型が互いをフィールドで持ち合わない（片方は通知だけする） |
 | VUA1007 | Design | Warning | `EventSystem.SetSelectedGameObject` を直接呼ばない |
 | VUA1008 | Design | Warning | UI の部品を実行時に `AddComponent` で組み立てない（Prefab に置く） |
+| VUA1009 | Design | Warning | `Debug.Log` を使わずロガーで出力する |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -42,6 +43,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1006 — 型どうしで互いを持ち合わない**: 持たれる側は `Observable` で通知するだけにし、持つ側が判断する。入れ子の型と外側の型の組は対象外。
 - **VUA1007 — `SetSelectedGameObject` を直接呼ばない**: フォーカスを管理する arinn と選択を取り合う。既定の要素やフォーカスの指定など、arinn の仕組みで選ぶ。
 - **VUA1008 — UI の部品を実行時に組み立てない**: `Image`・`Canvas`・`CanvasGroup` などを `AddComponent` せず、Prefab に置いて `[SerializeField]` で参照する。エディタ拡張・デバッグ機能・テストは対象外。
+- **VUA1009 — `Debug.Log` を使わない**: プロジェクトのロガーで出す。エディタ拡張とテストは対象外。
 
 ### Naming
 

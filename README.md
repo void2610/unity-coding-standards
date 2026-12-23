@@ -15,6 +15,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1006 | Design | Warning | 2 つの型が互いをフィールドで持ち合わない（片方は通知だけする） |
 | VUA1007 | Design | Warning | `EventSystem.SetSelectedGameObject` を直接呼ばない |
 | VUA1008 | Design | Warning | UI の部品を実行時に `AddComponent` で組み立てない（Prefab に置く） |
+| VUA1009 | Design | Warning | `Debug.Log` を使わずロガーで出力する |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
