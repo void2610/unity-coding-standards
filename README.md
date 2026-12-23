@@ -19,6 +19,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1010 | Design | Warning | `CanvasGroup` の 3 つの値をまとめて代入せず `Show()` / `Hide()` を使う（自動修正あり） |
 | VUA1011 | Design | Warning | 同じ型の public を引数もそのままで呼ぶだけの public を作らない |
 | VUA1012 | Design | Warning | ループで補間を手書きせず LitMotion を使う |
+| VUA1013 | Design | Warning | `[FormerlySerializedAs]` を使わない（アセット側のキーを直す） |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
