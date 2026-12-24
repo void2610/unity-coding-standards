@@ -21,6 +21,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>Instantiate で複製しているフィールドの名前</summary>
         public IEnumerable<string> InstantiatedFields => Hierarchy.SelectMany(script => script._instantiatedFields);
 
+        /// <summary>SetActive で出し入れしているフィールドの名前</summary>
+        public IEnumerable<string> ToggledFields => Hierarchy.SelectMany(script => script._toggledFields);
+
         private IEnumerable<ScriptInfo> Hierarchy => _baseTypeNames.Select(_project.FindScript).OfType<ScriptInfo>().SelectMany(script => script.Hierarchy).Prepend(this);
 
         private readonly UnityProject _project;
@@ -29,6 +32,7 @@ namespace Void2610.Unity.AssetLint.Model
         private readonly List<string> _serializedFields;
         private readonly List<string> _optionalFields;
         private readonly List<string> _instantiatedFields;
+        private readonly List<string> _toggledFields;
 
         internal ScriptInfo(string path, string text, UnityProject project)
         {
@@ -42,8 +46,9 @@ namespace Void2610.Unity.AssetLint.Model
             var fields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(field => HasAttribute(field, "SerializeField")).ToList();
             _serializedFields = GetNames(fields);
             _optionalFields = GetNames(fields.Where(field => HasAttribute(field, "CanBeNull")));
-            var instantiated = classes.SelectMany(type => type.DescendantNodes()).OfType<InvocationExpressionSyntax>().Where(IsInstantiate).Select(call => call.ArgumentList.Arguments[0].Expression).OfType<IdentifierNameSyntax>().Select(argument => argument.Identifier.Text).ToHashSet();
-            _instantiatedFields = _serializedFields.Where(instantiated.Contains).ToList();
+            var calls = classes.SelectMany(type => type.DescendantNodes()).OfType<InvocationExpressionSyntax>().ToList();
+            _instantiatedFields = FindFields(calls.Where(call => GetMethodName(call) == "Instantiate").Select(call => call.ArgumentList.Arguments.FirstOrDefault()?.Expression));
+            _toggledFields = FindFields(calls.Where(call => GetMethodName(call) == "SetActive").Select(call => (call.Expression as MemberAccessExpressionSyntax)?.Expression));
         }
 
         /// <summary>どれかを継承か実装しているか。Unity の型のように、プロジェクトの外のものも名前で見る</summary>
@@ -62,10 +67,13 @@ namespace Void2610.Unity.AssetLint.Model
 
         private static List<string> GetNames(IEnumerable<FieldDeclarationSyntax> fields) => fields.SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.Text).ToList();
 
-        private static bool IsInstantiate(InvocationExpressionSyntax call)
+        private static string? GetMethodName(InvocationExpressionSyntax call) => (call.Expression is MemberAccessExpressionSyntax access ? access.Name : call.Expression as SimpleNameSyntax)?.Identifier.Text;
+
+        // 「field」か「field.gameObject」と書かれているフィールド
+        private List<string> FindFields(IEnumerable<ExpressionSyntax?> expressions)
         {
-            var name = call.Expression is MemberAccessExpressionSyntax access ? access.Name : call.Expression as SimpleNameSyntax;
-            return name?.Identifier.Text == "Instantiate" && call.ArgumentList.Arguments.Count > 0;
+            var names = expressions.Select(expression => expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "gameObject" } access ? access.Expression : expression).OfType<IdentifierNameSyntax>().Select(name => name.Identifier.Text).ToHashSet();
+            return _serializedFields.Where(names.Contains).ToList();
         }
     }
 }

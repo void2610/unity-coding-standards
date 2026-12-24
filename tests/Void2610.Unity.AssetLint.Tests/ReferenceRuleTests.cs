@@ -92,7 +92,8 @@ namespace Void2610.Unity.AssetLint.Tests
             AddRow("Empty");
             var filled = AddRow("Filled");
             prefab.Add("Sample", filled);
-            prefab.With(root, VIEW, $"container: {{fileID: {filled}}}");
+            var skip = prefab.Add("Skip", AddRow("Repacked"));
+            prefab.With(root, VIEW, $"container: {{fileID: {filled}}}\n  skipButton: {{fileID: {skip}}}");
             prefab.With(prefab.Add("Label", AddRow("Text", "m_ChildControlWidth: 1")), "TextMeshProUGUI");
             var sized = prefab.Add("Label", AddRow("SizedText", "m_ChildControlWidth: 1"));
             prefab.With(sized, "TextMeshProUGUI").With(sized, "LayoutElement", "m_PreferredWidth: 100");
@@ -102,7 +103,9 @@ namespace Void2610.Unity.AssetLint.Tests
                 {
                     [SerializeField] private GameObject cellPrefab;
                     [SerializeField] private Transform container;
+                    [SerializeField] private RectTransform skipButton;
                     private void Build() => Instantiate(cellPrefab, container);
+                    private void Refresh(bool canSkip) => skipButton.gameObject.SetActive(canSkip);
                 }
                 """, VIEW);
             Assert.Equal(new[] { "A.prefab Fixed", "A.prefab SizedText" }, project.Check("VUA6031"));

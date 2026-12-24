@@ -17,8 +17,7 @@ namespace Void2610.Unity.AssetLint.Rules
             foreach (var layout in asset.FindComponents(LayoutDriver.Groups).Where(layout => !layout.IsNested))
             {
                 var children = layout.Owner.Children.Where(child => !LayoutDriver.IgnoresLayout(child)).ToList();
-                // 隠れている子があれば、出し入れで詰め直すための並び
-                if (children.Count == 0 || children.Exists(child => !child.IsActive) || IsFilledAtRuntime(asset, layout.Owner) || FollowsText(layout, children)) continue;
+                if (children.Count == 0 || IsFilledAtRuntime(asset, layout.Owner) || IsRepacked(asset, children) || FollowsText(layout, children)) continue;
 
                 yield return AssetDiagnostic.At(layout, $"'{layout.Owner.Name}' の子は {children.Count} つに決まっています。{layout.TypeName} を外し、位置を数値で置いてください");
             }
@@ -28,6 +27,12 @@ namespace Void2610.Unity.AssetLint.Rules
         private static bool IsFilledAtRuntime(UnityAsset asset, GameObjectNode container)
         {
             return asset.FindComponents().Any(component => component.Script is { } script && script.InstantiatedFields.Any() && script.SerializedFields.Any(field => component.GetObject(field) == container));
+        }
+
+        // C# が子を出し入れするなら、残りを詰め直すための並び
+        private static bool IsRepacked(UnityAsset asset, List<GameObjectNode> children)
+        {
+            return asset.FindComponents().Any(component => component.Script?.ToggledFields.Any(field => component.GetObject(field) is { } target && children.Contains(target)) == true);
         }
 
         private static bool FollowsText(ComponentNode layout, List<GameObjectNode> children)
