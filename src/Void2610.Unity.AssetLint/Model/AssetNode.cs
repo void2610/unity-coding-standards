@@ -11,8 +11,8 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>入れ子の Prefab から来たものか。このファイルで足したものなら false</summary>
         public bool IsNested => Source is NestedObject;
 
-        /// <summary>入れ子の Prefab の値のうち、このファイルで上書きしている propertyPath</summary>
-        public IEnumerable<string> OverriddenPaths => Source is NestedObject nested ? nested.OverriddenPaths : Array.Empty<string>();
+        /// <summary>このファイルに書かれている値の propertyPath。入れ子の Prefab のものなら、上書きしている分だけ</summary>
+        public IEnumerable<string> DeclaredPaths => Source.DeclaredPaths;
 
         internal AssetObject Source { get; }
 

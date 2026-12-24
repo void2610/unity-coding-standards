@@ -12,6 +12,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>このファイルで始まる行。入れ子の Prefab のものなら、いちばん上の上書きの行</summary>
         public abstract int? Line { get; }
 
+        /// <summary>このファイルに書かれている値の propertyPath。入れ子の Prefab のものなら、上書きしている分だけ</summary>
+        public abstract IEnumerable<string> DeclaredPaths { get; }
+
         public abstract string? Get(string propertyPath);
 
         /// <summary>参照しているオブジェクト。同じファイルの中なら、このファイルでの ID で返す</summary>
@@ -27,6 +30,8 @@ namespace Void2610.Unity.AssetLint.Model
         public override int ClassId => _source.ClassId;
 
         public override int? Line => _source.Line;
+
+        public override IEnumerable<string> DeclaredPaths => _source.Paths;
 
         private readonly UnityObject _source;
 
@@ -46,7 +51,7 @@ namespace Void2610.Unity.AssetLint.Model
 
         public override int? Line => _overrides.Count > 0 ? _overrides.Values.Min(value => value.Line) : null;
 
-        public IEnumerable<string> OverriddenPaths => _overrides.Keys;
+        public override IEnumerable<string> DeclaredPaths => _overrides.Keys;
 
         private readonly AssetObject _original;
         private readonly PrefabInstance _instance;

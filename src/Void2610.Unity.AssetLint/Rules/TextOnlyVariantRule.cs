@@ -20,7 +20,7 @@ namespace Void2610.Unity.AssetLint.Rules
             if (!asset.IsPrefab || asset.Roots.FirstOrDefault() is not { IsNested: true } root || !root.Components.Any(Selectables.IsButton)) yield break;
 
             var nodes = asset.GameObjects.Concat<AssetNode>(asset.FindComponents()).ToList();
-            if (nodes.TrueForAll(node => node.IsNested && node.OverriddenPaths.All(path => TextOnly().IsMatch(path))))
+            if (nodes.TrueForAll(node => node.IsNested && node.DeclaredPaths.All(path => TextOnly().IsMatch(path))))
                 yield return AssetDiagnostic.At(root, $"'{root.Name}' は元のボタンと文字しか違いません。Prefab を分けず、置いた側で文字を変えてください");
         }
     }

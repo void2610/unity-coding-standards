@@ -55,6 +55,7 @@ namespace Void2610.Unity.AssetLint.Model
             ["2da0c512f12947e489f739169773d7ca"] = "TMP_InputField",
             ["0bb9714b62a114d45b65f30fc946ea5c"] = "UnmaskRaycastFilter",
             ["7b743370ac3e4ec2a1668f5455a8ef8a"] = "TMP_Dropdown",
+            ["56eb0353ae6e5124bb35b17aff880f16"] = "LocalizeStringEvent",
         };
 
         public static string NameOf(int classId) => BuiltIn.TryGetValue(classId, out var name) ? name : $"!u!{classId}";

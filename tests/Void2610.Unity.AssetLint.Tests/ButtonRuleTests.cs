@@ -91,16 +91,18 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
-        public void 手で配線した移動先とクリックを検出()
+        public void 手で配線した移動先とイベントを検出し_訳を文字へ入れる配線は対象外()
         {
             var prefab = new PrefabText();
             var root = prefab.Add("Root");
             prefab.With(prefab.Add("Wired", root), "Button", "m_Navigation:\n    m_Mode: 4\n  m_OnClick:\n    m_PersistentCalls:\n      m_Calls:\n      - m_Target: {fileID: 1}\n        m_MethodName: Open");
             prefab.With(prefab.Add("Plain", root), "Button", AUTOMATIC + "\n  m_OnClick:\n    m_PersistentCalls:\n      m_Calls: []");
+            prefab.With(prefab.Add("Volume", root), "Slider", "m_OnValueChanged:\n    m_PersistentCalls:\n      m_Calls:\n      - m_Target: {fileID: 1}");
+            prefab.With(prefab.Add("Title", root), "LocalizeStringEvent", "m_UpdateString:\n    m_PersistentCalls:\n      m_Calls:\n      - m_Target: {fileID: 1}");
 
             using var project = CreateProject().Add("Assets/A.prefab", prefab);
             Assert.Equal(new[] { "A.prefab Wired" }, project.Check("VUA6018"));
-            Assert.Equal(new[] { "A.prefab Wired" }, project.Check("VUA6023"));
+            Assert.Equal(new[] { "A.prefab Wired", "A.prefab Volume" }, project.Check("VUA6023"));
         }
 
         [Fact]

@@ -14,6 +14,9 @@ namespace Void2610.Unity.AssetLint.Yaml
         /// <summary>ファイルの中で始まる行 (1 始まり)</summary>
         public int Line { get; }
 
+        /// <summary>書かれているすべての値の propertyPath</summary>
+        public IEnumerable<string> Paths => _values.Keys;
+
         private readonly Dictionary<string, UnityValue> _values;
 
         public UnityObject(int classId, long fileId, bool isStripped, int line, Dictionary<string, UnityValue> values)
