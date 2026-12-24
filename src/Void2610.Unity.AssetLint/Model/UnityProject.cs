@@ -17,6 +17,7 @@ namespace Void2610.Unity.AssetLint.Model
 
         private readonly string _root;
         private readonly Dictionary<string, string> _pathByGuid = new();
+        private readonly Dictionary<string, string> _guidByPath = new();
         private readonly Dictionary<string, string> _scriptByTypeName = new();
         private readonly Dictionary<string, UnityAsset> _assets = new();
         private readonly Dictionary<string, ScriptInfo> _scripts = new();
@@ -34,6 +35,7 @@ namespace Void2610.Unity.AssetLint.Model
                 if (!files.Contains(path) || !Array.Exists(IndexedExtensions, extension => HasExtension(path, extension)) || FindGuid(meta) is not { } guid) continue;
 
                 _pathByGuid[guid] = path;
+                _guidByPath[path] = guid;
                 if (HasExtension(path, ".cs")) _scriptByTypeName[Path.GetFileNameWithoutExtension(path)] = path;
             }
         }
@@ -55,11 +57,7 @@ namespace Void2610.Unity.AssetLint.Model
         internal UnityAsset? FindPrefab(string? guid) => FindPath(guid) is { } path && HasExtension(path, ".prefab") ? Load(path) : null;
 
         /// <summary>Prefab の部品を、その Prefab を置いたすべてのファイルから探す</summary>
-        internal IEnumerable<ComponentNode> FindPlaced(string prefabPath, long sourceId)
-        {
-            var guid = _pathByGuid.FirstOrDefault(pair => pair.Value == prefabPath).Key;
-            return guid == null ? Enumerable.Empty<ComponentNode>() : AssetPaths.Select(Load).SelectMany(asset => asset.FindPlaced(guid, sourceId));
-        }
+        internal IEnumerable<ComponentNode> FindPlaced(string prefabPath, long sourceId) => _guidByPath.TryGetValue(prefabPath, out var guid) ? AssetPaths.Select(Load).SelectMany(asset => asset.FindPlaced(guid, sourceId)) : Enumerable.Empty<ComponentNode>();
 
         /// <summary>型の名前からスクリプトを探す。プロジェクトの外の型なら null</summary>
         internal ScriptInfo? FindScript(string typeName) => _scriptByTypeName.TryGetValue(typeName, out var path) ? LoadScript(path) : null;

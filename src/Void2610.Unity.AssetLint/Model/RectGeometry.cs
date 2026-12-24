@@ -17,7 +17,7 @@ namespace Void2610.Unity.AssetLint.Model
                 || rect.GetVector2("m_AnchoredPosition") is not { } position || rect.GetVector2("m_Pivot") is not { } pivot || rect.GetVector2("m_LocalScale") is not { } scale) return null;
 
             if (rect.Owner.Parent?.Find(ComponentTypes.RECT_TRANSFORM) is not { } parentRect) return new Frame(default, new Vector2(1f, 1f), (max - min) * Screen + delta);
-            if (LayoutDriver.Of(rect) is { } driver && driver != ComponentTypes.CANVAS || IsRotated(rect) || Measure(parentRect) is not { } parent) return null;
+            if (LayoutDriver.IsDriven(rect) || IsRotated(rect) || Measure(parentRect) is not { } parent) return null;
 
             var size = (max - min) * parent.Size + delta;
             // 親の中心から見た、ピボットの位置と中心の位置

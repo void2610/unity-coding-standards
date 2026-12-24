@@ -16,7 +16,7 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             foreach (var layout in asset.FindComponents(LayoutDriver.Groups).Where(layout => !layout.IsNested))
             {
-                var children = layout.Owner.Children.Where(child => child.Find("LayoutElement")?.Get("m_IgnoreLayout") != "1").ToList();
+                var children = layout.Owner.Children.Where(child => !LayoutDriver.IgnoresLayout(child)).ToList();
                 // 隠れている子があれば、出し入れで詰め直すための並び
                 if (children.Count == 0 || children.Exists(child => !child.IsActive) || IsFilledAtRuntime(asset, layout.Owner) || FollowsText(layout, children)) continue;
 

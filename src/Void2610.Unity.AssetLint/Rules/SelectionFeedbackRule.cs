@@ -7,8 +7,6 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed class SelectionFeedbackRule : AssetRule
     {
-        private const string MODE = "m_Navigation.m_Mode";
-        private const string TRANSITION = "m_Transition";
         private const string NONE = "0";
         private const string COLOR_TINT = "1";
 
@@ -20,17 +18,16 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
-            foreach (var selectable in asset.FindComponents().Where(component => component.Declares(TRANSITION, MODE, "m_Colors")))
+            foreach (var selectable in asset.FindComponents().Where(component => component.Declares(Selectables.TRANSITION, Selectables.NAVIGATION, "m_Colors")))
             {
-                // Navigation が None なら、パッドでは選ばれない
-                if (selectable.Get(MODE) is null or NONE || ChangesLook(selectable)) continue;
-                if (selectable.Owner.Components.Any(component => component != selectable && component.TypeName != "SelectableSe" && component.Script?.Implements(SelectHandlers) == true)) continue;
+                if (!Selectables.CanBeSelected(selectable) || ChangesLook(selectable)) continue;
+                if (selectable.Owner.Components.Any(component => component != selectable && component.TypeName != "SelectableSe" && component.Script?.IsKindOf(SelectHandlers) == true)) continue;
 
-                yield return AssetDiagnostic.At(selectable, $"'{selectable.Owner.Name}' は選んでも見た目が変わりません。SelectableTween などを付けるか、選ばせない部品なら Navigation を None にしてください", TRANSITION, MODE);
+                yield return AssetDiagnostic.At(selectable, $"'{selectable.Owner.Name}' は選んでも見た目が変わりません。SelectableTween などを付けるか、選ばせない部品なら Navigation を None にしてください", Selectables.TRANSITION, Selectables.NAVIGATION);
             }
         }
 
-        private static bool ChangesLook(ComponentNode selectable) => selectable.Get(TRANSITION) switch
+        private static bool ChangesLook(ComponentNode selectable) => selectable.Get(Selectables.TRANSITION) switch
         {
             NONE => false,
             COLOR_TINT => Channels.Any(channel => selectable.GetFloat("m_Colors.m_SelectedColor." + channel) != selectable.GetFloat("m_Colors.m_NormalColor." + channel)),

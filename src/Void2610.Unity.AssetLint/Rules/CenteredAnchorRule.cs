@@ -16,7 +16,7 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM))
             {
-                if (!rect.Declares(MIN, MAX) || LayoutDriver.Of(rect) != null) continue;
+                if (!rect.Declares(MIN, MAX) || LayoutDriver.IsDriven(rect)) continue;
                 if (rect.GetVector2(MIN) is not { } min || rect.GetVector2(MAX) is not { } max || min == Vector2.Center && max == Vector2.Center) continue;
 
                 var problem = min == max ? $"{min} に寄っています" : $"{min} から {max} へ伸びています";

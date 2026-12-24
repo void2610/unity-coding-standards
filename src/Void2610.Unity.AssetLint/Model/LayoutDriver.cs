@@ -5,7 +5,6 @@ namespace Void2610.Unity.AssetLint.Model
     /// </summary>
     public static class LayoutDriver
     {
-        private const string WORLD_SPACE = "2";
         private const string AUTO_HIDE_AND_EXPAND_VIEWPORT = "2";
 
         /// <summary>子を並べる部品</summary>
@@ -24,20 +23,20 @@ namespace Void2610.Unity.AssetLint.Model
             ("m_HorizontalScrollbarVisibility", "m_HorizontalScrollbar"), ("m_VerticalScrollbarVisibility", "m_VerticalScrollbar"),
         };
 
-        /// <summary>決めている部品の名前。自分で決めていれば null</summary>
-        public static string? Of(ComponentNode rect)
+        /// <summary>LayoutElement で、親の並びから外しているか</summary>
+        public static bool IgnoresLayout(GameObjectNode node) => node.Find("LayoutElement")?.Get("m_IgnoreLayout") == "1";
+
+        /// <summary>ほかの部品が決めているか</summary>
+        public static bool IsDriven(ComponentNode rect)
         {
             var node = rect.Owner;
-            var ancestors = node.Ancestors.ToList();
             // いちばん外の Canvas は、描く先の大きさから Unity が決める
-            if (node.Find(ComponentTypes.CANVAS) is { } canvas && canvas.Get("m_RenderMode") != WORLD_SPACE && !ancestors.Exists(ancestor => ancestor.Find(ComponentTypes.CANVAS) != null)) return ComponentTypes.CANVAS;
-            // LayoutElement で外していれば、並べる部品の下でも自分で決める
-            if (Array.Find(Groups, group => node.Parent?.Find(group) is { } layout && layout.Get("m_Enabled") != "0") is { } name && node.Find("LayoutElement")?.Get("m_IgnoreLayout") != "1") return name;
-
+            if (node.Find(ComponentTypes.CANVAS) is { } canvas && Canvases.IsScreenRoot(canvas)) return true;
+            if (!IgnoresLayout(node) && node.Parent?.Components.Any(component => Groups.Contains(component.TypeName) && component.Get("m_Enabled") != "0") == true) return true;
             // つまみの動ける範囲は、長さの変わるスクロールバーに付いていく
-            if (IsScrollbar(node) || node.Parent != null && IsScrollbar(node.Parent)) return "ScrollRect";
+            if (IsScrollbar(node) || node.Parent != null && IsScrollbar(node.Parent)) return true;
 
-            return Array.Find(Handles, handle => ancestors.Exists(ancestor => ancestor.Find(handle.TypeName)?.GetComponent(handle.Property) == rect)).TypeName;
+            return Array.Exists(Handles, handle => node.Ancestors.Any(ancestor => ancestor.Find(handle.TypeName)?.GetComponent(handle.Property) == rect));
         }
 
         private static bool IsScrollbar(GameObjectNode node)

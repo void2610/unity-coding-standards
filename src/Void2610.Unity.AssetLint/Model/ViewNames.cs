@@ -1,11 +1,9 @@
-using Void2610.Unity.AssetLint.Model;
-
-namespace Void2610.Unity.AssetLint.Rules
+namespace Void2610.Unity.AssetLint.Model
 {
     /// <summary>
-    /// View を名前で見分ける
+    /// View の見分け方。型の名前で決める
     /// </summary>
-    internal static class ViewNames
+    public static class ViewNames
     {
         private const string SUFFIX = "View";
 

@@ -15,7 +15,7 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM))
             {
-                if (!rect.Declares(PIVOT) || rect.GetVector2(PIVOT) is not { } pivot || pivot == Vector2.Center || LayoutDriver.Of(rect) != null) continue;
+                if (!rect.Declares(PIVOT) || rect.GetVector2(PIVOT) is not { } pivot || pivot == Vector2.Center || LayoutDriver.IsDriven(rect)) continue;
 
                 yield return AssetDiagnostic.At(rect, $"'{rect.Owner.Name}' のピボットが {pivot} です。中央 (0.5, 0.5) に置いてください", PIVOT);
             }

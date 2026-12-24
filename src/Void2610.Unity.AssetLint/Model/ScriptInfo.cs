@@ -46,8 +46,8 @@ namespace Void2610.Unity.AssetLint.Model
             _instantiatedFields = _serializedFields.Where(instantiated.Contains).ToList();
         }
 
-        /// <summary>どれかを実装しているか。Unity のインターフェースのように、プロジェクトの外の型も名前で見る</summary>
-        public bool Implements(params string[] interfaceNames) => Hierarchy.Any(script => script._baseTypeNames.Overlaps(interfaceNames));
+        /// <summary>どれかを継承か実装しているか。Unity の型のように、プロジェクトの外のものも名前で見る</summary>
+        public bool IsKindOf(params string[] typeNames) => Hierarchy.Any(script => script._baseTypeNames.Overlaps(typeNames));
 
         public bool HasPublicMethod(params string[] methodNames) => Hierarchy.Any(script => script._publicMethods.Overlaps(methodNames));
 

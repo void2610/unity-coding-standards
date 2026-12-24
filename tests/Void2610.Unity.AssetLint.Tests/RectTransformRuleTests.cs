@@ -48,6 +48,19 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "A.prefab Free" }, project.Check(ANCHOR));
         }
 
+        [Fact]
+        public void 中に置いたCanvasは対象で_いちばん外のCanvasは対象外()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.With(prefab.Add("Inner", root, "0, 0", "1, 1"), "Canvas", "m_RenderMode: 0");
+            var overlay = new PrefabText();
+            overlay.With(overlay.Add("Overlay", min: "0, 0", max: "0, 0"), "Canvas", "m_RenderMode: 0");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/Overlay.prefab", overlay);
+            Assert.Equal(new[] { "A.prefab Inner" }, project.Check(ANCHOR));
+        }
+
         [Theory]
         [InlineData(0, 2)]
         [InlineData(2, 0)]

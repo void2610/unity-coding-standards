@@ -17,7 +17,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
             foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM).Where(rect => rect.Owner.IsRoot))
             {
-                if (!rect.Declares(SCALE) || rect.GetVector2(SCALE) is not { } scale || scale == Vector2.One || LayoutDriver.Of(rect) != null) continue;
+                if (!rect.Declares(SCALE) || rect.GetVector2(SCALE) is not { } scale || scale == Vector2.One || LayoutDriver.IsDriven(rect)) continue;
 
                 yield return AssetDiagnostic.At(rect, $"Prefab の根 '{rect.Owner.Name}' の大きさが {scale} 倍です。等倍 (1, 1) にし、大きさは sizeDelta で決めてください", SCALE);
             }

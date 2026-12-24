@@ -14,7 +14,7 @@ namespace Void2610.Unity.AssetLint.Rules
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             // この値を持つのは TextMesh Pro の文字だけなので、UI 用か 3D 用かは見分けない
-            foreach (var text in asset.GameObjects.SelectMany(node => node.Components).Where(component => component.Get(AUTO_SIZE) == "1" && component.Declares(AUTO_SIZE)))
+            foreach (var text in asset.FindComponents().Where(component => component.Get(AUTO_SIZE) == "1" && component.Declares(AUTO_SIZE)))
                 yield return AssetDiagnostic.At(text, $"'{text.Owner.Name}' の文字の大きさが自動です。Auto Size を切り、いちばん長い文が収まる大きさを fontSize に決めてください", AUTO_SIZE);
         }
     }
