@@ -22,7 +22,7 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         /// <summary>1 枚の絵として取り込んだ PNG を置く。中身は大きさを書いた先頭だけ</summary>
-        public TempProject AddImage(string path, int width, int height, string guid)
+        public TempProject AddImage(string path, int width, int height, string guid, int border = 0)
         {
             Add(path, "", guid);
             var header = new byte[26];
@@ -30,7 +30,7 @@ namespace Void2610.Unity.AssetLint.Tests
             BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(16), width);
             BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(20), height);
             File.WriteAllBytes(Path.Combine(_root, path), header);
-            File.AppendAllText(Path.Combine(_root, path + ".meta"), "TextureImporter:\n  spriteMode: 1\n");
+            File.AppendAllText(Path.Combine(_root, path + ".meta"), $"TextureImporter:\n  spriteMode: 1\n  spriteBorder: {{x: {border}, y: {border}, z: {border}, w: {border}}}\n");
             return this;
         }
 

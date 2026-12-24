@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Void2610.Unity.AssetLint.Yaml;
 
 namespace Void2610.Unity.AssetLint.Model
@@ -7,7 +5,7 @@ namespace Void2610.Unity.AssetLint.Model
     /// <summary>
     /// 調べるプロジェクト。GUID や名前から、ファイル・スクリプト・画像を引く
     /// </summary>
-    public sealed partial class UnityProject
+    public sealed class UnityProject
     {
         // GUID で引く相手。ほかの種類の .meta まで読むと、起動が遅くなる
         private static readonly string[] IndexedExtensions = { ".cs", ".prefab", ".asset", ".png", ".psd", ".jpg" };
@@ -21,7 +19,7 @@ namespace Void2610.Unity.AssetLint.Model
         private readonly Dictionary<string, string> _scriptByTypeName = new();
         private readonly Dictionary<string, UnityAsset> _assets = new();
         private readonly Dictionary<string, ScriptInfo> _scripts = new();
-        private readonly Dictionary<UnityReference, Vector2?> _spriteSizes = new();
+        private readonly Dictionary<UnityReference, SpriteInfo?> _sprites = new();
 
         public UnityProject(string root)
         {
@@ -39,10 +37,6 @@ namespace Void2610.Unity.AssetLint.Model
                 if (HasExtension(path, ".cs")) _scriptByTypeName[Path.GetFileNameWithoutExtension(path)] = path;
             }
         }
-
-        // 分けた画像 1 枚の範囲と、参照に使う ID
-        [GeneratedRegex(@"    rect:\s+serializedVersion: 2\s+x: \S+\s+y: \S+\s+width: (\S+)\s+height: (\S+)(?:(?!\n    - ).)*?\n      internalID: (-?\d+)", RegexOptions.Singleline)]
-        private static partial Regex SpritePattern();
 
         private static bool HasExtension(string path, string extension) => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase);
 
@@ -73,23 +67,11 @@ namespace Void2610.Unity.AssetLint.Model
             return ComponentTypes.NameOfPackageScript(guid) ?? Path.GetFileNameWithoutExtension(FindPath(guid)) ?? name;
         }
 
-        /// <summary>スプライトの縦横のピクセル数。Unity に付属の画像や、読めない形式なら null</summary>
-        internal Vector2? FindSpriteSize(UnityReference sprite)
+        /// <summary>スプライト。Unity に付属の画像や、読めない形式なら null</summary>
+        internal SpriteInfo? FindSprite(UnityReference reference)
         {
-            if (!_spriteSizes.TryGetValue(sprite, out var size)) _spriteSizes[sprite] = size = ReadSpriteSize(sprite);
-            return size;
-        }
-
-        private Vector2? ReadSpriteSize(UnityReference sprite)
-        {
-            if (FindPath(sprite.Guid) is not { } path) return null;
-
-            var meta = Read(path + ".meta");
-            // 1 枚の画像として取り込んでいれば、.meta に分けた範囲が残っていても使われない
-            if (meta.Contains("\n  spriteMode: 1\n")) return ImageSizeReader.Read(Path.Combine(_root, path));
-
-            var match = SpritePattern().Matches(meta).FirstOrDefault(match => match.Groups[3].Value == sprite.FileId.ToString(CultureInfo.InvariantCulture));
-            return match != null ? new Vector2(float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), float.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture)) : null;
+            if (!_sprites.TryGetValue(reference, out var sprite)) _sprites[reference] = sprite = FindPath(reference.Guid) is { } path ? SpriteReader.Read(Path.Combine(_root, path), reference.FileId) : null;
+            return sprite;
         }
 
         private ScriptInfo LoadScript(string path)

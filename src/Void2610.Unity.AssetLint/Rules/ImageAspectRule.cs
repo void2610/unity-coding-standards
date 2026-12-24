@@ -23,18 +23,23 @@ namespace Void2610.Unity.AssetLint.Rules
 
                 // 絵と枠のどちらかをこのファイルで決めていれば、縦横比はこのファイルの責任になる
                 var declaresFrame = rect.Declares(SIZE, SCALE, "m_AnchorMin", "m_AnchorMax");
-                if (!declaresFrame && !image.Declares(SPRITE, "m_Type", "m_PreserveAspect") || !IsStretched(image)) continue;
-                if (image.GetSpriteSize(SPRITE) is not { } sprite || RectGeometry.Of(rect) is not { Area: > 0f } frame) continue;
+                if (!declaresFrame && !image.Declares(SPRITE, "m_Type", "m_PreserveAspect")) continue;
+                if (image.GetSprite(SPRITE) is not { } sprite || !IsStretched(image, sprite) || RectGeometry.Of(rect) is not { Area: > 0f } frame) continue;
 
-                var ratio = frame.Size.X / frame.Size.Y / (sprite.X / sprite.Y);
+                var ratio = frame.Size.X / frame.Size.Y / (sprite.Size.X / sprite.Size.Y);
                 if (Math.Max(ratio, 1f / ratio) <= 1f + TOLERANCE) continue;
 
-                var message = $"'{image.Owner.Name}' の画像の縦横比が変わっています (枠 {frame.Size.X:0}×{frame.Size.Y:0}、画像 {sprite.X:0}×{sprite.Y:0})。枠を画像の比に合わせるか、Preserve Aspect を使ってください";
+                var message = $"'{image.Owner.Name}' の画像の縦横比が変わっています (枠 {frame.Size.X:0}×{frame.Size.Y:0}、画像 {sprite.Size.X:0}×{sprite.Size.Y:0})。枠を画像の比に合わせるか、Preserve Aspect を使ってください";
                 yield return declaresFrame ? AssetDiagnostic.At(rect, message, SIZE, SCALE) : AssetDiagnostic.At(image, message, SPRITE);
             }
         }
 
-        // Simple と Filled は枠いっぱいに引き伸ばす。Sliced と Tiled は、伸ばすための画像なので対象外
-        private static bool IsStretched(ComponentNode image) => image.Get("m_Type") is "0" or "3" && image.Get("m_PreserveAspect") != "1";
+        // Simple と Filled は枠いっぱいに引き伸ばす。Sliced も、枠線の無い画像なら同じ。Tiled は並べるだけなので対象外
+        private static bool IsStretched(ComponentNode image, SpriteInfo sprite) => image.Get("m_PreserveAspect") != "1" && image.Get("m_Type") switch
+        {
+            "0" or "3" => true,
+            "1" => !sprite.HasBorder,
+            _ => false,
+        };
     }
 }

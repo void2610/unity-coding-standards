@@ -14,18 +14,19 @@ namespace Void2610.Unity.AssetLint.Tests
         private static readonly string Simple = $"m_Sprite: {{fileID: 21300000, guid: {SPRITE}, type: 3}}\n  m_Type: 0\n  m_PreserveAspect: 0";
 
         [Theory]
-        [InlineData(200, 100, "m_Type: 0", "m_PreserveAspect: 0", false)]
-        [InlineData(100, 100, "m_Type: 0", "m_PreserveAspect: 0", true)]
-        [InlineData(100, 100, "m_Type: 3", "m_PreserveAspect: 0", true)]
-        [InlineData(100, 100, "m_Type: 0", "m_PreserveAspect: 1", false)]
-        [InlineData(100, 100, "m_Type: 1", "m_PreserveAspect: 0", false)]
-        public void 枠に引き伸ばした画像の縦横比が違えば検出(int width, int height, string type, string preserveAspect, bool expected)
+        [InlineData(200, 100, 0, "m_Type: 0", "m_PreserveAspect: 0", false)]
+        [InlineData(100, 100, 0, "m_Type: 0", "m_PreserveAspect: 0", true)]
+        [InlineData(100, 100, 0, "m_Type: 3", "m_PreserveAspect: 0", true)]
+        [InlineData(100, 100, 0, "m_Type: 0", "m_PreserveAspect: 1", false)]
+        [InlineData(100, 100, 8, "m_Type: 1", "m_PreserveAspect: 0", false)]
+        [InlineData(100, 100, 0, "m_Type: 1", "m_PreserveAspect: 0", true)]
+        public void 枠に引き伸ばした画像の縦横比が違えば検出(int width, int height, int border, string type, string preserveAspect, bool expected)
         {
             // 枠は 100×50
             var prefab = new PrefabText();
             prefab.With(prefab.Add("Icon", prefab.Add("Root")), "Image", $"m_Sprite: {{fileID: 21300000, guid: {SPRITE}, type: 3}}\n  {type}\n  {preserveAspect}");
 
-            using var project = new TempProject().AddImage("Assets/Icon.png", width, height, SPRITE).Add("Assets/A.prefab", prefab);
+            using var project = new TempProject().AddImage("Assets/Icon.png", width, height, SPRITE, border).Add("Assets/A.prefab", prefab);
             Assert.Equal(expected ? new[] { "A.prefab Icon" } : Array.Empty<string>(), project.Check("VUA6006"));
         }
 

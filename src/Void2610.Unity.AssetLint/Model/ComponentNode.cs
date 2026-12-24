@@ -44,7 +44,7 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>フィールドが指しているアセットの、拡張子を除いたファイル名。プロジェクトの外のアセットなら null</summary>
         public string? GetAssetName(string propertyPath) => GetReference(propertyPath) is { } reference ? _asset.Project.FindAssetName(reference) : null;
 
-        /// <summary>スプライトのフィールドが指している画像の、縦横のピクセル数。読めなければ null</summary>
-        public Vector2? GetSpriteSize(string propertyPath) => GetReference(propertyPath) is { } sprite ? _asset.Project.FindSpriteSize(sprite) : null;
+        /// <summary>フィールドが指しているスプライト。読めなければ null</summary>
+        public SpriteInfo? GetSprite(string propertyPath) => GetReference(propertyPath) is { } sprite ? _asset.Project.FindSprite(sprite) : null;
     }
 }
