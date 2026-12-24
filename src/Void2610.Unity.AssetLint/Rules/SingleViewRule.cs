@@ -16,7 +16,7 @@ namespace Void2610.Unity.AssetLint.Rules
             // 残す 1 つは、根にあって Prefab と同じ名前のもの
             var name = Path.GetFileNameWithoutExtension(asset.Path);
             var views = asset.FindComponents().Where(component => !component.IsNested && ViewNames.IsView(component)).OrderByDescending(view => view.TypeName == name).ThenByDescending(view => view.Owner.IsRoot);
-            foreach (var view in views.Skip(1)) yield return AssetDiagnostic.At(view, $"Prefab '{name}' の中に、別の View '{view.TypeName}' があります。別の Prefab に分けて入れ子にしてください", "m_Script");
+            foreach (var view in views.Skip(1)) yield return AssetDiagnostic.At(view, $"Prefab '{name}' の中に、別の View '{view.TypeName}' があります。別の Prefab に分けて入れ子にしてください");
         }
     }
 }

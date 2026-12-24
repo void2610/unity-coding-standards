@@ -32,7 +32,7 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>このファイルで決めている値があるか。無ければ、直す相手は元の Prefab なので違反にしない</summary>
         public bool Declares(params string[] propertyPaths) => propertyPaths.Any(path => Source.LineOf(path) != null);
 
-        /// <summary>このファイルで値を決めている行。複数あればいちばん上</summary>
-        public int LineOf(params string[] propertyPaths) => propertyPaths.Min(path => Source.LineOf(path)) ?? 1;
+        /// <summary>このファイルで値を決めている行。複数あればいちばん上。値を渡さなければ、オブジェクトの始まる行</summary>
+        public int LineOf(params string[] propertyPaths) => (propertyPaths.Length == 0 ? Source.Line : propertyPaths.Min(path => Source.LineOf(path))) ?? 1;
     }
 }

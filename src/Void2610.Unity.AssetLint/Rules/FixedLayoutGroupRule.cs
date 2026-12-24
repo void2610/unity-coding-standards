@@ -20,7 +20,7 @@ namespace Void2610.Unity.AssetLint.Rules
                 // 隠れている子があれば、出し入れで詰め直すための並び
                 if (children.Count == 0 || children.Exists(child => !child.IsActive) || IsFilledAtRuntime(asset, layout.Owner) || FollowsText(layout, children)) continue;
 
-                yield return AssetDiagnostic.At(layout, $"'{layout.Owner.Name}' の子は {children.Count} つに決まっています。{layout.TypeName} を外し、位置を数値で置いてください", "m_Script");
+                yield return AssetDiagnostic.At(layout, $"'{layout.Owner.Name}' の子は {children.Count} つに決まっています。{layout.TypeName} を外し、位置を数値で置いてください");
             }
         }
 

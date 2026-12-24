@@ -9,6 +9,9 @@ namespace Void2610.Unity.AssetLint.Model
     {
         public abstract int ClassId { get; }
 
+        /// <summary>このファイルで始まる行。入れ子の Prefab のものなら、いちばん上の上書きの行</summary>
+        public abstract int? Line { get; }
+
         public abstract string? Get(string propertyPath);
 
         /// <summary>参照しているオブジェクト。同じファイルの中なら、このファイルでの ID で返す</summary>
@@ -22,6 +25,8 @@ namespace Void2610.Unity.AssetLint.Model
     internal sealed class DirectObject : AssetObject
     {
         public override int ClassId => _source.ClassId;
+
+        public override int? Line => _source.Line;
 
         private readonly UnityObject _source;
 
@@ -38,6 +43,8 @@ namespace Void2610.Unity.AssetLint.Model
     internal sealed class NestedObject : AssetObject
     {
         public override int ClassId => _original.ClassId;
+
+        public override int? Line => _overrides.Count > 0 ? _overrides.Values.Min(value => value.Line) : null;
 
         public IEnumerable<string> OverriddenPaths => _overrides.Keys;
 
