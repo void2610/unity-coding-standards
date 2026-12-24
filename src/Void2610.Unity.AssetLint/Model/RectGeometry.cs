@@ -11,6 +11,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>範囲。並べる部品が実行時に決めるもの、回っているもの、その中のものは分からないので null</summary>
         public static Rect? Of(ComponentNode rect) => Measure(rect)?.ToRect();
 
+        /// <summary>画面いっぱいの大きさか</summary>
+        public static bool FillsScreen(GameObjectNode node) => node.Find(ComponentTypes.RECT_TRANSFORM) is { } rect && Of(rect) is { } range && range.Size.X >= Screen.X && range.Size.Y >= Screen.Y;
+
         private static Frame? Measure(ComponentNode rect)
         {
             if (rect.GetVector2("m_AnchorMin") is not { } min || rect.GetVector2("m_AnchorMax") is not { } max || rect.GetVector2("m_SizeDelta") is not { } delta

@@ -17,7 +17,7 @@ namespace Void2610.Unity.AssetLint.Rules
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
             // 根が入れ子の Prefab なら、このファイルは Prefab Variant
-            if (!asset.IsPrefab || asset.Roots.FirstOrDefault() is not { IsNested: true } root || !root.Has("Button", "MyButton")) yield break;
+            if (!asset.IsPrefab || asset.Roots.FirstOrDefault() is not { IsNested: true } root || !root.Components.Any(Selectables.IsButton)) yield break;
 
             var nodes = asset.GameObjects.Concat<AssetNode>(asset.FindComponents()).ToList();
             if (nodes.TrueForAll(node => node.IsNested && node.OverriddenPaths.All(path => TextOnly().IsMatch(path))))

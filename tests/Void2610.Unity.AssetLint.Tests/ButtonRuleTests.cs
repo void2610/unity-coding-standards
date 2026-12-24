@@ -12,6 +12,8 @@ namespace Void2610.Unity.AssetLint.Tests
         private const string TWEEN = "cccccccccccccccccccccccccccccccc";
         private const string OLD_SE = "dddddddddddddddddddddddddddddddd";
         private const string GLOW = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        private const string MY_BUTTON = "ffffffffffffffffffffffffffffffff";
+        private const string VIEW = "22222222222222222222222222222222";
         private const string AUTOMATIC = "m_Navigation:\n    m_Mode: 3";
         private const string MOUSE_ONLY = "m_Navigation:\n    m_Mode: 0";
 
@@ -19,6 +21,8 @@ namespace Void2610.Unity.AssetLint.Tests
             .Add("Assets/SelectableSe.cs", "public class SelectableSe : MonoBehaviour, ISelectHandler { }", SE)
             .Add("Assets/SelectableTween.cs", "public class SelectableTween : MonoBehaviour, ISelectHandler { }", TWEEN)
             .Add("Assets/ButtonSe.cs", "public class ButtonSe : MonoBehaviour { }", OLD_SE)
+            .Add("Assets/MyButton.cs", "public class MyButton : Button { }", MY_BUTTON)
+            .Add("Assets/CardView.cs", "public class CardView : MonoBehaviour { }", VIEW)
             .Add("Assets/Glow.cs", "public class Glow : GlowBase { }", GLOW)
             .Add("Assets/GlowBase.cs", "public abstract class GlowBase : MonoBehaviour, UnityEngine.EventSystems.ISelectHandler { }", "11111111111111111111111111111111");
 
@@ -31,9 +35,25 @@ namespace Void2610.Unity.AssetLint.Tests
             var root = parent.Add("Root");
             parent.AddInstance(BASE, root);
             parent.With(parent.Add("Raw", root), "Button");
+            parent.With(parent.Add("Derived", root), MY_BUTTON);
 
             using var project = CreateProject().Add("Assets/Button/BaseButton.prefab", source, BASE).Add("Assets/Parent.prefab", parent).Add("Assets/.editorconfig", "[Button/**]\ndotnet_diagnostic.VUA6007.severity = none\n");
-            Assert.Equal(new[] { "Parent.prefab Raw" }, project.Check("VUA6007"));
+            Assert.Equal(new[] { "Parent.prefab Raw", "Parent.prefab Derived" }, project.Check("VUA6007"));
+        }
+
+        [Fact]
+        public void 画面いっぱいの受け皿と_Viewそのものが押せる部品は対象外()
+        {
+            var screen = new PrefabText();
+            screen.With(screen.Add("Overlay", screen.Add("Root"), size: "1920, 1080"), "Button", MOUSE_ONLY);
+            var card = new PrefabText();
+            var root = card.Add("CardView");
+            card.With(root, "Button", MOUSE_ONLY).With(root, VIEW);
+
+            using var project = CreateProject().Add("Assets/Screen.prefab", screen).Add("Assets/CardView.prefab", card);
+            Assert.Empty(project.Check("VUA6007"));
+            // カードは押せるので、音は要る
+            Assert.Equal(new[] { "CardView.prefab CardView" }, project.Check("VUA6008"));
         }
 
         [Theory]
@@ -52,6 +72,22 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = CreateProject().Add("Assets/A.prefab", prefab);
             Assert.Equal(isValid ? Array.Empty<string>() : new[] { "A.prefab Target" }, project.Check("VUA6008"));
+        }
+
+        [Fact]
+        public void 共通ボタンを置いた側で選べなくしたら_置いた側で検出()
+        {
+            var source = new PrefabText();
+            var button = source.Add("BaseButton");
+            source.With(button, MY_BUTTON, AUTOMATIC, out var id);
+            source.With(button, SE).With(button, TWEEN);
+            var parent = new PrefabText();
+            var root = parent.Add("Root");
+            parent.AddInstance(BASE, root);
+            parent.AddInstance(BASE, root, (id, "m_Navigation.m_Mode", "0"), (source.GameObjectOf(button), "m_Name", "Silent"));
+
+            using var project = CreateProject().Add("Assets/BaseButton.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Parent.prefab Silent" }, project.Check("VUA6008"));
         }
 
         [Fact]
@@ -93,12 +129,14 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "A.prefab None", "A.prefab SameColors", "A.prefab SoundOnly" }, project.Check("VUA6028"));
         }
 
-        [Fact]
-        public void 文字だけが違うボタンのVariantを検出()
+        [Theory]
+        [InlineData("Button")]
+        [InlineData(MY_BUTTON)]
+        public void 文字だけが違うボタンのVariantを検出(string type)
         {
             var source = new PrefabText();
             var button = source.Add("BaseButton");
-            source.With(button, "Button");
+            source.With(button, type);
             source.With(source.Add("Label", button), "TextMeshProUGUI", "m_text: 決定", out var text);
             var textOnly = new PrefabText();
             textOnly.AddInstance(BASE, 0, (text, "m_text", "戻る"), (button, "m_AnchoredPosition.x", "10"));

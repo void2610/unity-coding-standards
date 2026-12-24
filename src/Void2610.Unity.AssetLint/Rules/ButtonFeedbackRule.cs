@@ -15,14 +15,20 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
-            foreach (var button in asset.FindComponents("Button").Where(button => !button.IsNested))
+            foreach (var button in asset.FindComponents().Where(button => Selectables.IsButton(button) && IsDecidedHere(button) && !RectGeometry.FillsScreen(button.Owner)))
             {
                 var missing = GetRequired(button).Where(typeName => !button.Owner.Has(typeName)).ToList();
-                if (missing.Count > 0) yield return AssetDiagnostic.At(button.Owner, $"ボタン '{button.Owner.Name}' に {string.Join(" と ", missing)} がありません");
+                if (missing.Count == 0) continue;
+
+                var reason = Selectables.CanBeSelected(button) ? "" : "。Navigation が None なので、SelectableSe では鳴りません";
+                yield return AssetDiagnostic.At(button, $"ボタン '{button.Owner.Name}' に {string.Join(" と ", missing)} がありません{reason}", Selectables.NAVIGATION);
             }
             foreach (var se in asset.FindComponents(BUTTON_SE).Where(se => !se.IsNested && se.Owner.Components.Any(Selectables.CanBeSelected)))
-                yield return AssetDiagnostic.At(se.Owner, $"'{se.Owner.Name}' の ButtonSe はマウスにしか効きません。SelectableSe を使ってください");
+                yield return AssetDiagnostic.At(se, $"'{se.Owner.Name}' の ButtonSe はマウスにしか効きません。SelectableSe を使ってください");
         }
+
+        // 共通ボタンを置いた側でも、パッドで選べるかを変えれば、要る部品が変わる
+        private static bool IsDecidedHere(ComponentNode button) => !button.IsNested || button.Declares(Selectables.NAVIGATION);
 
         private static string[] GetRequired(ComponentNode button)
         {

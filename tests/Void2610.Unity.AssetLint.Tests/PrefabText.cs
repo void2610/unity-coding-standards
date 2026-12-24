@@ -30,7 +30,7 @@ namespace Void2610.Unity.AssetLint.Tests
         private readonly StringBuilder _text = new("%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n");
 
         /// <summary>オブジェクトを足し、その RectTransform の ID を返す</summary>
-        public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1", string position = "0, 0", int z = 0, bool active = true)
+        public long Add(string name, long parent = 0, string min = "0.5, 0.5", string max = "0.5, 0.5", string pivot = "0.5, 0.5", string scale = "1, 1, 1", string position = "0, 0", string size = "100, 50", int z = 0, bool active = true)
         {
             var gameObject = NewId();
             var rect = NewId();
@@ -38,7 +38,7 @@ namespace Void2610.Unity.AssetLint.Tests
             _parents.Add((rect, parent));
             _text.Append($"--- !u!1 &{gameObject}\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Component:\n  - component: {{fileID: {rect}}}\n  m_Layer: 5\n  m_Name: {name}\n  m_IsActive: {(active ? 1 : 0)}\n");
             _text.Append($"--- !u!224 &{rect}\nRectTransform:\n  m_GameObject: {{fileID: {gameObject}}}\n  m_LocalPosition: {{x: 0, y: 0, z: {z}}}\n  m_LocalScale: {Vector(scale)}\n  m_Children: #{rect}#\n  m_Father: {{fileID: {parent}}}\n");
-            _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {Vector(position)}\n  m_SizeDelta: {{x: 100, y: 50}}\n  m_Pivot: {Vector(pivot)}\n");
+            _text.Append($"  m_AnchorMin: {Vector(min)}\n  m_AnchorMax: {Vector(max)}\n  m_AnchoredPosition: {Vector(position)}\n  m_SizeDelta: {Vector(size)}\n  m_Pivot: {Vector(pivot)}\n");
             return rect;
         }
 
