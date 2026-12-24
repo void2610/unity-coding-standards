@@ -6,6 +6,9 @@ namespace Void2610.Unity.AssetLint.Tests
 {
     public class LintConfigTests
     {
+        private const string README = "README.md";
+        private const string SKILL = "plugins/unity-standards/skills/unity-coding-standards/SKILL.md";
+
         [Fact]
         public void フォルダごとの設定が根の設定より優先する()
         {
@@ -57,12 +60,22 @@ namespace Void2610.Unity.AssetLint.Tests
             var ids = typeof(AssetRule).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(AssetRule)) && !type.IsAbstract).Select(type => ((AssetRule)Activator.CreateInstance(type)!).Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct().Count());
 
-            foreach (var path in new[] { "config/.editorconfig", "README.md", "plugins/unity-standards/skills/unity-coding-standards/SKILL.md" })
-            {
-                var text = File.ReadAllText(Path.Combine(FindRepositoryRoot(), path));
-                Assert.Equal(ids.Order(), Regex.Matches(text, @"VUA6\d{3}").Select(match => match.Value).Distinct().Order());
-            }
+            Assert.Equal(ids.Order(), FindIds(ReadFile("config/.editorconfig")));
+            // 例外そのものの検査は、Prefab とシーンの設定では切れない
+            foreach (var path in new[] { README, SKILL }) Assert.Equal(ids.Append(Linter.UNUSED_SUPPRESSION).Order(), FindIds(ReadFile(path)));
         }
+
+        [Fact]
+        public void ルールの一覧が_READMEとスキルで同じ()
+        {
+            Assert.Equal(FindRows(ReadFile(README)), FindRows(ReadFile(SKILL)));
+        }
+
+        private static IEnumerable<string> FindIds(string text) => Regex.Matches(text, @"VUA6\d{3}").Select(match => match.Value).Distinct().Order();
+
+        private static IEnumerable<string> FindRows(string text) => Regex.Matches(text, @"^\| VUA\d{4} \|.*$", RegexOptions.Multiline).Select(match => match.Value);
+
+        private static string ReadFile(string path) => File.ReadAllText(Path.Combine(FindRepositoryRoot(), path));
 
         private static string FindRepositoryRoot()
         {

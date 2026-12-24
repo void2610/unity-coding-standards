@@ -41,13 +41,14 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
+| VUA6000 | Prefab | Warning | 当たるものの無くなった例外を `Assets/.editorconfig` に残さない |
 | VUA6001 | Prefab | Warning | RectTransform のアンカーは中央に置く（伸ばさない・端に寄せない） |
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
-| VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
+| VUA6007 | Prefab | Warning | 素の `Button`（継承した部品も）を置かず、共通ボタンの Prefab を置く |
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付ける（パッドで選ばせないボタンには `ButtonSe`） |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
@@ -63,16 +64,16 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
 | VUA6022 | Prefab | Warning | UI の奥行き（z）は 0 にする |
-| VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
+| VUA6023 | Prefab | Warning | ボタンのクリックなどのイベントを、インスペクタで配線しない |
 | VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
-| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない (間に濃い画像が挟まるものは対象外) |
+| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない（間に濃い画像が挟まるものは対象外） |
 | VUA6027 | Prefab | Warning | 文字の枠を、下の画像からはみ出させない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
-| VUA6032 | Prefab | Warning | 子を無効にしたまま保存しない |
+| VUA6032 | Prefab | Warning | オブジェクトを無効にしたまま保存しない |
 
 ## Prefab とシーンのルール (VUA6xxx)
 
@@ -95,6 +96,8 @@ dotnet_diagnostic.VUA6001.severity = none
 dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
 ```
 
+当たるものが無くなった例外は、その行で知らせます（VUA6000）。
+
 ### ルールの足し方
 
 1. `src/Void2610.Unity.AssetLint/Rules/` に、`AssetRule` を継承したクラスを 1 つ置きます。登録は要りません。
@@ -109,14 +112,14 @@ dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
             if (!asset.IsPrefab) yield break;
 
             foreach (var canvas in asset.FindComponents("Canvas").Where(canvas => !canvas.IsNested))
-                yield return AssetDiagnostic.At(canvas, "...", "m_RenderMode");
+                yield return AssetDiagnostic.At(canvas, "...");
         }
     }
     ```
 
-2. `UnityAsset` の階層は、入れ子の Prefab を展開した、Unity で開いたときと同じ形です。値は `SerializedProperty` と同じ名前で読みます (`component.Get("m_RaycastTarget")`)。自作の部品はスクリプトのファイル名で探せます。
-3. 直す相手が元の Prefab なら報告しないようにします。値の違反は `component.Declares("m_Pivot")` で、部品が付いていること自体の違反は `component.IsNested` で絞ります。
-4. `config/.editorconfig`・この一覧・`unity-coding-standards` スキルの 3 か所に ID を書きます。忘れるとテストが落ちます。
+2. `UnityAsset` の階層は、入れ子の Prefab を展開した、Unity で開いたときと同じ形です。値は `SerializedProperty` と同じ名前で読みます (`component.Get("m_RaycastTarget")`)。自作の部品はスクリプトのファイル名で探せます。選べる部品・ボタン・View などの見分け方は、`Model/` の `Selectables`・`PointerInput`・`ViewNames` にまとめてあります。
+3. 直す相手が元の Prefab なら報告しないようにします。値の違反は `component.Declares("m_Pivot")` で絞り、報告にも同じ値の名前を渡して、決めている行を指します。部品が付いていること自体の違反は `component.IsNested` で絞ります。
+4. `config/.editorconfig`・この一覧・`unity-coding-standards` スキルの 3 か所に ID を書きます。一覧とスキルの表は同じ文にします。忘れたり、文がずれたりするとテストが落ちます。
 
 ## 使用方法
 

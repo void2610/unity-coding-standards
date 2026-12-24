@@ -1,6 +1,6 @@
 ---
 name: unity-coding-standards
-description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）と、Prefab・シーンの検査（VUA6001〜VUA6032）で強制しているルールを説明する。UI の Prefab やシーンを作る・直すときも参照する。
+description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）と、Prefab・シーンの検査（VUA6000〜VUA6032）で強制しているルールを説明する。UI の Prefab やシーンを作る・直すときも参照する。
 ---
 
 # Unity 共通コーディング規約（void2610）
@@ -34,7 +34,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
 | VUA2004 | Naming | Warning | protected フィールドは先頭大文字のパスカルケース |
-| VUA3001 | Style | Warning | 単一文の public メソッドには式本体 (`=>`) を使用 |
+| VUA3001 | Style | Warning | 単一文の public メソッドには式本体 (`=>`) を使用。呼び出しごとに改行したメソッドチェーンは複数行のまま許可 |
 | VUA3002 | Style | Warning | クラスメンバーの宣言順序を強制 |
 | VUA3003 | Style | Warning | メンバー間の空行の入れ方をそろえる |
 | VUA3004 | Style | Warning | `return` などのガード節は 1 行で書く |
@@ -45,13 +45,14 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA3009 | Style | Warning | ソースに生の制御文字を書かない |
 | VUA4001 | Documentation | Warning | トップレベル enum メンバーに `/// <summary>` コメント必須 |
 | VUA5001 | Testing | Warning | テストとシナリオで秒数を待たない（状態が変わるのを待つ） |
+| VUA6000 | Prefab | Warning | 当たるものの無くなった例外を `Assets/.editorconfig` に残さない |
 | VUA6001 | Prefab | Warning | RectTransform のアンカーは中央に置く（伸ばさない・端に寄せない） |
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
 | VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
-| VUA6007 | Prefab | Warning | 素の `Button` を置かず、共通ボタンの Prefab を置く |
+| VUA6007 | Prefab | Warning | 素の `Button`（継承した部品も）を置かず、共通ボタンの Prefab を置く |
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付ける（パッドで選ばせないボタンには `ButtonSe`） |
 | VUA6009 | Prefab | Warning | `[SerializeField]` の参照を空のまま残さない（空でよければ C# に `[CanBeNull]` を付ける） |
 | VUA6010 | Prefab | Warning | 複製する見本を、使う側の Prefab に同居させない |
@@ -67,16 +68,16 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6020 | Prefab | Warning | Prefab は種類ごとのフォルダに入れる |
 | VUA6021 | Prefab | Warning | 文字だけが違うボタンの Prefab を作らない |
 | VUA6022 | Prefab | Warning | UI の奥行き（z）は 0 にする |
-| VUA6023 | Prefab | Warning | ボタンのクリックをインスペクタで配線しない |
+| VUA6023 | Prefab | Warning | ボタンのクリックなどのイベントを、インスペクタで配線しない |
 | VUA6024 | Prefab | Warning | 見せるだけの画像と文字は Raycast Target を切る |
 | VUA6025 | Prefab | Warning | 納品された画像に色を重ねない |
-| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない |
+| VUA6026 | Prefab | Warning | 同時に出る文字どうしを重ねない（間に濃い画像が挟まるものは対象外） |
 | VUA6027 | Prefab | Warning | 文字の枠を、下の画像からはみ出させない |
 | VUA6028 | Prefab | Warning | 選んでも見た目が変わらない部品を置かない |
 | VUA6029 | Prefab | Warning | View と Prefab の名前をそろえる |
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
-| VUA6032 | Prefab | Warning | 子を無効にしたまま保存しない |
+| VUA6032 | Prefab | Warning | オブジェクトを無効にしたまま保存しない |
 
 ## 各ルールの意図と書き方
 
@@ -129,38 +130,59 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 `.prefab` と `.unity` を直接読んで調べる。UI の組み方の全体は `prefab-view` スキルを見る。
 
+#### 配置
+
 - **VUA6001 — アンカーは中央**: アンカーを伸ばしたり端に寄せたりせず、大きさは `sizeDelta`、位置は `anchoredPosition` で決める。`LayoutGroup` の子やスクロールの中身など、ほかの部品が動かすものは対象外。
 - **VUA6002 — ピボットは中央**: 要素ごとに基準点を変えない。
 - **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
-- **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
+- **VUA6022 — UI の奥行きは 0**: カメラで描く Canvas では、描く範囲から外れて消える原因になる。
+- **VUA6026 — 同時に出る文字を重ねない**: Prefab の中で、有効な文字の枠が 1 割以上重なれば警告する。間に濃い画像が挟まるものは対象外。
+- **VUA6027 — 文字の枠をはみ出させない**: Prefab の中で、下に敷いた画像から 8 px を超えて出れば警告する。
+- **VUA6031 — 数の決まった並びに LayoutGroup を使わない**: 位置を数値で置く。実行時に増える並び、C# が子を `SetActive` で出し入れして詰め直す並び、文字の長さで大きさが変わる並びには使ってよい。
+
+#### 文字と画像
+
 - **VUA6005 — 文字の自動サイズを使わない**: 文の長さや言語で大きさが変わり、同じ役割の文字どうしがそろわない。いちばん長い文が収まる大きさを `fontSize` に決める。収まらなければ、文字を縮めずに枠か文を直す。字間 (`characterSpacing`) は詰めない。選択肢・設定の項目のように、長さがあまり変わらない文字のための決まり。カードの名前と効果・イベントの文章のように長さが大きく変わる文字は、固定にすると短い文まで小さくなるので、`Assets/.editorconfig` の `excluded_objects` で外して可変にしてよい。
-- **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。Sliced と Tiled は対象外。
-- **VUA6007 — 素の Button を置かない**: 共通ボタンの Prefab を入れ子にし、文字や大きさだけを変える。共通ボタンを置くフォルダでは、プロジェクトの `Assets/.editorconfig` で切っておく。全面の「押すと進む」のような透明な受け皿は、理由を書いて例外にする。
-- **VUA6008 — ボタンの音と演出**: `ButtonSe` はマウスにしか効かない。パッドで選んだときにも鳴って動く `SelectableSe` と `SelectableTween` を付ける。選択の動きを Animator で付けていれば `SelectableTween` は要らない。Navigation が None のボタンは選ばれないので `SelectableSe` が鳴らず、`ButtonSe` を付ける。
-- **VUA6009 — 参照を空のまま残さない**: `VUA1001` は配線されている前提で null チェックを禁じている。その前提を Prefab の側で確かめる。空でよいフィールドは C# に `[CanBeNull]` を付けて示し、そのときだけ有無を見てよい。
-- **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
-- **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。
+- **VUA6017 — フォントは決めたものだけ**: 使ってよいフォントを、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6017.allowed_fonts = 名前, 名前` で並べる。空のフォントはいつも警告する。
+- **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。枠線を決めてある Sliced と、Tiled は対象外。
+- **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
+
+#### ボタンと選択
+
+- **VUA6007 — 素の Button を置かない**: 共通ボタンの Prefab を入れ子にし、文字や大きさだけを変える。`Button` を継承した部品も同じ。共通ボタンを置くフォルダでは、プロジェクトの `Assets/.editorconfig` で切っておく。画面いっぱいで受ける「押すと進む」のような受け皿と、カードや山札のように View そのものが押せる部品は対象外。
+- **VUA6008 — ボタンの音と演出**: パッドで選んだときに鳴って動く `SelectableSe` と `SelectableTween` を付ける。選択の動きを Animator で付けていれば `SelectableTween` は要らない。Navigation が None のボタンは選ばれないので `SelectableSe` が鳴らず、マウスで鳴る `ButtonSe` を付ける。共通ボタンを置いた側で Navigation を None に変えたときは、置いた側で付ける。画面いっぱいの受け皿は対象外。
+- **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
+- **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
+- **VUA6023 — イベントをインスペクタで配線しない**: ボタンのクリックは C# で `OnClickAsObservable` を購読する。スライダーなど、ほかの部品のイベントも同じ。インスペクタの配線は、検索しても見つからない。訳を文字へ入れる `LocalizeStringEvent` の配線は対象外。
+- **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
+
+#### 入力と出し入れ
+
 - **VUA6012 — 出し入れする View の根に CanvasGroup**: C# に公開の `Show` / `Hide` がある View だけが対象。`VUA1018` の Prefab 側。
 - **VUA6013 — 透明なら入力も切る**: Alpha が 0 なのに Interactable か Blocks Raycasts が有効だと、見えないものが押せて、後ろの部品が反応しなくなる。
+- **VUA6024 — 見せるだけのものは Raycast Target を切る**: 自分も祖先も操作を受けなければ警告する。`IPointerClickHandler` などを実装した自作の部品も、受けるものとして数える。窓の背景や暗幕のように後ろへクリックを通さない覆いには、my-unity-utils の `RaycastBlocker` を付けて示す。
+- **VUA6032 — 無効にしたまま保存しない**: 有効にして保存し、隠すのは実行時に C# で行う。Prefab の根も同じ。シーンの根に置いた開発用の物は対象外。
+
+#### Canvas とシーン
+
+- **VUA6004 — Prefab に Canvas を持たせない**: シーンの Canvas の下に置き、前後は並び順で決める。
 - **VUA6014 — シーンの UI は Prefab**: 画像・文字・ボタンをシーンに直接組まない。
 - **VUA6015 — シーンの Canvas は 1 つ**: 前後は Canvas を分けずに、並び順で決める。世界に置く Canvas と、Canvas の中の Canvas は数えない。
 - **VUA6016 — CanvasScaler の基準**: Scale With Screen Size、1920×1080 にそろえる。
-- **VUA6017 — フォントは決めたものだけ**: 使ってよいフォントを、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6017.allowed_fonts = 名前, 名前` で並べる。空のフォントはいつも警告する。
-- **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
+
+#### 分け方と名前
+
+- **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
+- **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。
 - **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
 - **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
-- **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
-- **VUA6022 — UI の奥行きは 0**: カメラで描く Canvas では、描く範囲から外れて消える原因になる。
-- **VUA6023 — クリックをインスペクタで配線しない**: C# で `OnClickAsObservable` を購読する。インスペクタの配線は、検索しても見つからない。
-- **VUA6024 — 見せるだけのものは Raycast Target を切る**: 自分も祖先も操作を受けなければ警告する。`IPointerClickHandler` などを実装した自作の部品も、受けるものとして数える。窓の背景や暗幕のように後ろへクリックを通さない覆いには、my-unity-utils の `RaycastBlocker` を付けて示す。
-- **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
-- **VUA6026 — 同時に出る文字を重ねない**: Prefab の中で、有効な文字の枠が 1 割以上重なれば警告する。
-- **VUA6027 — 文字の枠をはみ出させない**: Prefab の中で、下に敷いた画像から 8 px を超えて出れば警告する。
-- **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
 - **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。
 - **VUA6030 — 1 つの Prefab に View は 1 つ**: 中の View は別の Prefab に分けて入れ子にする。
-- **VUA6031 — 数の決まった並びに LayoutGroup を使わない**: 位置を数値で置く。実行時に増える並び、出し入れで詰め直す並び、文字の長さで大きさが変わる並びには使ってよい。
-- **VUA6032 — 子を無効にしたまま保存しない**: 有効にして保存し、隠すのは実行時に C# で行う。
+
+#### 参照と例外
+
+- **VUA6009 — 参照を空のまま残さない**: `VUA1001` は配線されている前提で null チェックを禁じている。その前提を Prefab の側で確かめる。空なら、まずそのフィールドが要るのかを見る。どこでも使わないなら外し、使う所と使わない所が混ざるなら部品を分ける。空であることに意味があるときだけ、C# に `[CanBeNull]` を付けて示し、有無を見てよい。
+- **VUA6000 — 要らなくなった例外は消す**: 例外に書いたオブジェクトやファイルに、もう違反が無ければ `Assets/.editorconfig` の行で知らせる。残すと、次に同じ名前で入った違反まで見逃す。
 
 ## ルールの抑制
 
