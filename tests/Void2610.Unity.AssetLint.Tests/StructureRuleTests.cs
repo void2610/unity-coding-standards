@@ -86,6 +86,16 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 無効なPrefabの根は検出し_シーンの根は対象外()
+        {
+            var file = new PrefabText();
+            file.Add("Debug", active: false);
+
+            using var project = new TempProject().Add("Assets/A.prefab", file).Add("Assets/B.unity", file);
+            Assert.Equal(new[] { "A.prefab Debug" }, project.Check("VUA6032"));
+        }
+
+        [Fact]
         public void 直下のPrefabと_単数形と複数形だけが違うフォルダを検出()
         {
             var prefab = new PrefabText();
