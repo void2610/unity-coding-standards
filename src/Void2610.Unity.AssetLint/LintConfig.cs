@@ -10,6 +10,9 @@ namespace Void2610.Unity.AssetLint
     {
         private const string FILE_NAME = ".editorconfig";
 
+        /// <summary>プロジェクトが Assets の下に書いた例外。根の .editorconfig は、全プロジェクトで共有する設定なので含まない</summary>
+        public IReadOnlyList<Suppression> Suppressions { get; }
+
         private readonly string _root;
         private readonly AnalyzerConfigSet _configs;
 
@@ -17,8 +20,9 @@ namespace Void2610.Unity.AssetLint
         {
             _root = root;
             // Library などの大きなフォルダを読まないよう、根と Assets の下だけを探す
-            var files = Directory.EnumerateFiles(Path.Combine(root, "Assets"), FILE_NAME, SearchOption.AllDirectories).Prepend(Path.Combine(root, FILE_NAME)).Where(File.Exists);
-            _configs = AnalyzerConfigSet.Create(files.Select(file => AnalyzerConfig.Parse(File.ReadAllText(file), file)).ToList());
+            var files = Directory.EnumerateFiles(Path.Combine(root, "Assets"), FILE_NAME, SearchOption.AllDirectories).ToList();
+            Suppressions = files.SelectMany(file => Suppression.Read(root, file)).ToList();
+            _configs = AnalyzerConfigSet.Create(files.Prepend(Path.Combine(root, FILE_NAME)).Where(File.Exists).Select(file => AnalyzerConfig.Parse(File.ReadAllText(file), file)).ToList());
         }
 
         /// <summary>警告として出すか。severity が無ければ出し、none や suggestion なら出さない</summary>

@@ -34,6 +34,24 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 当たるものの無い例外を検出()
+        {
+            var prefab = new PrefabText();
+            prefab.Add("Label", prefab.Add("Root"), "0, 0", "1, 1");
+
+            using var project = new TempProject().Add("Assets/Button.prefab", prefab).Add("Assets/.editorconfig", """
+                [Button.prefab]
+                dotnet_code_quality.VUA6001.excluded_objects = Icon, Label # 文字を追従させる
+                dotnet_diagnostic.VUA6002.severity = none
+
+                [Other.prefab]
+                dotnet_diagnostic.VUA6001.severity = none
+                """);
+            // 名前が無いのは、ルールごと切っている例外
+            Assert.Equal(new[] { ".editorconfig Icon", ".editorconfig ", ".editorconfig " }, project.Check(Linter.UNUSED_SUPPRESSION));
+        }
+
+        [Fact]
         public void すべてのルールが設定と文書に載っている()
         {
             var ids = typeof(AssetRule).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(AssetRule)) && !type.IsAbstract).Select(type => ((AssetRule)Activator.CreateInstance(type)!).Id).ToList();
