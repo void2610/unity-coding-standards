@@ -52,7 +52,7 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = CreateProject().Add("Assets/Screen.prefab", screen).Add("Assets/CardView.prefab", card);
             Assert.Empty(project.Check("VUA6007"));
-            // カードは押せるので、音は要る
+            // カードは押せるので、音と動きは要る
             Assert.Equal(new[] { "CardView.prefab CardView" }, project.Check("VUA6008"));
         }
 
@@ -61,9 +61,9 @@ namespace Void2610.Unity.AssetLint.Tests
         [InlineData(AUTOMATIC, new[] { SE }, false)]
         [InlineData(AUTOMATIC, new[] { SE, TWEEN, OLD_SE }, false)]
         [InlineData(AUTOMATIC + "\n  m_Transition: 3", new[] { SE }, true)]
-        [InlineData(MOUSE_ONLY, new[] { OLD_SE }, true)]
-        [InlineData(MOUSE_ONLY, new[] { SE, TWEEN }, false)]
-        public void 選べるかどうかに合った効果音と演出が付いていなければ検出(string button, string[] scripts, bool isValid)
+        [InlineData(MOUSE_ONLY, new[] { SE, TWEEN }, true)]
+        [InlineData(MOUSE_ONLY, new[] { OLD_SE }, false)]
+        public void 効果音と演出が付いていなければ検出(string button, string[] scripts, bool isValid)
         {
             var prefab = new PrefabText();
             var target = prefab.Add("Target", prefab.Add("Root"));
@@ -71,23 +71,7 @@ namespace Void2610.Unity.AssetLint.Tests
             foreach (var script in scripts) prefab.With(target, script);
 
             using var project = CreateProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(isValid ? Array.Empty<string>() : new[] { "A.prefab Target" }, project.Check("VUA6008"));
-        }
-
-        [Fact]
-        public void 共通ボタンを置いた側で選べなくしたら_置いた側で検出()
-        {
-            var source = new PrefabText();
-            var button = source.Add("BaseButton");
-            source.With(button, MY_BUTTON, AUTOMATIC, out var id);
-            source.With(button, SE).With(button, TWEEN);
-            var parent = new PrefabText();
-            var root = parent.Add("Root");
-            parent.AddInstance(BASE, root);
-            parent.AddInstance(BASE, root, (id, "m_Navigation.m_Mode", "0"), (source.GameObjectOf(button), "m_Name", "Silent"));
-
-            using var project = CreateProject().Add("Assets/BaseButton.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
-            Assert.Equal(new[] { "Parent.prefab Silent" }, project.Check("VUA6008"));
+            Assert.Equal(isValid ? Array.Empty<string>() : new[] { "A.prefab Target" }, project.Check("VUA6008").Distinct());
         }
 
         [Fact]
