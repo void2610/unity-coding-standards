@@ -29,6 +29,33 @@ public class TitleParallax : MonoBehaviour
         }
 
         [Fact]
+        public Task 参照先のDLLで宣言された欄は対象外()
+        {
+            const string LIBRARY = @"
+namespace UnityEngine
+{
+    public class MonoBehaviour { }
+    public sealed class SerializeField : System.Attribute { }
+}
+namespace UnityEngine.UI
+{
+    public class Text : UnityEngine.MonoBehaviour { [UnityEngine.SerializeField] protected string m_Text; }
+}";
+            return RuleTest.AnalyzeWithLibraryAsync<SerializedFieldWriteAnalyzer>(LIBRARY, @"
+using UnityEngine;
+using UnityEngine.UI;
+public class PassageText : Text
+{
+    [SerializeField] private string title;
+    private void Draw()
+    {
+        m_Text = title;
+        {|VUA1024:title|} = m_Text;
+    }
+}");
+        }
+
+        [Fact]
         public Task 値を組み立てるデータの型は対象外()
         {
             return RuleTest.AnalyzeAsync<SerializedFieldWriteAnalyzer>(@"

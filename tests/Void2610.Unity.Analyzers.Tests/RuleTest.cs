@@ -1,8 +1,12 @@
+using System.IO;
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
+using Xunit;
 
 namespace Void2610.Unity.Analyzers.Tests
 {
@@ -18,6 +22,20 @@ namespace Void2610.Unity.Analyzers.Tests
         {
             var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> { CompilerDiagnostics = CompilerDiagnostics.None };
             test.TestState.Sources.Add((path, source));
+            return test.RunAsync();
+        }
+
+        /// <summary>library を DLL にして参照させ、ソースの無い型を使う形で確かめる</summary>
+        public static Task AnalyzeWithLibraryAsync<TAnalyzer>(string library, string source)
+            where TAnalyzer : DiagnosticAnalyzer, new()
+        {
+            using var image = new MemoryStream();
+            var compilation = CSharpCompilation.Create("Library", new[] { CSharpSyntaxTree.ParseText(library) },
+                new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) }, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            Assert.True(compilation.Emit(image).Success);
+            var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> { CompilerDiagnostics = CompilerDiagnostics.None };
+            test.TestState.Sources.Add((PRODUCT_PATH, source));
+            test.TestState.AdditionalReferences.Add(MetadataReference.CreateFromImage(image.ToArray()));
             return test.RunAsync();
         }
 

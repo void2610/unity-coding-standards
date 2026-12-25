@@ -49,6 +49,9 @@ namespace Void2610.Unity.Analyzers
             if (context.ContainingSymbol is IMethodSymbol method && EditorMethods.Contains(method.Name)) return;
             if (!(context.SemanticModel.GetSymbolInfo(target).Symbol is IFieldSymbol field) || !SerializeFieldHelper.IsSerializeField(field) || !UnityTypeHelper.IsMonoBehaviour(field.ContainingType)) return;
 
+            // Text の m_Text のような参照先の DLL の欄は、そちらに private フィールドを足せず、継いだ型が書くために protected で開いてある
+            if (field.DeclaringSyntaxReferences.IsEmpty) return;
+
             context.ReportDiagnostic(Diagnostic.Create(VUA1024, target.GetLocation(), field.Name));
         }
     }
