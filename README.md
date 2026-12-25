@@ -28,8 +28,10 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1019 | Design | Warning | 描く順を `SetSiblingIndex` などで変えない（Prefab に置いた順番で決める） |
 | VUA1020 | Design | Warning | 使っていない `[SerializeField]` を残さない |
 | VUA1021 | Design | Warning | View に `*Presenter`・`*Service` を持たせず、`[Inject]` もしない |
+| VUA1022 | Design | Warning | `transform.Find`・`GameObject.Find` で名前から探さない（`[SerializeField]` で参照する） |
 | VUA1023 | Design | Warning | View は `Button` や `Image` などの部品を公開しない |
 | VUA1024 | Design | Warning | 部品の `[SerializeField]` に実行時の値を書かない |
+| VUA1025 | Design | Warning | `UniTask.Delay` などの待ちと `ToUniTask` に `CancellationToken` を渡す |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |

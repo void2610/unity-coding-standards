@@ -32,8 +32,10 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1019 | Design | Warning | 描く順を `SetSiblingIndex` などで変えない（Prefab に置いた順番で決める） |
 | VUA1020 | Design | Warning | 使っていない `[SerializeField]` を残さない |
 | VUA1021 | Design | Warning | View に `*Presenter`・`*Service` を持たせず、`[Inject]` もしない |
+| VUA1022 | Design | Warning | `transform.Find`・`GameObject.Find` で名前から探さない（`[SerializeField]` で参照する） |
 | VUA1023 | Design | Warning | View は `Button` や `Image` などの部品を公開しない |
 | VUA1024 | Design | Warning | 部品の `[SerializeField]` に実行時の値を書かない |
+| VUA1025 | Design | Warning | `UniTask.Delay` などの待ちと `ToUniTask` に `CancellationToken` を渡す |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |
@@ -121,8 +123,10 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA1019 — 描く順をコードで変えない**: `SetSiblingIndex`・`SetAsFirstSibling`・`SetAsLastSibling` を使わず、Prefab に置いた順番で決める。掴んだものや選んだカードを手前に出すときだけ、`#pragma` と理由を書いて使う。
 - **VUA1020 — 使わない欄を残さない**: コードに出てこない `[SerializeField]` は、値を入れても何も変わらない。欄ごと消し、Prefab に残った値も消す。
 - **VUA1021 — View はロジックを持たない**: View には見せる値だけをメソッドで渡し、操作は `Observable` で知らせる。`Presenter`・`Service` のフィールドと、`[Inject]` での受け取りを警告する。
+- **VUA1022 — 名前で探さない**: Prefab の中のものは `[SerializeField]` で指す。シーンにあるものは、そのための部品を置いて `FindFirstObjectByType` で探すか、LifetimeScope で渡す。名前で探すと、名前を直しただけで実行時に壊れる。
 - **VUA1023 — View は部品を外へ出さない**: 押されたことは `Observable<Unit> OnStartClicked` のように知らせ、見た目を変えるときは View のメソッドにする。
 - **VUA1024 — インスペクターの欄に書かない**: 実行時に変わる値は、別の private フィールドに持つ。`MonoBehaviour` のフィールドだけが対象で、`Reset` と `OnValidate` の中は対象外。
+- **VUA1025 — 待ちを止められるようにする**: `UniTask.Delay`・`WaitUntil` などと、動きの終わりを待つ `ToUniTask` に `CancellationToken` を渡す。View なら `destroyCancellationToken`、画面や戦闘ごとの処理なら、その画面が閉じるときに取り消すトークンを使う。
 
 ### Naming
 
