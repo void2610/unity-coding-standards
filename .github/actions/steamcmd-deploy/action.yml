@@ -42,6 +42,10 @@ inputs:
     description: "Steamworks に記録するビルド説明"
     required: false
     default: ""
+  login-only:
+    description: "true なら、保存済みのログインが使えるかだけを確かめて終わる (何も送らない)"
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -110,6 +114,7 @@ runs:
 
     - name: Generate Steamworks VDF files
       id: vdf
+      if: inputs.login-only != 'true'
       shell: bash
       env:
         APP_ID: ${{ inputs.app-id }}
@@ -189,6 +194,7 @@ runs:
       env:
         STEAM_USERNAME: ${{ inputs.username }}
         STEAM_WORK_DIR: ${{ steps.vdf.outputs.work-dir }}
+        LOGIN_ONLY: ${{ inputs.login-only }}
       run: |
         # steamcmd 本体は x86_64 バイナリなので Apple Silicon では /usr/bin/arch -x86_64 で起動する。
         # Intel Mac ならそのまま実行しても挙動は変わらない。
@@ -199,6 +205,14 @@ runs:
         fi
 
         # 初回は steamcmd が自己アップデートで数分かかる。以降はキャッシュ利用。
+        if [ "$LOGIN_ONLY" = "true" ]; then
+          "${STEAMCMD_INVOKE[@]}" +login "$STEAM_USERNAME" +quit || {
+            echo "::error::Steam に保存済みのログインが使えません ($RUNNER_OS 用)。期限切れなら、unity-coding-standards の .github/actions/README.md「Steam の config.vdf」の手順で作り直してください"
+            exit 1
+          }
+          exit 0
+        fi
+
         STATUS=0
         "${STEAMCMD_INVOKE[@]}" \
           +login "$STEAM_USERNAME" \

@@ -53,9 +53,14 @@ steamcmd は保存済みのログイン (config.vdf) で 2FA を避ける。Mac 
 | `steam_config_vdf` | macOS (m1 / m5) | Mac の steamcmd (`~/Library/Application Support/Steam/config/config.vdf`) |
 | `steam_config_vdf_windows` | Windows (w1) | w1 の steamcmd (`C:\Users\<user>\.steamcmd\config\config.vdf`) |
 
-Windows 用の作り方 (w1 で):
+保存したログインは半年ほどで切れ、`ERROR (License expired)` になる。`steam-deploy-self-hosted.yml` はビルドの前にログインだけを試すので、切れていれば数分で落ちる。
 
-1. `C:\Users\<user>\.steamcmd\steamcmd.exe +login <ビルド用アカウント> +quit` を対話で流し、パスワードと Steam Guard のコードを入れる
-2. できた `C:\Users\<user>\.steamcmd\config\config.vdf` を base64 にして、age の秘密鍵を持つ環境で暗号化して入れる (このリポジトリの root で):
-   `sops set secrets/ci.yaml '["steam_config_vdf_windows"]' "\"$(base64 -w0 /path/to/config.vdf)\""`
-3. `sops -d --extract '["steam_config_vdf_windows"]' secrets/ci.yaml | base64 -d | cmp - /path/to/config.vdf` で戻せることを確かめてコミットする
+作り直し方 (Windows 用は w1、Mac 用は m1 などの Mac で、どちらもビルド用アカウントで行う):
+
+1. steamcmd を対話で流し、パスワードと Steam Guard のコードを入れる
+   - Windows: `C:\Users\<user>\.steamcmd\steamcmd.exe +login <ビルド用アカウント> +quit`
+   - Mac: `~/.steamcmd/steamcmd.sh +login <ビルド用アカウント> +quit` (Steam のアプリと同じ `config.vdf` に書くので、アプリを使っている Mac では避ける)
+2. できた config.vdf (場所は上の表) を base64 にして、age の秘密鍵を持つ環境で暗号化して入れる (このリポジトリの root で。キーは上の表):
+   `sops set secrets/ci.yaml '["<キー>"]' "\"$(base64 < /path/to/config.vdf | tr -d '\n')\""`
+3. `sops -d --extract '["<キー>"]' secrets/ci.yaml | base64 -d | cmp - /path/to/config.vdf` で戻せることを確かめてコミットする
+4. ゲームは自分のサブモジュールの `secrets/ci.yaml` を読むので、各ゲームのサブモジュールの参照を上げる

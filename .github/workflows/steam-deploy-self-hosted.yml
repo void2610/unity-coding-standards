@@ -102,6 +102,22 @@ jobs:
           echo "buildVersion=${full_version}" >> "$GITHUB_OUTPUT"
           echo "Generated version: ${full_version}"
 
+      - name: Decrypt secrets
+        id: secrets
+        uses: void2610/unity-coding-standards/.github/actions/decrypt-secrets@main
+        with:
+          sops-age-key: ${{ secrets.SOPS_AGE_KEY }}
+
+      # ログインの期限切れは最後の送信まで分からないので、時間の掛かるビルドの前に確かめる
+      - name: Check Steam login
+        uses: void2610/unity-coding-standards/.github/actions/steamcmd-deploy@main
+        with:
+          username: ${{ steps.secrets.outputs.steam-username }}
+          config-vdf: ${{ steps.secrets.outputs.steam-config-vdf }}
+          config-vdf-windows: ${{ steps.secrets.outputs.steam-config-vdf-windows }}
+          app-id: ${{ secrets.STEAM_APP_ID }}
+          login-only: "true"
+
       - name: Build Windows
         timeout-minutes: 45
         env:
@@ -148,12 +164,6 @@ jobs:
             -logFile "$LOG" </dev/null >/dev/null 2>&1 || STATUS=$?
           cat "$LOG"
           exit "$STATUS"
-
-      - name: Decrypt secrets
-        id: secrets
-        uses: void2610/unity-coding-standards/.github/actions/decrypt-secrets@main
-        with:
-          sops-age-key: ${{ secrets.SOPS_AGE_KEY }}
 
       - name: Deploy to Steam
         uses: void2610/unity-coding-standards/.github/actions/steamcmd-deploy@main
