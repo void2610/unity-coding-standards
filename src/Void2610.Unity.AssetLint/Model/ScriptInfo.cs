@@ -31,7 +31,7 @@ namespace Void2610.Unity.AssetLint.Model
         public bool IsAttachable => !_isAbstract && IsKindOf(ComponentBases);
 
         /// <summary>[CanBeNull] のフィールドと、それを宣言しているスクリプト</summary>
-        internal IEnumerable<(ScriptInfo Script, string Field)> OwnedOptionalFields => Hierarchy.SelectMany(script => script._optionalFields.Select(field => (script, field)));
+        internal IEnumerable<(ScriptInfo Script, string Field)> OwnedOptionalFields => Hierarchy.SelectMany(script => script._optionalFields.Select(name => (script, name)));
 
         private IEnumerable<ScriptInfo> Hierarchy => _baseTypeNames.Select(_project.FindScript).OfType<ScriptInfo>().SelectMany(script => script.Hierarchy).Prepend(this);
 
