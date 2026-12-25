@@ -7,7 +7,7 @@ void2610 の Unity プロジェクトから `uses:` で呼び出すことを想�
 | [`ci.yml`](ci.yml) | このリポジトリ自身の Analyzer ビルド・テスト | GitHub-hosted (`ubuntu-latest`) |
 | [`format-check.yml`](format-check.yml) | `dotnet format` の verify 実行 | GitHub-hosted (既定: `ubuntu-latest`)。`runner-labels` で変更可 |
 | [`unity-test.yml`](unity-test.yml) / [`unity-test-self-hosted.yml`](unity-test-self-hosted.yml) | Unity Test Runner の実行 | GitHub-hosted / self-hosted |
-| [`steam-deploy.yml`](steam-deploy.yml) / [`steam-deploy-self-hosted.yml`](steam-deploy-self-hosted.yml) | Mac/Win ビルド + Steam アップロード | GitHub-hosted / self-hosted |
+| [`steam-deploy.yml`](steam-deploy.yml) / [`steam-deploy-self-hosted.yml`](steam-deploy-self-hosted.yml) | Mac/Win ビルド + Steam アップロード。self-hosted は `mac-execute-method` を渡さなければ Windows だけを作って上げる | GitHub-hosted / self-hosted |
 | [`webgl-build-self-hosted.yml`](webgl-build-self-hosted.yml) | WebGL ビルド → **Cloudflare Pages** デプロイ | self-hosted |
 | [`webgl-build-github-pages-self-hosted.yml`](webgl-build-github-pages-self-hosted.yml) | WebGL ビルド → **GitHub Pages** デプロイ（`deploy-method`: `branch` = gh-pages ブランチ push / `actions` = Pages へ直接デプロイ） | self-hosted |
 | [`webgl-build-netlify-self-hosted.yml`](webgl-build-netlify-self-hosted.yml) | WebGL ビルド → **Netlify** デプロイ（単一ファイル25MB制限がないためアセットが重いプロジェクト向け） | self-hosted |

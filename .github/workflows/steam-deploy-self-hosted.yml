@@ -16,9 +16,10 @@ on:
         required: true
         type: string
       mac-execute-method:
-        description: "Mac ビルド用の -executeMethod に渡す完全修飾名（例: CiBuild.BuildMac）"
-        required: true
+        description: "Mac ビルド用の -executeMethod に渡す完全修飾名（例: CiBuild.BuildMac）。空なら Mac 版を作らず、Windows の depot だけを上げる"
+        required: false
         type: string
+        default: ""
       build-name:
         description: "出力されるバイナリの名前（例: my-game → my-game.exe / my-game.app）。CiBuild が UNITY_BUILD_NAME 環境変数として参照する。空なら 'build' になる"
         required: false
@@ -143,6 +144,7 @@ jobs:
           exit "$STATUS"
 
       - name: Build Mac
+        if: inputs.mac-execute-method != ''
         timeout-minutes: 45
         env:
           UNITY_PATH: ${{ steps.setup.outputs.unity-path }}
@@ -174,6 +176,6 @@ jobs:
           app-id: ${{ secrets.STEAM_APP_ID }}
           root-path: ${{ inputs.root-path }}
           windows-depot-name: ${{ inputs.windows-depot-name }}
-          mac-depot-name: ${{ inputs.mac-depot-name }}
+          mac-depot-name: ${{ inputs.mac-execute-method != '' && inputs.mac-depot-name || '' }}
           release-branch: ${{ inputs.release-branch }}
           build-description: "auto deploy via github actions (${{ steps.version.outputs.buildVersion }})"
