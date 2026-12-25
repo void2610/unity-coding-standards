@@ -32,7 +32,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA1019 | Design | Warning | 描く順を `SetSiblingIndex` などで変えない（Prefab に置いた順番で決める） |
 | VUA1020 | Design | Warning | 使っていない `[SerializeField]` を残さない |
 | VUA1021 | Design | Warning | View に `*Presenter`・`*Service` を持たせず、`[Inject]` もしない |
-| VUA1022 | Design | Warning | `transform.Find`・`GameObject.Find` で名前から探さない（`[SerializeField]` で参照する） |
+| VUA1022 | Design | Warning | `transform.Find`・`GameObject.Find`・`FindObjectsByType` などで名前から探さない（`[SerializeField]` で参照する） |
 | VUA1023 | Design | Warning | View は `Button` や `Image` などの部品を公開しない |
 | VUA1024 | Design | Warning | 部品の `[SerializeField]` に実行時の値を書かない |
 | VUA1025 | Design | Warning | `UniTask.Delay` などの待ちと `ToUniTask` に `CancellationToken` を渡す |

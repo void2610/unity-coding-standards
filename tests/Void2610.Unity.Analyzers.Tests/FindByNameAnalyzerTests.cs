@@ -25,6 +25,24 @@ public class ShopView
         }
 
         [Fact]
+        public Task 種類で探したものを名前で選んでいれば検出()
+        {
+            return RuleTest.AnalyzeAsync<FindByNameAnalyzer>(@"
+using System.Linq;
+public class UIPresenter
+{
+    public void Initialize()
+    {
+        var setting = Object.FindObjectsByType<MenuButton>(FindObjectsSortMode.None).FirstOrDefault(x => {|VUA1022:x.name == ""SettingButton""|});
+        var header = GetComponentsInChildren<Label>(true).Where(x => x.IsVisible).First(text => {|VUA1022:text.gameObject.name == ""Header""|});
+        var visible = GetComponentsInChildren<Label>(true).Where(x => x.IsVisible).ToList();
+        var user = users.First(x => x.name == ""a"");
+        if (context.control.name == ""l"") Open();
+    }
+}");
+        }
+
+        [Fact]
         public Task 条件で探すものと_オブジェクトでないものは対象外()
         {
             return RuleTest.AnalyzeAsync<FindByNameAnalyzer>(@"

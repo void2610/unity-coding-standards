@@ -18,6 +18,9 @@ namespace Void2610.Unity.Analyzers
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true);
 
+        private static readonly ImmutableHashSet<string> Searches = ImmutableHashSet.Create(
+            "FindObjectsByType", "FindObjectsOfType", "GetComponents", "GetComponentsInChildren", "GetComponentsInParent", "GetRootGameObjects");
+
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
             ImmutableArray.Create(VUA1022);
 
@@ -26,6 +29,7 @@ namespace Void2610.Unity.Analyzers
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
             context.RegisterSyntaxNodeAction(AnalyzeInvocation, SyntaxKind.InvocationExpression);
+            context.RegisterSyntaxNodeAction(AnalyzeComparison, SyntaxKind.EqualsExpression);
         }
 
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
@@ -41,6 +45,29 @@ namespace Void2610.Unity.Analyzers
             if (context.SemanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol || IsOtherType(access.Expression, context.SemanticModel)) return;
 
             context.ReportDiagnostic(Diagnostic.Create(VUA1022, access.Name.GetLocation(), name));
+        }
+
+        // 種類で探したものの中から、名前の合うものを選ぶ書き方 (FindObjectsByType<T>().First(x => x.name == "..."))
+        private static void AnalyzeComparison(SyntaxNodeAnalysisContext context)
+        {
+            if (GeneratedCodeHelper.IsGenerated(context.Node.SyntaxTree) || SourcePathHelper.IsDevelopmentOnly(context.Node.SyntaxTree)) return;
+            var comparison = (BinaryExpressionSyntax)context.Node;
+            if (!IsName(comparison.Left) && !IsName(comparison.Right)) return;
+            if (!(comparison.FirstAncestorOrSelf<LambdaExpressionSyntax>()?.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax query } })) return;
+
+            if (GetSearch(query) is { } search) context.ReportDiagnostic(Diagnostic.Create(VUA1022, comparison.GetLocation(), search));
+        }
+
+        private static bool IsName(ExpressionSyntax expression) => expression is MemberAccessExpressionSyntax { Name: { Identifier: { Text: "name" } } };
+
+        private static string GetSearch(InvocationExpressionSyntax query)
+        {
+            for (var call = query; call != null; call = (call.Expression as MemberAccessExpressionSyntax)?.Expression as InvocationExpressionSyntax)
+            {
+                var name = ((call.Expression as MemberAccessExpressionSyntax)?.Name ?? call.Expression as SimpleNameSyntax)?.Identifier.Text;
+                if (name != null && Searches.Contains(name)) return name;
+            }
+            return null;
         }
 
         // Unity の型は解決できないので、大文字で始まる見つからない名前は型とみなす。Shader.Find などは、オブジェクトを探すものではない
