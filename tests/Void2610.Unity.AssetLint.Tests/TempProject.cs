@@ -43,11 +43,12 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         /// <summary>そのルールの違反を「ファイル名 オブジェクト名」の形で返す</summary>
-        public string[] Check(string ruleId)
-        {
-            var results = Linter.CreateDefault().Run(new UnityProject(_root), new LintConfig(_root));
-            return results.Where(result => result.RuleId == ruleId).Select(result => $"{Path.GetFileName(result.Path)} {result.Diagnostic.ObjectName}").ToArray();
-        }
+        public string[] Check(string ruleId) => Run(ruleId).Select(result => $"{Path.GetFileName(result.Path)} {result.Diagnostic.ObjectName}").ToArray();
+
+        /// <summary>そのルールの違反の、直し方まで書いた文を返す</summary>
+        public string[] CheckMessages(string ruleId) => Run(ruleId).Select(result => result.Diagnostic.Message).ToArray();
+
+        private IEnumerable<LintResult> Run(string ruleId) => Linter.CreateDefault().Run(new UnityProject(_root), new LintConfig(_root)).Where(result => result.RuleId == ruleId);
 
         public void Dispose() => Directory.Delete(_root, true);
     }

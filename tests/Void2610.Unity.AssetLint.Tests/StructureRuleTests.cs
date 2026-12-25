@@ -74,6 +74,20 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(violations, project.Check("VUA6012").Length);
         }
 
+        [Theory]
+        [InlineData("ShopView.prefab", "違いだけを持つ Prefab Variant にしてください")]
+        [InlineData("Other.prefab", "Prefab を 'ShopView' に改名してください")]
+        public void 同じ名前のPrefabがもうあれば_Variantにするよう知らせる(string existing, string advice)
+        {
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("SmallShop"), VIEW);
+            var other = new PrefabText();
+            other.Add("Root");
+
+            using var project = new TempProject().Add("Assets/SmallShop.prefab", prefab).Add("Assets/" + existing, other).Add("Assets/ShopView.cs", "public class ShopView : MonoBehaviour { }", VIEW);
+            Assert.EndsWith(advice, Assert.Single(project.CheckMessages("VUA6029")));
+        }
+
         [Fact]
         public void 根のViewと名前の違うPrefabと_中の別のViewを検出()
         {

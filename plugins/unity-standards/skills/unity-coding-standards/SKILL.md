@@ -211,7 +211,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
 - **VUA6038 — 兄弟に同じ名前を付けない**: 同じ名前が並ぶと、名前の道筋で指したときに片方にしか届かない。
 - **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
-- **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。
+- **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。同じ View の Prefab を 2 つ目に作るときは、違いだけを Prefab Variant に持たせる。Variant の名前は決めない。
 - **VUA6030 — 1 つの Prefab に View は 1 つ**: 中の View は別の Prefab に分けて入れ子にする。
 
 #### 参照と例外

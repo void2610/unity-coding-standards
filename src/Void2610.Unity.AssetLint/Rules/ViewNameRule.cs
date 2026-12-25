@@ -17,7 +17,12 @@ namespace Void2610.Unity.AssetLint.Rules
             foreach (var root in asset.Roots)
             {
                 var views = root.Components.Where(component => !component.IsNested && ViewNames.IsView(component)).ToList();
-                if (views.Count > 0 && !views.Exists(view => view.TypeName == name)) yield return AssetDiagnostic.At(root, $"Prefab '{name}' と View '{views[0].TypeName}' の名前が違います。Prefab を '{views[0].TypeName}' に改名してください");
+                if (views.Count == 0 || views.Exists(view => view.TypeName == name)) continue;
+
+                var view = views[0].TypeName;
+                // 同じ View の Prefab を 2 つ目に作るときは、違いだけを Variant に持たせる。Variant の View は入れ子の扱いなので、ここには来ない
+                var advice = asset.Project.AssetPaths.Any(path => path != asset.Path && Path.GetFileName(path) == view + ".prefab") ? $"'{view}' はもうあるので、違いだけを持つ Prefab Variant にしてください" : $"Prefab を '{view}' に改名してください";
+                yield return AssetDiagnostic.At(root, $"Prefab '{name}' と View '{view}' の名前が違います。{advice}");
             }
         }
     }
