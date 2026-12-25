@@ -500,6 +500,11 @@ runs:
           echo "::warning::Warm-up Unity が非ゼロ終了したが、続行する"
         fi
         echo "::endgroup::"
+        ACTION_PATH="${{ github.action_path }}"
+        if command -v cygpath >/dev/null 2>&1; then
+          ACTION_PATH=$(cygpath -u "$ACTION_PATH")
+        fi
+        bash "$ACTION_PATH/assert-assemblies-loaded.sh" "$WARMUP_LOG"
 
     - name: Verify Library health
       if: inputs.library-health-check-method != ''
@@ -589,4 +594,3 @@ runs:
         echo "::endgroup::"
         echo "::error::Library を作り直しても健全性検査に失敗しました。キャッシュ破損ではなくプロジェクト側の問題の可能性があります。"
         exit 1
-        bash "${{ github.action_path }}/assert-assemblies-loaded.sh" "$WARMUP_LOG"
