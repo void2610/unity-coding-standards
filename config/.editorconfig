@@ -266,6 +266,19 @@ dotnet_diagnostic.VUA6030.severity = warning
 dotnet_diagnostic.VUA6031.severity = warning
 dotnet_diagnostic.VUA6032.severity = warning
 dotnet_diagnostic.VUA6033.severity = warning
+dotnet_diagnostic.VUA6034.severity = warning
+dotnet_diagnostic.VUA6035.severity = warning
+dotnet_diagnostic.VUA6036.severity = warning
+dotnet_diagnostic.VUA6045.severity = warning
+
+# NuGet が展開したパッケージのアイコン
+[Assets/Packages/**]
+dotnet_diagnostic.VUA6045.severity = none
+
+# 共有のライブラリ。ほかのゲームだけで使うものもある
+[Assets/Scripts/Utils/**]
+dotnet_diagnostic.VUA6035.severity = none
+dotnet_diagnostic.VUA6036.severity = none
 
 # XML, JSON
 [*.{xml,json,yml,yaml}]

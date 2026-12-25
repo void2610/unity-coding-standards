@@ -75,6 +75,10 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
 | VUA6032 | Prefab | Warning | オブジェクトを無効にしたまま保存しない |
 | VUA6033 | Prefab | Warning | 画面に出る日本語に訳を付ける（訳の表を持つゲームだけ） |
+| VUA6034 | Prefab | Warning | 無くなった画像を指したままにしない |
+| VUA6035 | Prefab | Warning | どこからも使われていない Prefab と View を残さない |
+| VUA6036 | Prefab | Warning | 置いた所すべてで空の `[CanBeNull]` のフィールドを残さない |
+| VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 
 ## Prefab とシーンのルール (VUA6xxx)
 
