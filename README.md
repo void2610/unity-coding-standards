@@ -81,6 +81,8 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6037 | Prefab | Warning | 押せる部品に、Raycast Target の有効な絵を付ける |
 | VUA6038 | Prefab | Warning | 兄弟に同じ名前を付けない |
 | VUA6039 | Prefab | Warning | 画面を開いたときに選ぶ部品の Navigation を None にしない |
+| VUA6040 | Prefab | Warning | 元の Prefab に無いものを指す上書きを残さない |
+| VUA6041 | Prefab | Warning | シーンに置いた Prefab の、中の値を上書きしない |
 | VUA6042 | Prefab | Warning | 別々の Prefab に、同じ形を手で作らない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 

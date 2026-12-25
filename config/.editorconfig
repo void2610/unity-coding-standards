@@ -272,6 +272,8 @@ dotnet_diagnostic.VUA6036.severity = warning
 dotnet_diagnostic.VUA6037.severity = warning
 dotnet_diagnostic.VUA6038.severity = warning
 dotnet_diagnostic.VUA6039.severity = warning
+dotnet_diagnostic.VUA6040.severity = warning
+dotnet_diagnostic.VUA6041.severity = warning
 dotnet_diagnostic.VUA6042.severity = warning
 dotnet_diagnostic.VUA6045.severity = warning
 
