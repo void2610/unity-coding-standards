@@ -7,7 +7,7 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed class SharedShapeRule : ProjectRule
     {
-        // 1 つだけのオブジェクトは、偶然同じ形になりやすい
+        // 1 つだけのオブジェクトと、絵も自作の部品も無い箱に文字を載せただけの組は、偶然同じ形になりやすい
         private const int MIN_OBJECTS = 2;
 
         public override string Id => "VUA6042";
@@ -29,7 +29,9 @@ namespace Void2610.Unity.AssetLint.Rules
         private static bool IsHandmade(GameObjectNode node)
         {
             var parts = node.SelfAndDescendants.ToList();
-            return parts.Count >= MIN_OBJECTS && node.Has(ComponentTypes.RECT_TRANSFORM) && !parts.Exists(part => part.IsNested) && node.Parent?.Has(ObjectShape.Widgets) != true;
+            return parts.Count >= MIN_OBJECTS && (parts.Count > MIN_OBJECTS || parts.Exists(IsDistinctive)) && node.Has(ComponentTypes.RECT_TRANSFORM) && !parts.Exists(part => part.IsNested) && node.Parent?.Has(ObjectShape.Widgets) != true;
         }
+
+        private static bool IsDistinctive(GameObjectNode node) => node.Components.Any(component => component.Script != null || component.GetReference("m_Sprite") != null);
     }
 }

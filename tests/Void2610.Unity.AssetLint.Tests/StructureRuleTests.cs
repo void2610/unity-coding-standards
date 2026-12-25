@@ -159,5 +159,25 @@ namespace Void2610.Unity.AssetLint.Tests
             using var project = new TempProject().Add("Assets/A.prefab", Create("A", icon)).Add("Assets/B.prefab", Create("B", icon)).Add("Assets/C.prefab", Create("C", other));
             Assert.Equal(new[] { "A.prefab A" }, project.Check("VUA6042"));
         }
+
+        [Theory]
+        [InlineData("", 0)]
+        [InlineData("m_Sprite: {fileID: 21300000, guid: cccccccccccccccccccccccccccccccc, type: 3}", 1)]
+        public void 絵の無い箱に文字を載せただけの組は_同じ形でも対象外(string sprite, int violations)
+        {
+            // 根まで同じ形にならないように、ほかの子の数を変える
+            PrefabText Create(string name, int others)
+            {
+                var prefab = new PrefabText();
+                var root = prefab.Add(name);
+                var plate = prefab.Add("Plate", root);
+                prefab.With(plate, "Image", sprite).With(prefab.Add("Label", plate), "Text");
+                for (var i = 0; i < others; i++) prefab.Add($"Other{i}", root);
+                return prefab;
+            }
+
+            using var project = new TempProject().Add("Assets/A.prefab", Create("A", 1)).Add("Assets/B.prefab", Create("B", 2));
+            Assert.Equal(violations, project.Check("VUA6042").Length);
+        }
     }
 }
