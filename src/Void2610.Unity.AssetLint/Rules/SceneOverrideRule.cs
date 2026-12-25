@@ -24,11 +24,14 @@ namespace Void2610.Unity.AssetLint.Rules
             {
                 foreach (var part in node.Components.Where(component => component.TypeName != ComponentTypes.RECT_TRANSFORM || !LayoutDriver.IsDriven(component)).Prepend<AssetNode>(node))
                 {
-                    var paths = part.DeclaredPaths.Where(path => !Array.Exists(WrittenByUnity, name => path.Split('.')[0] == name) && !PointsToScene(part, path) && !IsSame(part.Get(path), part.GetOriginal(path))).ToList();
+                    var paths = part.DeclaredPaths.Where(path => !IsWrittenByUnity(node, path.Split('.')[0]) && !PointsToScene(part, path) && !IsSame(part.Get(path), part.GetOriginal(path))).ToList();
                     if (paths.Count > 0) yield return new AssetDiagnostic(part.LineOf(paths.ToArray()), node.Name, $"'{node.Name}' の {string.Join("、", paths.Select(path => path.Split('.')[0]).Distinct())} を、シーンで上書きしています。Prefab の側で決めてください");
                 }
             }
         }
+
+        // 中身に合わせて伸び縮みする枠の大きさは、ContentSizeFitter が書く
+        private static bool IsWrittenByUnity(GameObjectNode node, string name) => WrittenByUnity.Contains(name) || name == "m_SizeDelta" && node.Has("ContentSizeFitter");
 
         // シーンの物は Prefab から指せないので、配線はシーンで行う
         private static bool PointsToScene(AssetNode part, string path)

@@ -32,10 +32,12 @@ namespace Void2610.Unity.AssetLint.Tests
             var root = source.Add("Window");
             var frame = source.Add("Frame", root, size: "1920, 1080");
             var title = source.Add("Title", root);
+            var balloon = source.Add("Balloon", root);
+            source.With(balloon, "ContentSizeFitter");
             source.With(title, "TextMeshProUGUI", "m_text: Title\n  m_TextStyleHashCode: 0", out var text).With(title, BASE, "target: {fileID: 0}", out var view);
             var scene = new PrefabText();
             var target = scene.Add("Target", scene.Add("Canvas"));
-            scene.AddInstance(MIDDLE, 0, (root, "m_SizeDelta.x", "50"), (frame, "m_SizeDelta.x", "1820"), (frame, "m_SizeDelta.y", "1080.0001"), (text, "m_text", "Title"), (text, "m_TextStyleHashCode", "5"), (view, "target.fileID", target.ToString()));
+            scene.AddInstance(MIDDLE, 0, (root, "m_SizeDelta.x", "50"), (balloon, "m_SizeDelta.y", "120"), (frame, "m_SizeDelta.x", "1820"), (frame, "m_SizeDelta.y", "1080.0001"), (text, "m_text", "Title"), (text, "m_TextStyleHashCode", "5"), (view, "target.fileID", target.ToString()));
 
             using var project = new TempProject().Add("Assets/Window.prefab", source, MIDDLE).Add("Assets/Main.unity", scene);
             Assert.Equal(new[] { "Main.unity Frame" }, project.Check("VUA6041"));
