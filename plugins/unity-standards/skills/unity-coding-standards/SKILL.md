@@ -154,7 +154,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 ### Prefab
 
-`.prefab` と `.unity` を直接読んで調べる。UI の組み方の全体は `prefab-view` スキルを見る。
+`.prefab` と `.unity` を直接読んで調べる。`Text` や `Image` を継承した自作の部品も、継承元と同じ部品として調べる。UI の組み方の全体は `prefab-view` スキルを見る。
 
 #### 配置
 

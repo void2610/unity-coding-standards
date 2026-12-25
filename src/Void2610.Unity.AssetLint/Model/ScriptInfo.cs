@@ -42,6 +42,7 @@ namespace Void2610.Unity.AssetLint.Model
         private readonly bool _isAbstract;
         private readonly Dictionary<string, int> _fieldLines;
         private readonly HashSet<string> _baseTypeNames;
+        private readonly Lazy<HashSet<string>> _kinds;
         private readonly bool _isShownAndHidden;
         private readonly HashSet<string> _usedNames;
         private readonly List<string> _serializedFields;
@@ -58,6 +59,7 @@ namespace Void2610.Unity.AssetLint.Model
             var classes = CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == name).ToList();
             _isAbstract = classes.Exists(type => type.Modifiers.Any(SyntaxKind.AbstractKeyword));
             _baseTypeNames = classes.SelectMany(type => type.BaseList?.Types ?? default).Select(type => NameOf(type.Type)).ToHashSet();
+            _kinds = new Lazy<HashSet<string>>(() => Hierarchy.SelectMany(script => script._baseTypeNames).ToHashSet());
             _isShownAndHidden = classes.SelectMany(type => type.Members).OfType<MethodDeclarationSyntax>().Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword)).Any(ChangesVisibility);
             _usedNames = classes.SelectMany(type => type.DescendantNodes()).OfType<IdentifierNameSyntax>().Select(name => name.Identifier.Text).ToHashSet();
             var fields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(field => HasAttribute(field, "SerializeField")).ToList();
@@ -70,7 +72,7 @@ namespace Void2610.Unity.AssetLint.Model
         }
 
         /// <summary>どれかを継承か実装しているか。Unity の型のように、プロジェクトの外のものも名前で見る</summary>
-        public bool IsKindOf(params string[] typeNames) => Hierarchy.Any(script => script._baseTypeNames.Overlaps(typeNames));
+        public bool IsKindOf(params string[] typeNames) => _kinds.Value.Overlaps(typeNames);
 
         /// <summary>[SerializeField] のフィールドを宣言している行</summary>
         internal int LineOf(string field) => _fieldLines[field];

@@ -50,8 +50,8 @@ namespace Void2610.Unity.AssetLint.Model
             GameObjects = CreateHierarchy(project);
         }
 
-        /// <summary>その型の部品をすべて返す。型を渡さなければ、すべての部品を返す。入れ子の Prefab の中の部品も含む</summary>
-        public IEnumerable<ComponentNode> FindComponents(params string[] typeNames) => GameObjects.SelectMany(node => node.Components).Where(component => typeNames.Length == 0 || typeNames.Contains(component.TypeName));
+        /// <summary>その型と、それを継承した型の部品をすべて返す。型を渡さなければ、すべての部品を返す。入れ子の Prefab の中の部品も含む</summary>
+        public IEnumerable<ComponentNode> FindComponents(params string[] typeNames) => GameObjects.SelectMany(node => node.Components).Where(component => typeNames.Length == 0 || component.Is(typeNames));
 
         /// <summary>C# が使っているフィールドから指されているか</summary>
         internal bool IsWired(GameObjectNode node) => WiredIds.Contains(node.FileId) || node.Components.Any(component => WiredIds.Contains(component.FileId));

@@ -14,6 +14,6 @@ namespace Void2610.Unity.AssetLint.Model
             "IInitializePotentialDragHandler", "IBeginDragHandler", "IDragHandler", "IEndDragHandler", "IDropHandler", "IScrollHandler", "ICanvasRaycastFilter",
         };
 
-        public static bool IsReceiver(ComponentNode component) => Selectables.IsSelectable(component) || BuiltIn.Contains(component.TypeName) || component.Script?.IsKindOf(Interfaces) == true;
+        public static bool IsReceiver(ComponentNode component) => Selectables.IsSelectable(component) || component.Is(BuiltIn) || component.Is(Interfaces);
     }
 }

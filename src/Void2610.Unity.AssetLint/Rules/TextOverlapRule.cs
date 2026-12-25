@@ -48,7 +48,7 @@ namespace Void2610.Unity.AssetLint.Rules
         // 入力欄の文字と、空のときだけ出る案内。どちらか片方しか出ない
         private static bool IsInputPair(GameObjectNode node, GameObjectNode other)
         {
-            return node.Ancestors.SelectMany(ancestor => ancestor.Components).Where(component => InputFields.Contains(component.TypeName))
+            return node.Ancestors.SelectMany(ancestor => ancestor.Components).Where(component => component.Is(InputFields))
                 .Any(input => new[] { input.GetObject("m_TextComponent"), input.GetObject("m_Placeholder") }.ToHashSet().SetEquals(new[] { node, other }));
         }
 

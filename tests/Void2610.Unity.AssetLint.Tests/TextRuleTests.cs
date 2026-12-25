@@ -79,6 +79,19 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 文字の部品を継承した自作の部品も文字として扱う()
+        {
+            var prefab = new PrefabText();
+            var back = prefab.Add("Back", prefab.Add("Root"));
+            prefab.With(back, "Image", "m_Color: {r: 1, g: 1, b: 1, a: 1}");
+            prefab.With(prefab.Add("Title", back), TEXT).With(prefab.Add("Body", back, position: "10, 0"), GUID);
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/PassageText.cs", "public class PassageText : UnityEngine.UI.Text { }", GUID);
+            Assert.Equal(new[] { "A.prefab Title" }, project.Check("VUA6026"));
+            Assert.Equal(new[] { "A.prefab Body" }, project.Check("VUA6027"));
+        }
+
+        [Fact]
         public void 入力欄の文字と案内は同時に出ないので対象外()
         {
             var prefab = new PrefabText();

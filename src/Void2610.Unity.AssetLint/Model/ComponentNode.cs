@@ -15,12 +15,12 @@ namespace Void2610.Unity.AssetLint.Model
         public string TypeName { get; }
 
         /// <summary>プロジェクトの中にあるスクリプト。Unity やパッケージの部品なら null</summary>
-        public ScriptInfo? Script => _script ??= Source.GetReference("m_Script") is { } reference ? _asset.Project.LoadScript(reference) : null;
+        public ScriptInfo? Script => _script.Value;
 
         internal long FileId { get; }
 
         private readonly UnityAsset _asset;
-        private ScriptInfo? _script;
+        private readonly Lazy<ScriptInfo?> _script;
 
         internal ComponentNode(UnityAsset asset, GameObjectNode owner, string typeName, long fileId, AssetObject source) : base(source)
         {
@@ -28,7 +28,11 @@ namespace Void2610.Unity.AssetLint.Model
             Owner = owner;
             TypeName = typeName;
             FileId = fileId;
+            _script = new Lazy<ScriptInfo?>(() => source.GetReference("m_Script") is { } reference ? asset.Project.LoadScript(reference) : null);
         }
+
+        /// <summary>そのどれかの型か、それを継承した型か</summary>
+        public bool Is(params string[] typeNames) => typeNames.Contains(TypeName) || Script?.IsKindOf(typeNames) == true;
 
         /// <summary>フィールドが指している、同じファイルの中の部品。指していなければ null</summary>
         public ComponentNode? GetComponent(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference) : null;

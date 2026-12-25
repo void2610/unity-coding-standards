@@ -9,6 +9,7 @@ namespace Void2610.Unity.AssetLint.Tests
     {
         private const string VIEW = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         private const string BASE_VIEW = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        private const string DERIVED_TEXT = "cccccccccccccccccccccccccccccccc";
 
         [Fact]
         public void 空の参照を継承元のフィールドまで検出()
@@ -96,10 +97,11 @@ namespace Void2610.Unity.AssetLint.Tests
             prefab.With(root, VIEW, $"container: {{fileID: {filled}}}\n  skipButton: {{fileID: {skip}}}");
             prefab.With(prefab.Add("Label", AddRow("Text", "m_ChildControlWidth: 1")), "TextMeshProUGUI");
             prefab.With(prefab.Add("Label", AddRow("LegacyText", "m_ChildControlWidth: 1")), "Text");
+            prefab.With(prefab.Add("Label", AddRow("DerivedText", "m_ChildControlWidth: 1")), DERIVED_TEXT);
             var sized = prefab.Add("Label", AddRow("SizedText", "m_ChildControlWidth: 1"));
             prefab.With(sized, "TextMeshProUGUI").With(sized, "LayoutElement", "m_PreferredWidth: 100");
 
-            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/ListView.cs", """
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/PassageText.cs", "public class PassageText : Text { }", DERIVED_TEXT).Add("Assets/ListView.cs", """
                 public class ListView : MonoBehaviour
                 {
                     [SerializeField] private GameObject cellPrefab;

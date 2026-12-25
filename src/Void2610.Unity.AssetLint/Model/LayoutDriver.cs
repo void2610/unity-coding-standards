@@ -36,7 +36,7 @@ namespace Void2610.Unity.AssetLint.Model
             // いちばん外の Canvas は、描く先の大きさから Unity が決める
             if (node.Find(ComponentTypes.CANVAS) is { } canvas && Canvases.IsScreenRoot(canvas)) return true;
             if (FitsParent.Contains(node.Find("AspectRatioFitter")?.Get("m_AspectMode"))) return true;
-            if (!IgnoresLayout(node) && node.Parent?.Components.Any(component => Groups.Contains(component.TypeName) && component.Get("m_Enabled") != "0") == true) return true;
+            if (!IgnoresLayout(node) && node.Parent?.Components.Any(component => component.Is(Groups) && component.Get("m_Enabled") != "0") == true) return true;
             // つまみの動ける範囲は、長さの変わるスクロールバーに付いていく
             if (IsScrollbar(node) || node.Parent != null && IsScrollbar(node.Parent)) return true;
 

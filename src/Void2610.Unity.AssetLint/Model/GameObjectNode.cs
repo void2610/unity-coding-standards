@@ -31,9 +31,11 @@ namespace Void2610.Unity.AssetLint.Model
 
         internal GameObjectNode(long fileId, AssetObject source) : base(source) => FileId = fileId;
 
-        public ComponentNode? Find(string typeName) => _components.Find(component => component.TypeName == typeName);
+        /// <summary>その型の部品。継承した型も含む</summary>
+        public ComponentNode? Find(string typeName) => _components.Find(component => component.Is(typeName));
 
-        public bool Has(params string[] typeNames) => _components.Exists(component => typeNames.Contains(component.TypeName));
+        /// <summary>そのどれかの型の部品が付いているか。継承した型も含む</summary>
+        public bool Has(params string[] typeNames) => _components.Exists(component => component.Is(typeNames));
 
         internal void Add(ComponentNode component) => _components.Add(component);
 
