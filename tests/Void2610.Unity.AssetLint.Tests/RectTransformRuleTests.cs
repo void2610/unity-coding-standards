@@ -108,6 +108,21 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "Button.prefab Label" }, project.Check(ANCHOR));
         }
 
+        [Fact]
+        public void 置いたPrefabの根に書き写された_元と同じ値は元の側だけで検出()
+        {
+            var source = new PrefabText();
+            var row = source.Add("Row", min: "0, 1", max: "0, 1", pivot: "0, 1");
+            var parent = new PrefabText();
+            var root = parent.Add("Root");
+            parent.AddInstance(BASE, root, (row, "m_AnchorMin.x", "0"), (row, "m_AnchorMin.y", "1"), (row, "m_Pivot.x", "0"), (row, "m_Pivot.y", "1"));
+            parent.AddInstance(BASE, root, (row, "m_AnchorMin.y", "0"), (row, "m_AnchorMax.y", "0"), (row, "m_Pivot.y", "0"));
+
+            using var project = new TempProject().Add("Assets/Row.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Parent.prefab Row", "Row.prefab Row" }, project.Check(ANCHOR));
+            Assert.Equal(new[] { "Parent.prefab Row", "Row.prefab Row" }, project.Check(PIVOT));
+        }
+
         [Theory]
         [InlineData(1, 1)]
         [InlineData(3, 0)]

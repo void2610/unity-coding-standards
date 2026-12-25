@@ -13,7 +13,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
-            foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM).Where(rect => rect.Declares(Z) && rect.GetFloat(Z) is { } z && z != 0f))
+            foreach (var rect in asset.FindComponents(ComponentTypes.RECT_TRANSFORM).Where(rect => rect.Introduces(Z) && rect.GetFloat(Z) is { } z && z != 0f))
                 yield return AssetDiagnostic.At(rect, $"'{rect.Owner.Name}' の奥行き (z) が {rect.GetFloat(Z)} です。0 にし、前後は並び順で決めてください", Z);
         }
     }

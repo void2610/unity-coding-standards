@@ -32,11 +32,11 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>参照しているオブジェクト。同じファイルの中なら Guid は null。何も指していなければ null</summary>
         public UnityReference? GetReference(string propertyPath) => Source.GetReference(propertyPath);
 
-        /// <summary>上書きする前の、元の Prefab での値。入れ子の Prefab のものでなければ null</summary>
-        public string? GetOriginal(string propertyPath) => (Source as NestedObject)?.GetOriginal(propertyPath);
-
         /// <summary>このファイルで決めている値があるか。無ければ、直す相手は元の Prefab なので違反にしない</summary>
         public bool Declares(params string[] propertyPaths) => propertyPaths.Any(path => Source.LineOf(path) != null);
+
+        /// <summary>このファイルで初めて出てくる値があるか。置いた Prefab の根には、Unity が元と同じ値を必ず書き写す。値そのものの違反は、書き写しただけなら元の Prefab の側だけで知らせる</summary>
+        public bool Introduces(params string[] propertyPaths) => propertyPaths.Any(Source.Introduces);
 
         /// <summary>このファイルで値を決めている行。複数あればいちばん上。値を渡さなければ、オブジェクトの始まる行</summary>
         public int LineOf(params string[] propertyPaths) => (propertyPaths.Length == 0 ? Source.Line : propertyPaths.Min(path => Source.LineOf(path))) ?? 1;

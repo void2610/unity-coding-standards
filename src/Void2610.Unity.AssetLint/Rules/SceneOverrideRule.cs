@@ -1,4 +1,3 @@
-using System.Globalization;
 using Void2610.Unity.AssetLint.Model;
 
 namespace Void2610.Unity.AssetLint.Rules
@@ -8,8 +7,6 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed class SceneOverrideRule : AssetRule
     {
-        private const float TOLERANCE = 0.001f;
-
         // TextMesh Pro・スクロール・Unity のインスペクターが、保存のときに自分で書く値
         private static readonly string[] WrittenByUnity = { "m_TextStyleHashCode", "m_fontColor32", "m_Size", "m_LocalEulerAnglesHint", "m_RootOrder" };
 
@@ -24,7 +21,7 @@ namespace Void2610.Unity.AssetLint.Rules
             {
                 foreach (var part in node.Components.Where(component => component.TypeName != ComponentTypes.RECT_TRANSFORM || !LayoutDriver.IsDriven(component)).Prepend<AssetNode>(node))
                 {
-                    var paths = part.DeclaredPaths.Where(path => !IsWrittenByUnity(node, path.Split('.')[0]) && !PointsToScene(part, path) && !IsSame(part.Get(path), part.GetOriginal(path))).ToList();
+                    var paths = part.DeclaredPaths.Where(path => !IsWrittenByUnity(node, path.Split('.')[0]) && !PointsToScene(part, path) && part.Introduces(path)).ToList();
                     if (paths.Count > 0) yield return new AssetDiagnostic(part.LineOf(paths.ToArray()), node.Name, $"'{node.Name}' の {string.Join("、", paths.Select(path => path.Split('.')[0]).Distinct())} を、シーンで上書きしています。Prefab の側で決めてください");
                 }
             }
@@ -38,11 +35,6 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             var field = path.EndsWith(".fileID", StringComparison.Ordinal) ? path[..^".fileID".Length] : path;
             return part.GetReference(field) is { Guid: null };
-        }
-
-        private static bool IsSame(string? value, string? original)
-        {
-            return value == original || float.TryParse(value, CultureInfo.InvariantCulture, out var a) && float.TryParse(original, CultureInfo.InvariantCulture, out var b) && Math.Abs(a - b) < TOLERANCE;
         }
     }
 }

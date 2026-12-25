@@ -1,3 +1,4 @@
+using System.Globalization;
 using Void2610.Unity.AssetLint.Yaml;
 
 namespace Void2610.Unity.AssetLint.Model
@@ -25,6 +26,9 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>このファイルで値を決めている行。入れ子の Prefab のままなら null</summary>
         public abstract int? LineOf(string propertyPath);
+
+        /// <summary>このファイルで初めて出てくる値か。入れ子の Prefab のものなら、元と違う値に上書きしているか</summary>
+        public abstract bool Introduces(string propertyPath);
     }
 
     /// <summary>ファイルに直接書かれているオブジェクト</summary>
@@ -47,6 +51,8 @@ namespace Void2610.Unity.AssetLint.Model
         public override UnityReference? GetReference(string propertyPath) => _source.GetReference(propertyPath);
 
         public override int? LineOf(string propertyPath) => _source.LineOf(propertyPath);
+
+        public override bool Introduces(string propertyPath) => true;
     }
 
     /// <summary>入れ子の Prefab から来たオブジェクト。元の値に、このファイルでの上書きを重ねる</summary>
@@ -62,6 +68,9 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>このファイルに置いた、どの Prefab から来たか</summary>
         public PrefabInstance Instance { get; }
+
+        // 端数の丸めで出る差は見逃す
+        private const float TOLERANCE = 0.001f;
 
         private readonly AssetObject _original;
         private readonly IReadOnlyDictionary<string, UnityValue> _overrides;
@@ -90,7 +99,12 @@ namespace Void2610.Unity.AssetLint.Model
 
         public override int? LineOf(string propertyPath) => UnityObject.FindLine(_overrides, propertyPath);
 
-        /// <summary>上書きする前の値</summary>
-        public string? GetOriginal(string propertyPath) => _original.Get(propertyPath);
+        public override bool Introduces(string propertyPath) => _overrides.Any(pair => (pair.Key == propertyPath || pair.Key.StartsWith(propertyPath + ".", StringComparison.Ordinal)) && !IsSame(pair.Value.Text, _original.Get(pair.Key)));
+
+        // 参照の上書きは、値を空にして別の行に書かれる
+        private static bool IsSame(string value, string? original)
+        {
+            return value == (original ?? "") || float.TryParse(value, CultureInfo.InvariantCulture, out var a) && float.TryParse(original, CultureInfo.InvariantCulture, out var b) && Math.Abs(a - b) < TOLERANCE;
+        }
     }
 }
