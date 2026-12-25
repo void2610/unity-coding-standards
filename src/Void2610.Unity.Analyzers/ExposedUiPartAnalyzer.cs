@@ -22,7 +22,12 @@ namespace Void2610.Unity.Analyzers
         {
             "Button", "MyButton", "Toggle", "Slider", "Scrollbar", "ScrollRect", "TMP_InputField", "TMP_Dropdown", "Selectable",
             "Image", "RawImage", "TextMeshProUGUI", "TMP_Text", "CanvasGroup",
+            // 受け取った側は GetComponent で中の部品に届く。RectTransform は位置を測るために渡すことがあるので見ない
+            "GameObject", "Transform",
         };
+
+        // フォーカスの行き先を答える、画面に共通の口 (arinn の IFocusSource)
+        private const string FocusSourceMember = "DefaultFocusElement";
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
             ImmutableArray.Create(VUA1023);
@@ -37,7 +42,7 @@ namespace Void2610.Unity.Analyzers
         private static void AnalyzeMember(SymbolAnalysisContext context)
         {
             var member = context.Symbol;
-            if (member.DeclaredAccessibility != Accessibility.Public || member.IsOverride || !member.ContainingType.Name.EndsWith("View")) return;
+            if (member.DeclaredAccessibility != Accessibility.Public || member.IsOverride || member.Name == FocusSourceMember || !member.ContainingType.Name.EndsWith("View")) return;
             if (GeneratedCodeHelper.IsGenerated(member) || member.Locations.Any(location => location.SourceTree != null && SourcePathHelper.IsDevelopmentOnly(location.SourceTree))) return;
 
             var type = (member as IFieldSymbol)?.Type ?? ((IPropertySymbol)member).Type;

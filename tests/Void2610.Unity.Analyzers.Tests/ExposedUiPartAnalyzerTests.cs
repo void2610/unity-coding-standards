@@ -15,7 +15,10 @@ public class TitleView : WindowBase
     public Button {|VUA1023:StartButton|} => startButton;
     public Image {|VUA1023:icon|};
     public Observable<Unit> OnStartClicked => startButton.OnClickAsObservable();
-    public GameObject DefaultFocus => startButton.gameObject;
+    public GameObject DefaultFocusElement => startButton.gameObject;
+    public GameObject {|VUA1023:FocusTarget|} => startButton.gameObject;
+    public Transform {|VUA1023:ItemContainer|} => itemContainer;
+    public RectTransform GuideArea => guideArea;
     protected Button CloseButton => startButton;
     public override Selectable First => startButton;
 }
