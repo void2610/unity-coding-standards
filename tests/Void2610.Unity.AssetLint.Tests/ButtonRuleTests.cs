@@ -3,7 +3,7 @@ using Xunit;
 namespace Void2610.Unity.AssetLint.Tests
 {
     /// <summary>
-    /// ボタンの作り方 (VUA6007・VUA6008・VUA6018・VUA6021・VUA6023・VUA6028)
+    /// ボタンの作り方 (VUA6007・VUA6008・VUA6018・VUA6021・VUA6023・VUA6028・VUA6037・VUA6039)
     /// </summary>
     public class ButtonRuleTests
     {
@@ -131,6 +131,39 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = CreateProject().Add("Assets/BaseButton.prefab", source, BASE).Add("Assets/TextOnly.prefab", textOnly).Add("Assets/Resized.prefab", resized);
             Assert.Equal(new[] { "TextOnly.prefab BaseButton" }, project.Check("VUA6021"));
+        }
+
+        [Fact]
+        public void 当たり判定のある絵が無い部品を検出()
+        {
+            var source = new PrefabText();
+            var button = source.Add("BaseButton");
+            source.With(button, "Button", AUTOMATIC).With(button, "Image", "m_RaycastTarget: 1", out var image);
+            var parent = new PrefabText();
+            var root = parent.Add("Root");
+            parent.AddInstance(BASE, root);
+            parent.AddInstance(BASE, root, (button, "m_SizeDelta.x", "10"), (image, "m_RaycastTarget", "0"));
+            // 絵が子にあってもよい
+            var slider = parent.Add("Slider", root);
+            parent.With(slider, "Slider", AUTOMATIC).With(parent.Add("Handle", slider), "Image", "m_RaycastTarget: 1");
+            parent.With(parent.Add("Dead", root), "Button", AUTOMATIC);
+
+            using var project = CreateProject().Add("Assets/BaseButton.prefab", source, BASE).Add("Assets/Parent.prefab", parent);
+            Assert.Equal(new[] { "Parent.prefab BaseButton", "Parent.prefab Dead" }, project.Check("VUA6037"));
+        }
+
+        [Theory]
+        [InlineData(MOUSE_ONLY, "200, 100", new[] { "Window.prefab CloseButton" })]
+        [InlineData(AUTOMATIC, "200, 100", new string[0])]
+        [InlineData(MOUSE_ONLY, "1920, 1080", new string[0])]
+        public void 最初に選ぶ部品を選ばせない設定にしていれば検出(string navigation, string size, string[] expected)
+        {
+            var window = new PrefabText();
+            var root = window.Add("Window");
+            window.With(window.Add("CloseButton", root, size: size), "Button", navigation, out var button).With(root, VIEW, $"defaultFocusElement: {{fileID: {button}}}");
+
+            using var project = CreateProject().Add("Assets/Window.prefab", window);
+            Assert.Equal(expected, project.Check("VUA6039"));
         }
     }
 }

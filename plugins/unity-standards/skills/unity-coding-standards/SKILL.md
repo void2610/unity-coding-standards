@@ -82,6 +82,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6034 | Prefab | Warning | 無くなった画像を指したままにしない |
 | VUA6035 | Prefab | Warning | どこからも使われていない Prefab と View を残さない |
 | VUA6036 | Prefab | Warning | 置いた所すべてで空の `[CanBeNull]` のフィールドを残さない |
+| VUA6037 | Prefab | Warning | 押せる部品に、Raycast Target の有効な絵を付ける |
+| VUA6039 | Prefab | Warning | 画面を開いたときに選ぶ部品の Navigation を None にしない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 
 ## 各ルールの意図と書き方
@@ -163,6 +165,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
 - **VUA6023 — イベントをインスペクタで配線しない**: ボタンのクリックは C# で `OnClickAsObservable` を購読する。スライダーなど、ほかの部品のイベントも同じ。インスペクタの配線は、検索しても見つからない。訳を文字へ入れる `LocalizeStringEvent` の配線は対象外。
 - **VUA6028 — 選んだことが見て分かる**: Transition が無いか選択色が通常色と同じで、`ISelectHandler` を実装した部品も付いていなければ警告する。別のカーソルが重なって示す画面は、理由を書いて例外にする。選ばせない部品は Navigation を None にする。
+- **VUA6037 — 押す範囲に当たり判定を付ける**: `VUA6024` の逆側。Raycast Target を切りすぎると、マウスで押せなくなる。
+- **VUA6039 — 最初に選ぶ部品は選べる設定にする**: `defaultFocusElement` に入れる部品の Navigation を None にしない。None のボタンは共通の音と拡大がマウス専用の動きになり、選ばれているのに見た目が元へ戻る。
 
 #### 入力と出し入れ
 

@@ -78,6 +78,8 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6034 | Prefab | Warning | 無くなった画像を指したままにしない |
 | VUA6035 | Prefab | Warning | どこからも使われていない Prefab と View を残さない |
 | VUA6036 | Prefab | Warning | 置いた所すべてで空の `[CanBeNull]` のフィールドを残さない |
+| VUA6037 | Prefab | Warning | 押せる部品に、Raycast Target の有効な絵を付ける |
+| VUA6039 | Prefab | Warning | 画面を開いたときに選ぶ部品の Navigation を None にしない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 
 ## Prefab とシーンのルール (VUA6xxx)
