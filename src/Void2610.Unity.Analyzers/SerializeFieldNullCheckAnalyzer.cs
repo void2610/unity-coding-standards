@@ -103,15 +103,8 @@ namespace Void2610.Unity.Analyzers
             if (field.Type.SpecialType == SpecialType.System_Boolean)
                 return;
 
-            var hasSerializeField = field.GetAttributes().Any(a =>
-                a.AttributeClass?.Name == "SerializeField" ||
-                a.AttributeClass?.Name == "SerializeFieldAttribute");
             // 空でよいと示したフィールドは、有無を見て分けるのが正しい
-            var canBeNull = field.GetAttributes().Any(a =>
-                a.AttributeClass?.Name == "CanBeNull" ||
-                a.AttributeClass?.Name == "CanBeNullAttribute");
-
-            if (hasSerializeField && !canBeNull)
+            if (SerializeFieldHelper.IsSerializeField(field) && !SerializeFieldHelper.HasAttribute(field, "CanBeNull"))
             {
                 context.ReportDiagnostic(Diagnostic.Create(VUA1001, location, field.Name));
             }

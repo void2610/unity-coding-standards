@@ -40,7 +40,7 @@ namespace Void2610.Unity.Analyzers
         private static bool IsSerialized(IFieldSymbol field)
         {
             return field.DeclaredAccessibility == Accessibility.Public
-                || field.GetAttributes().Any(a => a.AttributeClass?.Name == "SerializeField" || a.AttributeClass?.Name == "SerializeFieldAttribute");
+                || SerializeFieldHelper.IsSerializeField(field);
         }
     }
 }

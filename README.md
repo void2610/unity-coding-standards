@@ -26,6 +26,8 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA1017 | Design | Warning | 生成時に `FindFirstObjectByType` で探した結果と `readonly` で `new` したフィールドに null チェックを書かない（`?.` は一部自動修正） |
 | VUA1018 | Design | Warning | View の `Show` / `Hide` で `SetActive` を使わず `CanvasGroup` で切り替える |
 | VUA1019 | Design | Warning | 描く順を `SetSiblingIndex` などで変えない（Prefab に置いた順番で決める） |
+| VUA1020 | Design | Warning | 使っていない `[SerializeField]` を残さない |
+| VUA1024 | Design | Warning | 部品の `[SerializeField]` に実行時の値を書かない |
 | VUA2001 | Naming | Warning | `[SerializeField]` フィールドに `_` プレフィックスを付けない |
 | VUA2002 | Naming | Warning | private フィールドに `_` プレフィックス必須 |
 | VUA2003 | Naming | Warning | `[SerializeField]` フィールドは先頭小文字のキャメルケース |

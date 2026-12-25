@@ -196,7 +196,7 @@ namespace Void2610.Unity.Analyzers
             // セマンティックモデルで[SerializeField]フィールドか確認
             if (semanticModel.GetSymbolInfo(accessor).Symbol is not IFieldSymbol field)
                 return false;
-            return field.GetAttributes().Any(a => a.AttributeClass?.Name == "SerializeField");
+            return SerializeFieldHelper.IsSerializeField(field);
         }
 
         private static SyntaxTriviaList GetIndentationTrivia(SyntaxTriviaList leadingTrivia)
