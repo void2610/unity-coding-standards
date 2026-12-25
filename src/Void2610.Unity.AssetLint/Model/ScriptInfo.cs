@@ -27,6 +27,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>SetActive で出し入れしているフィールドの名前</summary>
         public IEnumerable<string> ToggledFields => Hierarchy.SelectMany(script => script._toggledFields);
 
+        /// <summary>出し入れするためのメソッドを公開しているか。中身を渡すだけの Show は、出ている部品の中身を差し替えるもので、Hide と組になっていなければ数えない</summary>
+        public bool IsShownAndHidden => Hierarchy.Any(script => script._isShownAndHidden);
+
         /// <summary>GameObject に付けられる部品か。抽象クラスは、継承したものを付ける</summary>
         public bool IsAttachable => !_isAbstract && IsKindOf(ComponentBases);
 
@@ -39,7 +42,7 @@ namespace Void2610.Unity.AssetLint.Model
         private readonly bool _isAbstract;
         private readonly Dictionary<string, int> _fieldLines;
         private readonly HashSet<string> _baseTypeNames;
-        private readonly HashSet<string> _publicMethods;
+        private readonly bool _isShownAndHidden;
         private readonly HashSet<string> _usedNames;
         private readonly List<string> _serializedFields;
         private readonly List<string> _optionalFields;
@@ -55,7 +58,7 @@ namespace Void2610.Unity.AssetLint.Model
             var classes = CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == name).ToList();
             _isAbstract = classes.Exists(type => type.Modifiers.Any(SyntaxKind.AbstractKeyword));
             _baseTypeNames = classes.SelectMany(type => type.BaseList?.Types ?? default).Select(type => NameOf(type.Type)).ToHashSet();
-            _publicMethods = classes.SelectMany(type => type.Members).OfType<MethodDeclarationSyntax>().Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword)).Select(method => method.Identifier.Text).ToHashSet();
+            _isShownAndHidden = classes.SelectMany(type => type.Members).OfType<MethodDeclarationSyntax>().Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword)).Any(ChangesVisibility);
             _usedNames = classes.SelectMany(type => type.DescendantNodes()).OfType<IdentifierNameSyntax>().Select(name => name.Identifier.Text).ToHashSet();
             var fields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(field => HasAttribute(field, "SerializeField")).ToList();
             _fieldLines = fields.SelectMany(field => field.Declaration.Variables).GroupBy(variable => variable.Identifier.Text).ToDictionary(group => group.Key, group => group.First().GetLocation().GetLineSpan().StartLinePosition.Line + 1);
@@ -75,7 +78,15 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>フィールドを、宣言のほかの所で使っているか</summary>
         internal bool Uses(string field) => Hierarchy.Any(script => script._usedNames.Contains(field));
 
-        public bool HasPublicMethod(params string[] methodNames) => Hierarchy.Any(script => script._publicMethods.Overlaps(methodNames));
+        // Hide か、値を渡さない Show か、見せるかどうかを渡す Show
+        private static bool ChangesVisibility(MethodDeclarationSyntax method)
+        {
+            if (method.Identifier.Text is "Hide" or "HideAsync") return true;
+            if (method.Identifier.Text is not ("Show" or "ShowAsync")) return false;
+
+            var parameters = method.ParameterList.Parameters.Where(parameter => parameter.Type?.ToString() != "CancellationToken").ToList();
+            return parameters.Count == 0 || parameters.Count == 1 && parameters[0].Type?.ToString() == "bool";
+        }
 
         private static string NameOf(TypeSyntax type) => type switch
         {

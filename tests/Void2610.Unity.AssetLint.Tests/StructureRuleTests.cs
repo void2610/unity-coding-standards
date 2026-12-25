@@ -58,6 +58,22 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "A.prefab ShopView" }, project.Check("VUA6012"));
         }
 
+        [Theory]
+        [InlineData("public void Show()", 1)]
+        [InlineData("public UniTask ShowAsync(CancellationToken ct)", 1)]
+        [InlineData("public void Show(bool visible)", 1)]
+        [InlineData("public void Hide(float seconds)", 1)]
+        [InlineData("public void Show(string title)", 0)]
+        [InlineData("public void Show(bool visible, string title)", 0)]
+        public void 中身を渡すだけのShowは_出し入れに数えない(string method, int violations)
+        {
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("ShopView"), VIEW);
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/ShopView.cs", $"public class ShopView : MonoBehaviour {{ {method} {{ }} }}", VIEW);
+            Assert.Equal(violations, project.Check("VUA6012").Length);
+        }
+
         [Fact]
         public void 根のViewと名前の違うPrefabと_中の別のViewを検出()
         {

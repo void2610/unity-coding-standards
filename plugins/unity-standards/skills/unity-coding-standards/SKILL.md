@@ -190,7 +190,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 #### 入力と出し入れ
 
-- **VUA6012 — 出し入れする View の根に CanvasGroup**: C# に公開の `Show` / `Hide` がある View だけが対象。`VUA1018` の Prefab 側。
+- **VUA6012 — 出し入れする View の根に CanvasGroup**: C# に公開の `Hide`・値を渡さない `Show`・`Show(bool)` のどれかがある View だけが対象。中身を渡すだけの `Show(値)` は、出ている部品の中身を差し替えるものなので数えない。`VUA1018` の Prefab 側。
 - **VUA6013 — 透明なら入力も切る**: Alpha が 0 なのに Interactable か Blocks Raycasts が有効だと、見えないものが押せて、後ろの部品が反応しなくなる。
 - **VUA6024 — 見せるだけのものは Raycast Target を切る**: 自分も祖先も操作を受けなければ警告する。`IPointerClickHandler` などを実装した自作の部品も、受けるものとして数える。窓の背景や暗幕のように後ろへクリックを通さない覆いには、my-unity-utils の `RaycastBlocker` を付けて示す。
 - **VUA6032 — 無効にしたまま保存しない**: 有効にして保存し、隠すのは実行時に C# で行う。Prefab の根も同じ。シーンの根に置いた開発用の物は対象外。

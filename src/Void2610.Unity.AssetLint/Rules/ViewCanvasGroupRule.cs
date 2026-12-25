@@ -7,8 +7,6 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed class ViewCanvasGroupRule : AssetRule
     {
-        private static readonly string[] Methods = { "Show", "Hide", "ShowAsync", "HideAsync" };
-
         public override string Id => "VUA6012";
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
@@ -17,7 +15,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
             foreach (var root in asset.Roots.Where(root => root.Has(ComponentTypes.RECT_TRANSFORM) && !root.Has("CanvasGroup")))
             {
-                var view = root.Components.FirstOrDefault(component => component is { IsNested: false, Script: { } script } && ViewNames.IsView(component) && script.HasPublicMethod(Methods));
+                var view = root.Components.FirstOrDefault(component => component is { IsNested: false, Script.IsShownAndHidden: true } && ViewNames.IsView(component));
                 if (view != null) yield return AssetDiagnostic.At(root, $"{view.TypeName} は出し入れする View ですが、Prefab の根 '{root.Name}' に CanvasGroup がありません");
             }
         }
