@@ -12,11 +12,11 @@ Unity の UI View を **最初から Prefab + SerializeField** で作るため�
 - **View 実装 = Prefab を組む作業 + そこへ振る舞いを与える薄い MonoBehaviour**。UI の見た目・階層は Prefab に、View スクリプトは `[SerializeField]` 参照と表示ロジックだけを持つ。
 - View だけが MonoBehaviour。Presenter / Model はピュア C# (DI設計原則)。
 - **View クラスと Prefab ファイルは 1:1 で対応させる** (例: `ChoiceView.cs` ↔ `ChoiceView.prefab`)。1 つの Prefab に複数の View コンポーネントを同居させない。同居している既存 Prefab を触るときは、担当する View を独立 Prefab へ切り出してから作業する (下「既存 View の Prefab 化 (是正)」)。
-- **UI の RectTransform はアンカー・ピボットとも中央 (0.5, 0.5) 以外を使わない**。ストレッチアンカー (min≠max) や四隅・辺寄せアンカーは禁止。サイズは `sizeDelta`、位置は `anchoredPosition` で明示する (基準は CanvasScaler の ReferenceResolution)。全画面要素も anchor 中央 + sizeDelta=ReferenceResolution で表現する。
+- **画面比率が 16:9 に固定のゲームでは、UI の RectTransform はアンカー・ピボットとも中央 (0.5, 0.5) 以外を使わない**。画面の形が変わるゲームのアンカーは、下「画面の形が変わるゲームのアンカー」に従う。ストレッチアンカー (min≠max) や四隅・辺寄せアンカーは禁止。サイズは `sizeDelta`、位置は `anchoredPosition` で明示する (基準は CanvasScaler の ReferenceResolution)。全画面要素も anchor 中央 + sizeDelta=ReferenceResolution で表現する。
 - コードで手続き的に UI GameObject を新規生成しない。Prefab に置いた既存オブジェクトを操作 (色・文字の差し替え / CanvasGroup の表示切替 / LitMotion で animate) するのは可。
 - **`Assets/Scripts/Utils/Core/Extensions/LitMotionExtensions.cs` に既存のアニメーション拡張メソッド群がある。View のアニメーション・表示演出はこのファイルを起点に考える** (フェード・スライド等、`CanvasGroup` / `Image` / `TextMeshProUGUI` / `SpriteRenderer` / `RectTransform` 等の拡張が揃っている)。新しい演出が要る場面では **まずこのファイルを grep してから** `LMotion.Create(...)` を書き始める (詳細は下「鉄則: 表示/非表示は CanvasGroup、アニメーションは LitMotion + Utils 拡張メソッド」)。
 
-ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6000`〜`VUA6045`、一覧は `unity-coding-standards` スキル)。組み終えたら必ず走らせる。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
+ファイルから判定できる決まりは `run-format.sh` が検査する (`VUA6000`〜`VUA6046`、一覧は `unity-coding-standards` スキル)。組み終えたら必ず走らせる。外す必要があるものは、`Assets/.editorconfig` に理由と一緒に例外を書く。
 
 ## 中核の設計判断: 固定要素 と 反復要素 を分ける
 
@@ -83,11 +83,21 @@ Canvas 配下の描画順は **sibling (Hierarchy 内の並び順) で決まる*
 
 ## 鉄則: 画面比率は 16:9 固定。アンカー/プリセットは変えず、相対座標とサイズで制御する
 
-**このプロジェクトの画面比率は 16:9 に完全固定**で、解像度が変わるレスポンシブ対応は行わない。この前提があるため、要素の配置調整は **アンカー (`m_AnchorMin`/`m_AnchorMax`) やプリセットを変更するのではなく、`m_AnchoredPosition` (相対座標) と `m_SizeDelta` (サイズ) の数値だけで行う**。
+**画面比率は 16:9 に完全固定**で、解像度が変わるレスポンシブ対応は行わないのを既定とする (窓の形を自由に変えられるゲームは、次の「画面の形が変わるゲームのアンカー」)。この前提があるため、要素の配置調整は **アンカー (`m_AnchorMin`/`m_AnchorMax`) やプリセットを変更するのではなく、`m_AnchoredPosition` (相対座標) と `m_SizeDelta` (サイズ) の数値だけで行う**。
 
 - 既存要素の位置・サイズを調整するときは、**アンカー・ピボットのプリセットには触れず**、同じアンカーのまま `anchoredPosition` / `sizeDelta` を変更する。アンカーを変えると「基準点が変わる」ため既存の座標計算・スクリプト側のレイアウト前提 (中央寄せ計算等) が壊れやすく、原則として変更しない。
 - 新規要素は **アンカー・ピボットとも中央固定 `0.5,0.5`** で作る (上「大原則」)。既存要素がストレッチ等で組まれていても手本にせず、触る機会に中央固定へ是正する。アンカー方式が混在すると、後から座標を追う人間にとって計算が複雑になる (「このオブジェクトはどの基準点から何px か」を要素ごとに調べ直す必要が生じる)。
 - アンカーのプリセット変更が本当に必要な特殊ケース (例: 動的にアスペクトへ追従させたい要素を新規に作る等) は、**着手前にユーザーへ明示確認する**。勝手に変更しない。
+
+## 画面の形が変わるゲームのアンカー
+
+窓の形を自由に変えられるゲームと、縦横比の違う端末で遊ぶゲームでは、アンカーを使い分ける。どちらのゲームかは、`Assets/.editorconfig` が `VUA6001` を切って `VUA6046` の `canvas_sizes` を並べているかで分かる。
+
+- 画面の隅や辺に置くもの (ボタン・知らせ・道具の列) は、**いちばん近い端** に付ける。中央に付けたまま大きくずらすと、縦長や横長の画面で浮いて、伸ばした隣の部品と重なる
+- 親と一緒に広がるもの (一覧・背景・暗幕) は、親に合わせて伸ばし、余白を `offsetMin` / `offsetMax` で決める
+- 画面の真ん中に出す窓は、中央に付けて実寸で置く
+- 同じ列に並ぶものは、同じ端に付ける。1 つだけ付け先が違うと、そこだけ列から外れる
+- `VUA6046` は、並べた大きさで部品が重なる・はみ出す・潰れるときに知らせる。C# が実行時に位置を決めるものは分からないので、実際の画面を同じ大きさで撮って見る
 
 ## 手順 (新規 View 実装)
 

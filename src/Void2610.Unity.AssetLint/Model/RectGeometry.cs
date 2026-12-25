@@ -5,22 +5,27 @@ namespace Void2610.Unity.AssetLint.Model
     /// </summary>
     public static class RectGeometry
     {
-        // どちらのゲームも画面を 16:9 に固定していて、Canvas の大きさはいつも同じ
-        private static readonly Vector2 Screen = new(1920f, 1080f);
+        /// <summary>Canvas の基準の大きさ。画面が 16:9 なら、いつもこの大きさになる</summary>
+        public static readonly Vector2 Screen = new(1920f, 1080f);
 
-        /// <summary>範囲。並べる部品が実行時に決めるもの、回っているもの、その中のものは分からないので null</summary>
-        public static Rect? Of(ComponentNode rect) => Measure(rect)?.ToRect();
+        /// <summary>基準の大きさの画面での範囲。並べる部品が実行時に決めるもの、回っているもの、その中のものは分からないので null</summary>
+        public static Rect? Of(ComponentNode rect) => Of(rect, Screen);
+
+        /// <summary>Canvas がその大きさになったときの範囲</summary>
+        public static Rect? Of(ComponentNode rect, Vector2 canvas) => Measure(rect, canvas)?.ToRect();
 
         /// <summary>画面いっぱいの大きさか</summary>
         public static bool FillsScreen(GameObjectNode node) => node.Find(ComponentTypes.RECT_TRANSFORM) is { } rect && Of(rect) is { } range && range.Size.X >= Screen.X && range.Size.Y >= Screen.Y;
 
-        private static Frame? Measure(ComponentNode rect)
+        private static Frame? Measure(ComponentNode rect, Vector2 canvas)
         {
             if (rect.GetVector2("m_AnchorMin") is not { } min || rect.GetVector2("m_AnchorMax") is not { } max || rect.GetVector2("m_SizeDelta") is not { } delta
                 || rect.GetVector2("m_AnchoredPosition") is not { } position || rect.GetVector2("m_Pivot") is not { } pivot || rect.GetVector2("m_LocalScale") is not { } scale) return null;
 
-            if (rect.Owner.Parent?.Find(ComponentTypes.RECT_TRANSFORM) is not { } parentRect) return new Frame(default, new Vector2(1f, 1f), (max - min) * Screen + delta);
-            if (LayoutDriver.IsDriven(rect) || IsRotated(rect) || Measure(parentRect) is not { } parent) return null;
+            // いちばん外の Canvas の大きさは Unity が描く先から決め、ファイルには書かない
+            if (rect.Owner.Find(ComponentTypes.CANVAS) is { } root && Canvases.IsScreenRoot(root)) return new Frame(default, Vector2.One, canvas);
+            if (rect.Owner.Parent?.Find(ComponentTypes.RECT_TRANSFORM) is not { } parentRect) return new Frame(default, Vector2.One, (max - min) * canvas + delta);
+            if (LayoutDriver.IsDriven(rect) || IsRotated(rect) || Measure(parentRect, canvas) is not { } parent) return null;
 
             var size = (max - min) * parent.Size + delta;
             // 親の中心から見た、ピボットの位置と中心の位置
@@ -34,7 +39,8 @@ namespace Void2610.Unity.AssetLint.Model
         // 中心は根から見た位置、大きさは倍率を掛ける前の値
         private readonly record struct Frame(Vector2 Center, Vector2 Scale, Vector2 Size)
         {
-            public Rect ToRect() => new(Center, new Vector2(Math.Abs(Size.X * Scale.X), Math.Abs(Size.Y * Scale.Y)));
+            // 縮みきって裏返った枠には、何も描かれない
+            public Rect ToRect() => new(Center, new Vector2(Math.Max(Size.X, 0f) * Math.Abs(Scale.X), Math.Max(Size.Y, 0f) * Math.Abs(Scale.Y)));
         }
     }
 

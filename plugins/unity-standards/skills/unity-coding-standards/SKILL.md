@@ -1,6 +1,6 @@
 ---
 name: unity-coding-standards
-description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）と、Prefab・シーンの検査（VUA6000〜VUA6032）で強制しているルールを説明する。UI の Prefab やシーンを作る・直すときも参照する。
+description: void2610 の Unity プロジェクト共通コーディング規約。Unity の C# コード（MonoBehaviour / ScriptableObject / ゲームロジック）を新規作成・編集・レビューするときに参照する。SerializeField の扱い、命名規則（private フィールドの `_` プレフィックス）、R3 の Subject<T> によるイベント、UniTask、式本体メソッド、メンバー宣言順序、enum の summary コメントなど、カスタム Roslyn アナライザー（VUA1001〜VUA5001）と、Prefab・シーンの検査（VUA6000〜VUA6046）で強制しているルールを説明する。UI の Prefab やシーンを作る・直すときも参照する。
 ---
 
 # Unity 共通コーディング規約（void2610）
@@ -97,6 +97,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6043 | Prefab | Warning | 画像を元の大きさより引き伸ばさない（1.1 倍を超えれば警告） |
 | VUA6044 | Prefab | Warning | UI の大きさを倍率で決めない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
+| VUA6046 | Prefab | Warning | 画面の形が変わっても、部品を重ねない・枠から出さない・潰さない（確かめる大きさを決めたプロジェクトだけ） |
 
 ## 各ルールの意図と書き方
 
@@ -157,7 +158,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 #### 配置
 
-- **VUA6001 — アンカーは中央**: アンカーを伸ばしたり端に寄せたりせず、大きさは `sizeDelta`、位置は `anchoredPosition` で決める。`LayoutGroup` の子やスクロールの中身など、ほかの部品が動かすものは対象外。
+- **VUA6001 — アンカーは中央**: アンカーを伸ばしたり端に寄せたりせず、大きさは `sizeDelta`、位置は `anchoredPosition` で決める。`LayoutGroup` の子やスクロールの中身など、ほかの部品が動かすものは対象外。画面が 16:9 に決まっているゲームの決まりなので、窓の形を自由に変えられるゲームでは切り、`VUA6046` で確かめる。
+- **VUA6046 — 画面の形が変わっても崩れない**: 確かめる Canvas の大きさを、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6046.canvas_sizes = 1920x1200, 2700x1080` の形で並べる。基準の 1920×1080 では離れている兄弟が重なる、親からはみ出す、潰れて消えるときに警告する。端に置くものは近い方の端に、親と一緒に広がるものは親に合わせて伸ばすアンカーにする。大きさを並べていないプロジェクトでは見ない。
 - **VUA6002 — ピボットは中央**: 要素ごとに基準点を変えない。
 - **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
 - **VUA6044 — 大きさを倍率で決めない**: Prefab の根より中でも `localScale` は 1 にし、`sizeDelta`・`fontSize` で大きさを決める。共通部品を置くときも、倍率ではなく大きさを変える。左右や上下の反転と、`Canvas` は対象外。カードのように、中身ごと同じ割合で大きさを変える部品だけ、理由を書いて例外にする。
