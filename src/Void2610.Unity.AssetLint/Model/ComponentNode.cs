@@ -7,6 +7,8 @@ namespace Void2610.Unity.AssetLint.Model
     /// </summary>
     public sealed class ComponentNode : AssetNode
     {
+        private const string REFERENCE = ".fileID";
+
         public GameObjectNode Owner { get; }
 
         /// <summary>型の名前。名前空間は付けない</summary>
@@ -33,6 +35,15 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>フィールドが指している、同じファイルの中の GameObject。部品を指していれば、その部品の付いた GameObject</summary>
         public GameObjectNode? GetObject(string propertyPath) => GetReference(propertyPath) is { Guid: null } reference ? _asset.FindComponent(reference)?.Owner ?? _asset.FindGameObject(reference) : null;
+
+        /// <summary>付いているオブジェクトを、C# が使っているフィールドから指しているか。指していれば、実行時に中身を変えることがある</summary>
+        public bool IsWired => _asset.IsWired(Owner);
+
+        /// <summary>C# が使っているフィールドのうち、同じファイルの中を指しているもの</summary>
+        internal IEnumerable<UnityReference> ReadWires()
+        {
+            return Source.Paths.Where(path => path.EndsWith(REFERENCE, StringComparison.Ordinal) && Script?.Uses(path.Split('.')[0]) == true).Select(path => GetReference(path[..^REFERENCE.Length])).OfType<UnityReference>().Where(reference => reference.Guid == null);
+        }
 
         /// <summary>Prefab の中では空の参照が、その Prefab を置いた所すべてで入っているか</summary>
         public bool IsWiredWherePlaced(string propertyPath)

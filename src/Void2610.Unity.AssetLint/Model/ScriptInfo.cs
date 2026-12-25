@@ -9,6 +9,9 @@ namespace Void2610.Unity.AssetLint.Model
     /// </summary>
     public sealed class ScriptInfo
     {
+        // プロジェクトの外にある、部品の基底。WindowBase は arinn のもの
+        private static readonly string[] ComponentBases = { "MonoBehaviour", "UIBehaviour", "WindowBase" };
+
         /// <summary>プロジェクトの根からのパス</summary>
         public string Path { get; }
 
@@ -24,11 +27,20 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>SetActive で出し入れしているフィールドの名前</summary>
         public IEnumerable<string> ToggledFields => Hierarchy.SelectMany(script => script._toggledFields);
 
+        /// <summary>GameObject に付けられる部品か。抽象クラスは、継承したものを付ける</summary>
+        public bool IsAttachable => !_isAbstract && IsKindOf(ComponentBases);
+
+        /// <summary>[CanBeNull] のフィールドと、それを宣言しているスクリプト</summary>
+        internal IEnumerable<(ScriptInfo Script, string Field)> OwnedOptionalFields => Hierarchy.SelectMany(script => script._optionalFields.Select(field => (script, field)));
+
         private IEnumerable<ScriptInfo> Hierarchy => _baseTypeNames.Select(_project.FindScript).OfType<ScriptInfo>().SelectMany(script => script.Hierarchy).Prepend(this);
 
         private readonly UnityProject _project;
+        private readonly bool _isAbstract;
+        private readonly Dictionary<string, int> _fieldLines;
         private readonly HashSet<string> _baseTypeNames;
         private readonly HashSet<string> _publicMethods;
+        private readonly HashSet<string> _usedNames;
         private readonly List<string> _serializedFields;
         private readonly List<string> _optionalFields;
         private readonly List<string> _instantiatedFields;
@@ -41,9 +53,12 @@ namespace Void2610.Unity.AssetLint.Model
             // Unity の部品は、クラス名とファイル名が同じ
             var name = System.IO.Path.GetFileNameWithoutExtension(path);
             var classes = CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == name).ToList();
+            _isAbstract = classes.Exists(type => type.Modifiers.Any(SyntaxKind.AbstractKeyword));
             _baseTypeNames = classes.SelectMany(type => type.BaseList?.Types ?? default).Select(type => NameOf(type.Type)).ToHashSet();
             _publicMethods = classes.SelectMany(type => type.Members).OfType<MethodDeclarationSyntax>().Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword)).Select(method => method.Identifier.Text).ToHashSet();
+            _usedNames = classes.SelectMany(type => type.DescendantNodes()).OfType<IdentifierNameSyntax>().Select(name => name.Identifier.Text).ToHashSet();
             var fields = classes.SelectMany(type => type.Members).OfType<FieldDeclarationSyntax>().Where(field => HasAttribute(field, "SerializeField")).ToList();
+            _fieldLines = fields.SelectMany(field => field.Declaration.Variables).GroupBy(variable => variable.Identifier.Text).ToDictionary(group => group.Key, group => group.First().GetLocation().GetLineSpan().StartLinePosition.Line + 1);
             _serializedFields = GetNames(fields);
             _optionalFields = GetNames(fields.Where(field => HasAttribute(field, "CanBeNull")));
             var calls = classes.SelectMany(type => type.DescendantNodes()).OfType<InvocationExpressionSyntax>().ToList();
@@ -53,6 +68,12 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>どれかを継承か実装しているか。Unity の型のように、プロジェクトの外のものも名前で見る</summary>
         public bool IsKindOf(params string[] typeNames) => Hierarchy.Any(script => script._baseTypeNames.Overlaps(typeNames));
+
+        /// <summary>[SerializeField] のフィールドを宣言している行</summary>
+        internal int LineOf(string field) => _fieldLines[field];
+
+        /// <summary>フィールドを、宣言のほかの所で使っているか</summary>
+        internal bool Uses(string field) => Hierarchy.Any(script => script._usedNames.Contains(field));
 
         public bool HasPublicMethod(params string[] methodNames) => Hierarchy.Any(script => script._publicMethods.Overlaps(methodNames));
 

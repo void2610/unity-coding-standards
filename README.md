@@ -74,10 +74,11 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
 | VUA6032 | Prefab | Warning | オブジェクトを無効にしたまま保存しない |
+| VUA6033 | Prefab | Warning | 画面に出る日本語に訳を付ける（訳の表を持つゲームだけ） |
 
 ## Prefab とシーンのルール (VUA6xxx)
 
-`src/Void2610.Unity.AssetLint` が `.prefab` と `.unity` を直接読んで調べます。Unity は起動しないので、`run-format.sh` からも CI からも、C# のルールと一緒に走ります。
+`src/Void2610.Unity.AssetLint` が `.prefab` と `.unity` を直接読んで調べます。使われていない Prefab や重複した画像のように、プロジェクト全体を見渡すルールもあります。Unity は起動しないので、`run-format.sh` からも CI からも、C# のルールと一緒に走ります。
 自動修正はありません。
 
 入れ子の Prefab で値を上書きしていれば、元の値に重ねてから判定し、上書きした側のファイルで報告します。`LayoutGroup` の子やスクロールの中身のように、ほかの部品が位置や大きさを決めているものは対象外です。
@@ -116,6 +117,8 @@ dotnet_code_quality.VUA6001.excluded_objects = Label, Icon
         }
     }
     ```
+
+    使われているかどうかのように、ファイル 1 つでは決められないルールは `ProjectRule` を継承し、プロジェクト全体を受け取って調べます。違反は `.prefab` のほか、`.cs` や画像のファイルにも出せます。
 
 2. `UnityAsset` の階層は、入れ子の Prefab を展開した、Unity で開いたときと同じ形です。値は `SerializedProperty` と同じ名前で読みます (`component.Get("m_RaycastTarget")`)。自作の部品はスクリプトのファイル名で探せます。選べる部品・ボタン・View などの見分け方は、`Model/` の `Selectables`・`PointerInput`・`ViewNames` にまとめてあります。
 3. 直す相手が元の Prefab なら報告しないようにします。値の違反は `component.Declares("m_Pivot")` で絞り、報告にも同じ値の名前を渡して、決めている行を指します。部品が付いていること自体の違反は `component.IsNested` で絞ります。

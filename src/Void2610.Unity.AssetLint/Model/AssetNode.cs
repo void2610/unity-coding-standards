@@ -16,6 +16,9 @@ namespace Void2610.Unity.AssetLint.Model
 
         internal AssetObject Source { get; }
 
+        /// <summary>このファイルに置いた、どの Prefab から来たか。このファイルで足したものなら null</summary>
+        internal PrefabInstance? Instance => (Source as NestedObject)?.Instance;
+
         private protected AssetNode(AssetObject source) => Source = source;
 
         /// <summary>値。書かれていなければ null</summary>
@@ -28,6 +31,9 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>参照しているオブジェクト。同じファイルの中なら Guid は null。何も指していなければ null</summary>
         public UnityReference? GetReference(string propertyPath) => Source.GetReference(propertyPath);
+
+        /// <summary>上書きする前の、元の Prefab での値。入れ子の Prefab のものでなければ null</summary>
+        public string? GetOriginal(string propertyPath) => (Source as NestedObject)?.GetOriginal(propertyPath);
 
         /// <summary>このファイルで決めている値があるか。無ければ、直す相手は元の Prefab なので違反にしない</summary>
         public bool Declares(params string[] propertyPaths) => propertyPaths.Any(path => Source.LineOf(path) != null);

@@ -230,9 +230,9 @@ dotnet_diagnostic.VUA5001.severity = warning
 # 実際の名前空間 (asmdef rootNamespace 基準) と二重化した誤検出 (例: ...PropertyInspection.Gameplay.PropertyInspection) が出る。
 resharper_check_namespace_highlighting = none
 
-# Prefab とシーン: Void2610.Unity.AssetLint
+# Prefab とシーンと、そこで使う画像やスクリプト: Void2610.Unity.AssetLint
 # プロジェクトごとの例外は、Assets/.editorconfig に理由と一緒に書く
-[*.{prefab,unity}]
+[*.{prefab,unity,png,psd,jpg,cs}]
 dotnet_diagnostic.VUA6001.severity = warning
 dotnet_diagnostic.VUA6002.severity = warning
 dotnet_diagnostic.VUA6003.severity = warning
@@ -265,6 +265,7 @@ dotnet_diagnostic.VUA6029.severity = warning
 dotnet_diagnostic.VUA6030.severity = warning
 dotnet_diagnostic.VUA6031.severity = warning
 dotnet_diagnostic.VUA6032.severity = warning
+dotnet_diagnostic.VUA6033.severity = warning
 
 # XML, JSON
 [*.{xml,json,yml,yaml}]

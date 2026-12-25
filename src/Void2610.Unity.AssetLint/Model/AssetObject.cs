@@ -15,6 +15,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>このファイルに書かれている値の propertyPath。入れ子の Prefab のものなら、上書きしている分だけ</summary>
         public abstract IEnumerable<string> DeclaredPaths { get; }
 
+        /// <summary>すべての値の propertyPath。入れ子の Prefab のものなら、元の値も含む</summary>
+        public abstract IEnumerable<string> Paths { get; }
+
         public abstract string? Get(string propertyPath);
 
         /// <summary>参照しているオブジェクト。同じファイルの中なら、このファイルでの ID で返す</summary>
@@ -32,6 +35,8 @@ namespace Void2610.Unity.AssetLint.Model
         public override int? Line => _source.Line;
 
         public override IEnumerable<string> DeclaredPaths => _source.Paths;
+
+        public override IEnumerable<string> Paths => _source.Paths;
 
         private readonly UnityObject _source;
 
@@ -53,14 +58,18 @@ namespace Void2610.Unity.AssetLint.Model
 
         public override IEnumerable<string> DeclaredPaths => _overrides.Keys;
 
+        public override IEnumerable<string> Paths => _original.Paths.Union(_overrides.Keys);
+
+        /// <summary>このファイルに置いた、どの Prefab から来たか</summary>
+        public PrefabInstance Instance { get; }
+
         private readonly AssetObject _original;
-        private readonly PrefabInstance _instance;
         private readonly IReadOnlyDictionary<string, UnityValue> _overrides;
 
         public NestedObject(AssetObject original, PrefabInstance instance, IReadOnlyDictionary<string, UnityValue> overrides)
         {
             _original = original;
-            _instance = instance;
+            Instance = instance;
             _overrides = overrides;
         }
 
@@ -72,13 +81,16 @@ namespace Void2610.Unity.AssetLint.Model
 
             return _original.GetReference(propertyPath) switch
             {
-                { Guid: null } reference => new UnityReference(_instance.ToLocalId(reference.FileId), null),
+                { Guid: null } reference => new UnityReference(Instance.ToLocalId(reference.FileId), null),
                 // 元の Prefab の根は、置いた先のオブジェクトの子になる
-                null when propertyPath == "m_Father" => _instance.Parent,
+                null when propertyPath == "m_Father" => Instance.Parent,
                 var reference => reference,
             };
         }
 
         public override int? LineOf(string propertyPath) => UnityObject.FindLine(_overrides, propertyPath);
+
+        /// <summary>上書きする前の値</summary>
+        public string? GetOriginal(string propertyPath) => _original.Get(propertyPath);
     }
 }

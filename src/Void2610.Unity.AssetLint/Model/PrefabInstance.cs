@@ -22,6 +22,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>このファイルで外した、元の Prefab の GameObject と部品</summary>
         public IReadOnlyList<long> RemovedIds { get; }
 
+        /// <summary>値を上書きしている、元の Prefab での ID</summary>
+        public IEnumerable<long> OverriddenIds => _overrides.Keys;
+
         private readonly long _fileId;
         private readonly Dictionary<long, Dictionary<string, UnityValue>> _overrides = new();
 

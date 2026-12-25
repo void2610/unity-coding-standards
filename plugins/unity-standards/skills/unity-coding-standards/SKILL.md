@@ -78,6 +78,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6030 | Prefab | Warning | 1 つの Prefab に View は 1 つ |
 | VUA6031 | Prefab | Warning | 数の決まった並びに `LayoutGroup` を使わない |
 | VUA6032 | Prefab | Warning | オブジェクトを無効にしたまま保存しない |
+| VUA6033 | Prefab | Warning | 画面に出る日本語に訳を付ける（訳の表を持つゲームだけ） |
 
 ## 各ルールの意図と書き方
 
@@ -146,6 +147,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6017 — フォントは決めたものだけ**: 使ってよいフォントを、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6017.allowed_fonts = 名前, 名前` で並べる。空のフォントはいつも警告する。
 - **VUA6006 — 画像の縦横比を変えない**: 枠と画像の比が 5% 以上違えば警告する。枠を画像の比に合わせるか、Preserve Aspect を使う。枠線を決めてある Sliced と、Tiled は対象外。
 - **VUA6025 — 納品された画像に色を重ねない**: 取り込んだ画像の Color を白にする。透明度だけなら変えてよい。Unity に付属の画像と、絵の無い板は対象外。
+- **VUA6033 — 見える日本語に訳を付ける**: 日本語を Prefab に書いた文字には `LocalizeStringEvent` を付けて、表のキーを選ぶ。C# が使っているフィールドから指している文字は、C# の側で訳を引くので対象外。表に無いキーも警告する。訳の表を持たないゲームでは見ない。
 
 #### ボタンと選択
 

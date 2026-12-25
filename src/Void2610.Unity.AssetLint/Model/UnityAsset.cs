@@ -21,11 +21,17 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>すべての GameObject。入れ子の Prefab の中身も含む</summary>
         public IReadOnlyList<GameObjectNode> GameObjects { get; }
 
+        /// <summary>このファイルに置いた Prefab</summary>
+        internal IEnumerable<PrefabInstance> Instances => _instances.Values;
+
+        private HashSet<long> WiredIds => _wiredIds ??= FindComponents().SelectMany(component => component.ReadWires()).Select(Resolve).ToHashSet();
+
         private readonly Dictionary<long, AssetObject> _objects = new();
         private readonly Dictionary<long, ComponentNode> _components = new();
         private readonly Dictionary<long, PrefabInstance> _instances;
         // シーンでは、入れ子の Prefab の中を指す ID が、式で決まる ID と違う
         private readonly Dictionary<long, long> _aliases = new();
+        private HashSet<long>? _wiredIds;
 
         internal UnityAsset(string path, string text, UnityProject project)
         {
@@ -46,6 +52,11 @@ namespace Void2610.Unity.AssetLint.Model
 
         /// <summary>その型の部品をすべて返す。型を渡さなければ、すべての部品を返す。入れ子の Prefab の中の部品も含む</summary>
         public IEnumerable<ComponentNode> FindComponents(params string[] typeNames) => GameObjects.SelectMany(node => node.Components).Where(component => typeNames.Length == 0 || typeNames.Contains(component.TypeName));
+
+        /// <summary>C# が使っているフィールドから指されているか</summary>
+        internal bool IsWired(GameObjectNode node) => WiredIds.Contains(node.FileId) || node.Components.Any(component => WiredIds.Contains(component.FileId));
+
+        internal bool Contains(long fileId) => _objects.ContainsKey(fileId);
 
         /// <summary>このファイルに置いた Prefab の中の、その部品にあたるもの</summary>
         internal IEnumerable<ComponentNode> FindPlaced(string prefabGuid, long sourceId) => _instances.Values.Where(instance => instance.SourceGuid == prefabGuid).Select(instance => _components.GetValueOrDefault(instance.ToLocalId(sourceId))).OfType<ComponentNode>();

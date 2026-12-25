@@ -20,6 +20,9 @@ namespace Void2610.Unity.AssetLint.Model
         /// <summary>ファイルの根のオブジェクトか</summary>
         public bool IsRoot => Transform?.Source.GetReference("m_Father") == null;
 
+        /// <summary>このファイルに置いた Prefab の、根のオブジェクトか</summary>
+        public bool IsInstanceRoot => Instance != null && Parent?.Instance != Instance;
+
         internal long FileId { get; }
         internal ComponentNode? Transform => Find(ComponentTypes.RECT_TRANSFORM) ?? Find(ComponentTypes.TRANSFORM);
 
