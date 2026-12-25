@@ -162,6 +162,18 @@ await Go("Left"); await Press(); await Wait(0.5f);
 - View 内に一旦テンプレートを組んで独立 Prefab へ切り出す場合は、`SaveAsPrefabAsset(child.gameObject, newPath)` の後に `DestroyImmediate` で View 内から除去してから配線する。
 - 既存コードにランタイム生成が残っていても手本にしない。触る箇所を Prefab 化していく。
 
+### 倍率で作られた View を実寸に直す
+
+`m_LocalScale` を 1 に戻すときは、中の長さをすべて同じ倍率で掛け直す。枠と位置だけを直すと、動いている間や実行時に作る子だけがずれる。
+
+- Prefab: `sizeDelta`・`anchoredPosition`・`fontSize` (可変なら最小と最大も)・文字の余白・9 スライスの `pixelsPerUnitMultiplier` (逆数)・影の距離・Layout の間隔と余白
+- 動き: `.anim` だけでなく、`.controller` の中に埋め込まれたクリップの `m_AnchoredPosition` と `m_SizeDelta` (接線も)
+- 実行時に作る子の Prefab (一覧の行・選択肢・目盛り)。親の倍率が掛かっていた分を大きさへ移す
+- コードの定数と、シーンやインスペクターにある長さの欄 (視差で動く距離、ずらす距離)
+- 1 つの Prefab を画面ごとに違う大きさで見せるもの (カードなど) は、中身を上書きで持たず倍率のまま残し、検査の例外に理由を書く
+
+**合格の条件**: すべての Prefab とシーンを前後で描いて画素で比べる。動くものはクリップを 1 コマずつ進め、部品の枠の差を 0.1px 以内にする。実際の画面でも、選んだ状態・押した状態まで撮り比べる (止め絵が同じでも、ボタンの状態ごとのクリップや視差はずれていることがある)。
+
 ## 注意
 
 - フォント SDF アセット (`*SDF.asset`) がエディタ由来で差分に出ることがある。作業と無関係なら `git checkout` で破棄しコミットに含めない (不整合な multi-atlas SDF は TMP のクラッシュ源になり得るノイズ)。
