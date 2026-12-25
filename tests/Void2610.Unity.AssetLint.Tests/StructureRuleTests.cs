@@ -3,7 +3,7 @@ using Xunit;
 namespace Void2610.Unity.AssetLint.Tests
 {
     /// <summary>
-    /// 階層の組み方と名前 (VUA6011・VUA6012・VUA6019・VUA6020・VUA6029・VUA6030・VUA6032)
+    /// 階層の組み方と名前 (VUA6011・VUA6012・VUA6019・VUA6020・VUA6029・VUA6030・VUA6032・VUA6038・VUA6042)
     /// </summary>
     public class StructureRuleTests
     {
@@ -103,6 +103,45 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = new TempProject().Add("Assets/Prefabs/Card.prefab", prefab).Add("Assets/Prefabs/Effect/Fire.prefab", prefab).Add("Assets/Prefabs/Effect/Ice.prefab", prefab).Add("Assets/Prefabs/Effects/Wind.prefab", prefab);
             Assert.Equal(new[] { "Card.prefab Card", "Fire.prefab Fire" }, project.Check("VUA6020"));
+        }
+
+        [Fact]
+        public void 同じ名前の兄弟を検出()
+        {
+            const string label = "cccccccccccccccccccccccccccccccc";
+            var source = new PrefabText();
+            source.Add("Label");
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.Add("Chip", root);
+            prefab.Add("Chip", root);
+            // 親が違えば、道筋で見分けられる
+            prefab.Add("Chip", prefab.Add("Group", root));
+            prefab.AddInstance(label, root);
+            prefab.AddInstance(label, root);
+
+            using var project = new TempProject().Add("Assets/Label.prefab", source, label).Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab Chip" }, project.Check("VUA6038"));
+        }
+
+        [Fact]
+        public void 別々のPrefabにある同じ形を_親の側で1回だけ検出()
+        {
+            const string icon = "cccccccccccccccccccccccccccccccc";
+            const string other = "dddddddddddddddddddddddddddddddd";
+            PrefabText Create(string name, string sprite)
+            {
+                var prefab = new PrefabText();
+                var root = prefab.Add(name);
+                prefab.With(root, "Image");
+                var bar = prefab.Add("Bar", root);
+                var fill = prefab.Add("Fill", bar);
+                prefab.With(fill, "Image", $"m_Sprite: {{fileID: 21300000, guid: {sprite}, type: 3}}").With(prefab.Add("Edge", fill), "Image");
+                return prefab;
+            }
+
+            using var project = new TempProject().Add("Assets/A.prefab", Create("A", icon)).Add("Assets/B.prefab", Create("B", icon)).Add("Assets/C.prefab", Create("C", other));
+            Assert.Equal(new[] { "A.prefab A" }, project.Check("VUA6042"));
         }
     }
 }

@@ -83,7 +83,9 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6035 | Prefab | Warning | どこからも使われていない Prefab と View を残さない |
 | VUA6036 | Prefab | Warning | 置いた所すべてで空の `[CanBeNull]` のフィールドを残さない |
 | VUA6037 | Prefab | Warning | 押せる部品に、Raycast Target の有効な絵を付ける |
+| VUA6038 | Prefab | Warning | 兄弟に同じ名前を付けない |
 | VUA6039 | Prefab | Warning | 画面を開いたときに選ぶ部品の Navigation を None にしない |
+| VUA6042 | Prefab | Warning | 別々の Prefab に、同じ形を手で作らない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 
 ## 各ルールの意図と書き方
@@ -186,8 +188,10 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 - **VUA6010 — 複製する見本を同居させない**: `Instantiate` に渡すフィールドが同じ Prefab の中を指していたら警告する。見本を別の Prefab に分ける。
 - **VUA6011 — 同じ形の兄弟をまとめる**: 部品と子の構成が同じ兄弟が 2 つ以上あれば警告する。子を持たない単純なものは数えない。
+- **VUA6042 — 同じ形を Prefab ごとに作らない**: 部品・子の構成・絵がすべて同じ組が、別々の Prefab にあれば警告する。1 つの Prefab に分けて入れ子にする。
 - **VUA6035 — 使わないものを残さない**: どのアセットからも指されず、コードの文字列にも名前が出ない Prefab と、どこにも付いていない View を警告する。Addressables のグループに入れたものは、使っているとみなす。
 - **VUA6019 — Unity が付けた名前を残さない**: E2E は UI を名前の道筋で指すので、役割の分かる名前にする。
+- **VUA6038 — 兄弟に同じ名前を付けない**: 同じ名前が並ぶと、名前の道筋で指したときに片方にしか届かない。
 - **VUA6020 — Prefab はフォルダに分ける**: `Assets/Prefabs` の直下に置かない。`Effect` と `Effects` のような、単数形と複数形だけが違うフォルダも作らない。
 - **VUA6029 — View と Prefab の名前をそろえる**: 根に付けた `〜View` と、Prefab のファイル名を同じにする。
 - **VUA6030 — 1 つの Prefab に View は 1 つ**: 中の View は別の Prefab に分けて入れ子にする。
