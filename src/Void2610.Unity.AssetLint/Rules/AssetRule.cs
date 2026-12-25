@@ -3,12 +3,10 @@ using Void2610.Unity.AssetLint.Model;
 namespace Void2610.Unity.AssetLint.Rules
 {
     /// <summary>
-    /// Prefab とシーンのルール 1 つ。継承したクラスを置けば自動で見つけて実行する。重大度と例外は .editorconfig で決まるので、ルールの側では見ない
+    /// Prefab かシーンを 1 つずつ調べるルール
     /// </summary>
-    public abstract class AssetRule
+    public abstract class AssetRule : LintRule
     {
-        public abstract string Id { get; }
-
         public abstract IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options);
     }
 

@@ -9,6 +9,7 @@ namespace Void2610.Unity.AssetLint
     public sealed class LintConfig
     {
         private const string FILE_NAME = ".editorconfig";
+        private const string EXCLUDED_OBJECTS = "excluded_objects";
 
         /// <summary>プロジェクトが Assets の下に書いた例外。根の .editorconfig は、全プロジェクトで共有する設定なので含まない</summary>
         public IReadOnlyList<Suppression> Suppressions { get; }
@@ -25,14 +26,17 @@ namespace Void2610.Unity.AssetLint
             _configs = AnalyzerConfigSet.Create(files.Prepend(Path.Combine(root, FILE_NAME)).Where(File.Exists).Select(file => AnalyzerConfig.Parse(File.ReadAllText(file), file)).ToList());
         }
 
-        /// <summary>警告として出すか。severity が無ければ出し、none や suggestion なら出さない</summary>
-        public bool IsEnabled(string assetPath, AssetRule rule)
+        public RuleOptions GetOptions(string path, string ruleId) => new(ruleId, Find(path).AnalyzerOptions);
+
+        /// <summary>例外として隠すか。ルールごと切っているか、オブジェクトの名前を挙げていれば隠す</summary>
+        public bool Hides(LintResult result) => !IsEnabled(result.Path, result.RuleId) || GetOptions(result.Path, result.RuleId).GetNames(EXCLUDED_OBJECTS).Contains(result.Diagnostic.ObjectName);
+
+        // severity が無ければ出し、none や suggestion なら出さない
+        private bool IsEnabled(string path, string ruleId)
         {
-            return !Find(assetPath).TreeOptions.TryGetValue(rule.Id, out var severity) || severity is ReportDiagnostic.Warn or ReportDiagnostic.Error or ReportDiagnostic.Default;
+            return !Find(path).TreeOptions.TryGetValue(ruleId, out var severity) || severity is ReportDiagnostic.Warn or ReportDiagnostic.Error or ReportDiagnostic.Default;
         }
 
-        public RuleOptions GetOptions(string assetPath, AssetRule rule) => new(rule.Id, Find(assetPath).AnalyzerOptions);
-
-        private AnalyzerConfigOptionsResult Find(string assetPath) => _configs.GetOptionsForSourcePath(Path.Combine(_root, assetPath));
+        private AnalyzerConfigOptionsResult Find(string path) => _configs.GetOptionsForSourcePath(Path.Combine(_root, path));
     }
 }

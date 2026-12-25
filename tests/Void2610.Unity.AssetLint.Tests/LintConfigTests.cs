@@ -57,7 +57,7 @@ namespace Void2610.Unity.AssetLint.Tests
         [Fact]
         public void すべてのルールが設定と文書に載っている()
         {
-            var ids = typeof(AssetRule).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(AssetRule)) && !type.IsAbstract).Select(type => ((AssetRule)Activator.CreateInstance(type)!).Id).ToList();
+            var ids = typeof(LintRule).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(LintRule)) && !type.IsAbstract).Select(type => ((LintRule)Activator.CreateInstance(type)!).Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct().Count());
 
             Assert.Equal(ids.Order(), FindIds(ReadFile("config/.editorconfig")));
