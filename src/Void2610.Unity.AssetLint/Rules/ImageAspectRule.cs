@@ -24,7 +24,7 @@ namespace Void2610.Unity.AssetLint.Rules
                 // 絵と枠のどちらかをこのファイルで決めていれば、縦横比はこのファイルの責任になる
                 var declaresFrame = rect.Declares(SIZE, SCALE, "m_AnchorMin", "m_AnchorMax");
                 if (!declaresFrame && !image.Declares(SPRITE, "m_Type", "m_PreserveAspect")) continue;
-                if (image.GetSprite(SPRITE) is not { } sprite || !IsStretched(image, sprite) || RectGeometry.Of(rect) is not { Area: > 0f } frame) continue;
+                if (Images.PreservesAspect(image) || image.GetSprite(SPRITE) is not { } sprite || !Images.FollowsFrame(image, sprite) || RectGeometry.Of(rect) is not { Area: > 0f } frame) continue;
 
                 var ratio = frame.Size.X / frame.Size.Y / (sprite.Size.X / sprite.Size.Y);
                 if (Math.Max(ratio, 1f / ratio) <= 1f + TOLERANCE) continue;
@@ -33,13 +33,5 @@ namespace Void2610.Unity.AssetLint.Rules
                 yield return declaresFrame ? AssetDiagnostic.At(rect, message, SIZE, SCALE) : AssetDiagnostic.At(image, message, SPRITE);
             }
         }
-
-        // Simple と Filled は枠いっぱいに引き伸ばす。Sliced も、枠線の無い画像なら同じ。Tiled は並べるだけなので対象外
-        private static bool IsStretched(ComponentNode image, SpriteInfo sprite) => image.Get("m_PreserveAspect") != "1" && image.Get("m_Type") switch
-        {
-            "0" or "3" => true,
-            "1" => !sprite.HasBorder,
-            _ => false,
-        };
     }
 }

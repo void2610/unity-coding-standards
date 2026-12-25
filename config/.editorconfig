@@ -275,6 +275,8 @@ dotnet_diagnostic.VUA6039.severity = warning
 dotnet_diagnostic.VUA6040.severity = warning
 dotnet_diagnostic.VUA6041.severity = warning
 dotnet_diagnostic.VUA6042.severity = warning
+dotnet_diagnostic.VUA6043.severity = warning
+dotnet_diagnostic.VUA6044.severity = warning
 dotnet_diagnostic.VUA6045.severity = warning
 
 # NuGet が展開したパッケージのアイコン

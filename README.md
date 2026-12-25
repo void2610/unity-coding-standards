@@ -84,6 +84,8 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6040 | Prefab | Warning | 元の Prefab に無いものを指す上書きを残さない |
 | VUA6041 | Prefab | Warning | シーンに置いた Prefab の、中の値を上書きしない |
 | VUA6042 | Prefab | Warning | 別々の Prefab に、同じ形を手で作らない |
+| VUA6043 | Prefab | Warning | 画像を元の大きさより引き伸ばさない（1.1 倍を超えれば警告） |
+| VUA6044 | Prefab | Warning | UI の大きさを倍率で決めない |
 | VUA6045 | Prefab | Warning | 同じ絵を 2 つの画像ファイルで持たない |
 
 ## Prefab とシーンのルール (VUA6xxx)

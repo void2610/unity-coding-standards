@@ -3,7 +3,7 @@ using Xunit;
 namespace Void2610.Unity.AssetLint.Tests
 {
     /// <summary>
-    /// 画像の縦横比 (VUA6006) と色 (VUA6025)
+    /// 画像の縦横比 (VUA6006)・色 (VUA6025)・引き伸ばし (VUA6043)
     /// </summary>
     public class ImageRuleTests
     {
@@ -80,6 +80,23 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab);
             Assert.Empty(project.Check("VUA6006"));
+        }
+
+        [Theory]
+        [InlineData(100, 50, "m_Type: 0", "m_PreserveAspect: 0", false)]
+        [InlineData(95, 48, "m_Type: 0", "m_PreserveAspect: 0", false)]
+        [InlineData(80, 40, "m_Type: 0", "m_PreserveAspect: 0", true)]
+        [InlineData(80, 100, "m_Type: 0", "m_PreserveAspect: 1", false)]
+        [InlineData(40, 40, "m_Type: 0", "m_PreserveAspect: 1", true)]
+        [InlineData(10, 10, "m_Type: 2", "m_PreserveAspect: 0", false)]
+        public void 元の大きさより引き伸ばした画像を検出(int width, int height, string type, string preserveAspect, bool expected)
+        {
+            // 枠は 100×50
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("Icon", prefab.Add("Root")), "Image", $"m_Sprite: {{fileID: 21300000, guid: {SPRITE}, type: 3}}\n  {type}\n  {preserveAspect}");
+
+            using var project = new TempProject().AddImage("Assets/Icon.png", width, height, SPRITE).Add("Assets/A.prefab", prefab);
+            Assert.Equal(expected ? new[] { "A.prefab Icon" } : Array.Empty<string>(), project.Check("VUA6043"));
         }
     }
 }
