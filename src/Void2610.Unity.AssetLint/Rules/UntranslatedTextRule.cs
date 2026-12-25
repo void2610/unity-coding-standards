@@ -28,13 +28,19 @@ namespace Void2610.Unity.AssetLint.Rules
             {
                 foreach (var field in Contents.Where(field => text.Declares(field) && JapanesePattern().IsMatch(text.Get(field) ?? "")))
                 {
-                    if (!text.IsWired && !(text.Owner.Find(LOCALIZE) is { } localize && HasKey(asset.Project, localize))) yield return AssetDiagnostic.At(text, $"'{text.Owner.Name}' の「{text.Get(field)!.Split('\n')[0]}」に訳がありません。{LOCALIZE} を付けて、表のキーを選んでください", field);
+                    if (!text.IsWired && !IsTranslated(asset.Project, text.Owner)) yield return AssetDiagnostic.At(text, $"'{text.Owner.Name}' の「{text.Get(field)!.Split('\n')[0]}」に訳がありません。{LOCALIZE} を付けて、表のキーを選んでください", field);
                 }
             }
             foreach (var localize in asset.FindComponents(LOCALIZE).Where(component => component.Declares(TABLE, KEY_ID, KEY)))
             {
                 if (!IsBlank(localize) && !HasKey(asset.Project, localize)) yield return AssetDiagnostic.At(localize, $"'{localize.Owner.Name}' の訳のキーが、表にありません。{LOCALIZE} のキーを選び直してください", TABLE, KEY_ID, KEY);
             }
+        }
+
+        // 訳を引く部品を自分で作っているゲームでは、表のキーを名前で持つ部品が付いている
+        private static bool IsTranslated(UnityProject project, GameObjectNode node)
+        {
+            return node.Find(LOCALIZE) is { } localize && HasKey(project, localize) || node.Components.Any(component => component.Script != null && component.Source.Paths.Any(path => project.Tables.ContainsName(component.Get(path))));
         }
 
         // 共通の文字の Prefab は、キーを空けておいて、置いた側で選ぶ

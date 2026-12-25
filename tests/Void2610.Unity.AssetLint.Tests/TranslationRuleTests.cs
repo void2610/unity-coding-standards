@@ -41,6 +41,20 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Empty(project.Check("VUA6033"));
         }
 
+        [Theory]
+        [InlineData("UI_SLEEP", new string[0])]
+        [InlineData("UI_SLEPT", new[] { "A.prefab Label" })]
+        [InlineData("", new[] { "A.prefab Label" })]
+        public void 表のキーを名前で持つ自作の部品も_訳とみなす(string key, string[] expected)
+        {
+            var prefab = new PrefabText();
+            var label = prefab.Add("Label", prefab.Add("Root"));
+            prefab.With(label, "Text", "m_Text: 眠る").With(label, VIEW, $"key: {key}");
+
+            using var project = CreateProject().Add("Assets/A.prefab", prefab).Add("Assets/FixedLabel.cs", "public class FixedLabel : MonoBehaviour { [SerializeField] private string key; }", VIEW);
+            Assert.Equal(expected, project.Check("VUA6033"));
+        }
+
         [Fact]
         public void 訳の部品が無ければ検出し_Csharpが使っているフィールドの指す文字は対象外()
         {
