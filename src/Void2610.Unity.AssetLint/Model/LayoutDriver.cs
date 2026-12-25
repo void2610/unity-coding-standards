@@ -7,6 +7,9 @@ namespace Void2610.Unity.AssetLint.Model
     {
         private const string AUTO_HIDE_AND_EXPAND_VIEWPORT = "2";
 
+        // AspectRatioFitter の、親に収める・親を覆う設定。アンカーも大きさも書き換える
+        private static readonly string[] FitsParent = { "3", "4" };
+
         /// <summary>子を並べる部品</summary>
         public static readonly string[] Groups = { "HorizontalLayoutGroup", "VerticalLayoutGroup", "GridLayoutGroup" };
 
@@ -14,7 +17,7 @@ namespace Void2610.Unity.AssetLint.Model
         private static readonly (string TypeName, string Property)[] Handles =
         {
             ("ScrollRect", "m_Content"), ("ScrollRect", "m_Viewport"), ("Slider", "m_FillRect"), ("Slider", "m_HandleRect"),
-            ("Scrollbar", "m_HandleRect"), ("TMP_InputField", "m_TextViewport"), ("TMP_Dropdown", "m_Template"),
+            ("Scrollbar", "m_HandleRect"), ("TMP_InputField", "m_TextViewport"), ("TMP_Dropdown", "m_Template"), ("Dropdown", "m_Template"),
         };
 
         // ScrollRect が長さを決めるスクロールバー。「出ている間だけ枠を縮める」設定のときに限る
@@ -32,6 +35,7 @@ namespace Void2610.Unity.AssetLint.Model
             var node = rect.Owner;
             // いちばん外の Canvas は、描く先の大きさから Unity が決める
             if (node.Find(ComponentTypes.CANVAS) is { } canvas && Canvases.IsScreenRoot(canvas)) return true;
+            if (FitsParent.Contains(node.Find("AspectRatioFitter")?.Get("m_AspectMode"))) return true;
             if (!IgnoresLayout(node) && node.Parent?.Components.Any(component => Groups.Contains(component.TypeName) && component.Get("m_Enabled") != "0") == true) return true;
             // つまみの動ける範囲は、長さの変わるスクロールバーに付いていく
             if (IsScrollbar(node) || node.Parent != null && IsScrollbar(node.Parent)) return true;

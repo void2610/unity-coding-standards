@@ -56,7 +56,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
-| VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
+| VUA6005 | Prefab | Warning | 文字に自動サイズ（TextMesh Pro の Auto Size・uGUI の Best Fit）を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
 | VUA6007 | Prefab | Warning | 素の `Button`（継承した部品も）を置かず、共通ボタンの Prefab を置く |
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |
@@ -162,7 +162,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 - **VUA6003 — Prefab の根は等倍**: 0 のまま保存すると置いても見えない。大きさは `sizeDelta` で決める。
 - **VUA6044 — 大きさを倍率で決めない**: Prefab の根より中でも `localScale` は 1 にし、`sizeDelta`・`fontSize` で大きさを決める。共通部品を置くときも、倍率ではなく大きさを変える。左右や上下の反転と、`Canvas` は対象外。カードのように、中身ごと同じ割合で大きさを変える部品だけ、理由を書いて例外にする。
 - **VUA6022 — UI の奥行きは 0**: カメラで描く Canvas では、描く範囲から外れて消える原因になる。
-- **VUA6026 — 同時に出る文字を重ねない**: Prefab の中で、有効な文字の枠が 1 割以上重なれば警告する。間に濃い画像が挟まるものは対象外。
+- **VUA6026 — 同時に出る文字を重ねない**: Prefab の中で、有効な文字の枠が 1 割以上重なれば警告する。間に濃い画像が挟まるものと、入力欄の文字と案内の組は対象外。
 - **VUA6027 — 文字の枠をはみ出させない**: Prefab の中で、下に敷いた画像から 8 px を超えて出れば警告する。
 - **VUA6031 — 数の決まった並びに LayoutGroup を使わない**: 位置を数値で置く。実行時に増える並び、C# が子を `SetActive` で出し入れして詰め直す並び、文字の長さで大きさが変わる並びには使ってよい。
 

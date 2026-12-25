@@ -7,7 +7,7 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed class SceneUiPrefabRule : AssetRule
     {
-        private static readonly string[] Parts = { "Image", "RawImage", "TextMeshProUGUI", "Button" };
+        private static readonly string[] Parts = ComponentTypes.Texts.Concat(new[] { "Image", "RawImage", "Button" }).ToArray();
 
         public override string Id => "VUA6014";
 

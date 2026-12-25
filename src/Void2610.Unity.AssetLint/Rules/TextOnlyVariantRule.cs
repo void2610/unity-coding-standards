@@ -11,7 +11,7 @@ namespace Void2610.Unity.AssetLint.Rules
         public override string Id => "VUA6021";
 
         // 名前・文字・訳のキーと、Prefab Variant が根に必ず書く位置
-        [GeneratedRegex(@"^(m_Name|m_text|m_StringReference\..*|_entryId\..*|m_LocalPosition\..|m_LocalRotation\..|m_LocalEulerAnglesHint\..|m_AnchoredPosition\..|m_RootOrder)$")]
+        [GeneratedRegex(@"^(m_Name|m_text|m_Text|m_StringReference\..*|_entryId\..*|m_LocalPosition\..|m_LocalRotation\..|m_LocalEulerAnglesHint\..|m_AnchoredPosition\..|m_RootOrder)$")]
         private static partial Regex TextOnly();
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)

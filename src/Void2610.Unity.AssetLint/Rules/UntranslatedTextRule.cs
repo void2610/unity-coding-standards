@@ -8,7 +8,8 @@ namespace Void2610.Unity.AssetLint.Rules
     /// </summary>
     public sealed partial class UntranslatedTextRule : AssetRule
     {
-        private const string TEXT = "m_text";
+        // TextMesh Pro の文字と、uGUI に元からある文字
+        private static readonly string[] Contents = { "m_text", "m_Text" };
         private const string LOCALIZE = "LocalizeStringEvent";
         private const string TABLE = "m_StringReference.m_TableReference.m_TableCollectionName";
         private const string KEY_ID = "m_StringReference.m_TableEntryReference.m_KeyId";
@@ -23,9 +24,12 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             if (asset.Project.Tables.IsEmpty) yield break;
 
-            foreach (var text in asset.FindComponents().Where(component => component.Declares(TEXT) && JapanesePattern().IsMatch(component.Get(TEXT) ?? "")))
+            foreach (var text in asset.FindComponents())
             {
-                if (!text.IsWired && !(text.Owner.Find(LOCALIZE) is { } localize && HasKey(asset.Project, localize))) yield return AssetDiagnostic.At(text, $"'{text.Owner.Name}' の「{text.Get(TEXT)!.Split('\n')[0]}」に訳がありません。{LOCALIZE} を付けて、表のキーを選んでください", TEXT);
+                foreach (var field in Contents.Where(field => text.Declares(field) && JapanesePattern().IsMatch(text.Get(field) ?? "")))
+                {
+                    if (!text.IsWired && !(text.Owner.Find(LOCALIZE) is { } localize && HasKey(asset.Project, localize))) yield return AssetDiagnostic.At(text, $"'{text.Owner.Name}' の「{text.Get(field)!.Split('\n')[0]}」に訳がありません。{LOCALIZE} を付けて、表のキーを選んでください", field);
+                }
             }
             foreach (var localize in asset.FindComponents(LOCALIZE).Where(component => component.Declares(TABLE, KEY_ID, KEY)))
             {

@@ -17,9 +17,11 @@ namespace Void2610.Unity.AssetLint.Tests
             var root = prefab.Add("Root");
             prefab.With(prefab.Add("Auto", root), TEXT, "m_enableAutoSizing: 1");
             prefab.With(prefab.Add("Fixed", root), TEXT, "m_enableAutoSizing: 0");
+            prefab.With(prefab.Add("BestFit", root), "Text", "m_FontData:\n    m_BestFit: 1");
+            prefab.With(prefab.Add("FixedLegacy", root), "Text", "m_FontData:\n    m_BestFit: 0");
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab);
-            Assert.Equal(new[] { "A.prefab Auto" }, project.Check("VUA6005"));
+            Assert.Equal(new[] { "A.prefab Auto", "A.prefab BestFit" }, project.Check("VUA6005"));
         }
 
         [Fact]
@@ -63,6 +65,29 @@ namespace Void2610.Unity.AssetLint.Tests
 
             using var project = new TempProject().Add("Assets/A.prefab", prefab).Add("Assets/B.unity", prefab);
             Assert.Equal(new[] { "A.prefab Title" }, project.Check("VUA6026"));
+        }
+
+        [Fact]
+        public void uGUIに元からある文字も重なりを検出()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.With(prefab.Add("Title", root), "Text").With(prefab.Add("Body", root), TEXT);
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab Title" }, project.Check("VUA6026"));
+        }
+
+        [Fact]
+        public void 入力欄の文字と案内は同時に出ないので対象外()
+        {
+            var prefab = new PrefabText();
+            var field = prefab.Add("Field", prefab.Add("Root"));
+            prefab.With(prefab.Add("Input", field), "Text", "", out var text).With(prefab.Add("Placeholder", field), "Text", "", out var placeholder).With(prefab.Add("Unit", field), "Text");
+            prefab.With(field, "InputField", $"m_TextComponent: {{fileID: {text}}}\n  m_Placeholder: {{fileID: {placeholder}}}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(new[] { "A.prefab Input", "A.prefab Placeholder" }, project.Check("VUA6026"));
         }
 
         [Theory]

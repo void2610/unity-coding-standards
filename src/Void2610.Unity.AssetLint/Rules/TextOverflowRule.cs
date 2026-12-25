@@ -15,7 +15,7 @@ namespace Void2610.Unity.AssetLint.Rules
         {
             if (!asset.IsPrefab) yield break;
 
-            foreach (var text in asset.FindComponents("TextMeshProUGUI"))
+            foreach (var text in asset.FindComponents(ComponentTypes.Texts))
             {
                 if (text.Owner.Find(ComponentTypes.RECT_TRANSFORM) is not { } rect || !rect.Declares("m_AnchoredPosition", "m_SizeDelta") || RectGeometry.Of(rect) is not { Area: > 0f } range) continue;
 

@@ -13,6 +13,7 @@ namespace Void2610.Unity.AssetLint.Rules
         private const float OPAQUE_ALPHA = 0.8f;
 
         private static readonly string[] Placement = { "m_AnchoredPosition", "m_SizeDelta" };
+        private static readonly string[] InputFields = { "TMP_InputField", "InputField" };
 
         public override string Id => "VUA6026";
 
@@ -26,12 +27,12 @@ namespace Void2610.Unity.AssetLint.Rules
             for (var i = 0; i < graphics.Count; i++)
             {
                 var (node, rect) = graphics[i];
-                if (!node.Has("TextMeshProUGUI")) continue;
+                if (!node.Has(ComponentTypes.Texts)) continue;
 
                 for (var j = i + 1; j < graphics.Count; j++)
                 {
                     var (other, otherRect) = graphics[j];
-                    if (!other.Has("TextMeshProUGUI") || (FindPlacement(node, other) ?? FindPlacement(other, node)) is not { } placement) continue;
+                    if (!other.Has(ComponentTypes.Texts) || (FindPlacement(node, other) ?? FindPlacement(other, node)) is not { } placement || IsInputPair(node, other)) continue;
                     if (rect!.Value.Intersect(otherRect!.Value) is not { } common || common.Area <= TOLERANCE * Math.Min(rect.Value.Area, otherRect.Value.Area)) continue;
                     if (graphics.Skip(i + 1).Take(j - i - 1).Any(between => IsOpaque(between.Node) && common.OverflowFrom(between.Rect!.Value) <= 0f)) continue;
 
@@ -43,6 +44,13 @@ namespace Void2610.Unity.AssetLint.Rules
         private static bool IsShown(GameObjectNode node) => node.Ancestors.Prepend(node).All(ancestor => ancestor.IsActive);
 
         private static bool IsOpaque(GameObjectNode node) => node.Find("Image") is { } image && image.GetFloat("m_Color.a") >= OPAQUE_ALPHA;
+
+        // 入力欄の文字と、空のときだけ出る案内。どちらか片方しか出ない
+        private static bool IsInputPair(GameObjectNode node, GameObjectNode other)
+        {
+            return node.Ancestors.SelectMany(ancestor => ancestor.Components).Where(component => InputFields.Contains(component.TypeName))
+                .Any(input => new[] { input.GetObject("m_TextComponent"), input.GetObject("m_Placeholder") }.ToHashSet().SetEquals(new[] { node, other }));
+        }
 
         // other との位置関係を、このファイルで決めている部品。無ければ元の Prefab の中で決まっているので、そちらの側で見る
         private static ComponentNode? FindPlacement(GameObjectNode node, GameObjectNode other) =>

@@ -8,7 +8,6 @@ namespace Void2610.Unity.AssetLint.Rules
     public sealed class FixedLayoutGroupRule : AssetRule
     {
         private const string FITTER = "ContentSizeFitter";
-        private const string TEXT = "TextMeshProUGUI";
 
         public override string Id => "VUA6031";
 
@@ -41,7 +40,7 @@ namespace Void2610.Unity.AssetLint.Rules
 
             var controlsSize = layout.Get("m_ChildControlWidth") == "1" || layout.Get("m_ChildControlHeight") == "1";
             // 子が中身を並べる入れ物なら、その中の文字の長さで子の大きさが変わる
-            return children.Exists(child => child.Has(FITTER) || child.Has(LayoutDriver.Groups) && child.SelfAndDescendants.Any(node => node.Has(TEXT)) || controlsSize && child.Has(TEXT) && !HasOwnSize(child));
+            return children.Exists(child => child.Has(FITTER) || child.Has(LayoutDriver.Groups) && child.SelfAndDescendants.Any(node => node.Has(ComponentTypes.Texts)) || controlsSize && child.Has(ComponentTypes.Texts) && !HasOwnSize(child));
         }
 
         // LayoutElement で大きさを決めていれば、文字の長さに左右されない

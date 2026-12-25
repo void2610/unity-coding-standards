@@ -95,6 +95,7 @@ namespace Void2610.Unity.AssetLint.Tests
             var skip = prefab.Add("Skip", AddRow("Repacked"));
             prefab.With(root, VIEW, $"container: {{fileID: {filled}}}\n  skipButton: {{fileID: {skip}}}");
             prefab.With(prefab.Add("Label", AddRow("Text", "m_ChildControlWidth: 1")), "TextMeshProUGUI");
+            prefab.With(prefab.Add("Label", AddRow("LegacyText", "m_ChildControlWidth: 1")), "Text");
             var sized = prefab.Add("Label", AddRow("SizedText", "m_ChildControlWidth: 1"));
             prefab.With(sized, "TextMeshProUGUI").With(sized, "LayoutElement", "m_PreferredWidth: 100");
 

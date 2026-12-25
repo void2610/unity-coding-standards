@@ -52,7 +52,7 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 | VUA6002 | Prefab | Warning | RectTransform のピボットは中央に置く |
 | VUA6003 | Prefab | Warning | UI の Prefab の根は等倍で保存する |
 | VUA6004 | Prefab | Warning | Prefab に `Canvas` を持たせない |
-| VUA6005 | Prefab | Warning | TextMesh Pro の文字に自動サイズ (Auto Size) を使わない |
+| VUA6005 | Prefab | Warning | 文字に自動サイズ（TextMesh Pro の Auto Size・uGUI の Best Fit）を使わない |
 | VUA6006 | Prefab | Warning | `Image` の枠を、画像の縦横比に合わせる（5% 以上違えば警告） |
 | VUA6007 | Prefab | Warning | 素の `Button`（継承した部品も）を置かず、共通ボタンの Prefab を置く |
 | VUA6008 | Prefab | Warning | ボタンに `SelectableSe` と `SelectableTween` を付け、`ButtonSe` は使わない |

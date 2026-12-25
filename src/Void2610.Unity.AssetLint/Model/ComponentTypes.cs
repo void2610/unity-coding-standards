@@ -10,6 +10,9 @@ namespace Void2610.Unity.AssetLint.Model
         public const string CANVAS = "Canvas";
         public const string SCRIPT = "MonoBehaviour";
 
+        /// <summary>UI の文字。TextMesh Pro と、uGUI に元からあるもの</summary>
+        public static readonly string[] Texts = { "TextMeshProUGUI", "Text" };
+
         private static readonly Dictionary<int, string> BuiltIn = new()
         {
             [4] = TRANSFORM,
@@ -47,10 +50,14 @@ namespace Void2610.Unity.AssetLint.Model
             ["8a8695521f0d02e499659fee002a26c2"] = "GridLayoutGroup",
             ["306cc8c2b49d7114eaa3623786fc2126"] = "LayoutElement",
             ["3245ec927659c4140ac4f8d17403cc18"] = "ContentSizeFitter",
+            ["86710e43de46f6f4bac7c8e50813a599"] = "AspectRatioFitter",
             ["0cd44c1031e13a943bb63640046fad76"] = "CanvasScaler",
             ["dc42784cf147c0c48a680349fa168899"] = "GraphicRaycaster",
             ["cfabb0440166ab443bba8876756fdfa9"] = "Shadow",
             ["e19747de3f5aca642ab2be37e372fb86"] = "Outline",
+            ["5f7201a12d95ffc409449d95f23cf332"] = "Text",
+            ["d199490a83bb2b844b9695cbf13b01ef"] = "InputField",
+            ["0d0b652f32a2cc243917e4028fa0f046"] = "Dropdown",
             ["f4688fdb7df04437aeb418b961361dc5"] = "TextMeshProUGUI",
             ["2da0c512f12947e489f739169773d7ca"] = "TMP_InputField",
             ["0bb9714b62a114d45b65f30fc946ea5c"] = "UnmaskRaycastFilter",

@@ -20,10 +20,11 @@ namespace Void2610.Unity.AssetLint.Tests
             scene.With(canvas, "Canvas");
             scene.AddInstance(SOURCE, canvas);
             scene.With(scene.Add("Background", canvas), "Image");
+            scene.With(scene.Add("Caption", canvas), "Text");
             scene.Add("Container", canvas);
 
             using var project = new TempProject().Add("Assets/Title.prefab", source, SOURCE).Add("Assets/A.unity", scene);
-            Assert.Equal(new[] { "A.unity Background" }, project.Check("VUA6014"));
+            Assert.Equal(new[] { "A.unity Background", "A.unity Caption" }, project.Check("VUA6014"));
         }
 
         [Fact]

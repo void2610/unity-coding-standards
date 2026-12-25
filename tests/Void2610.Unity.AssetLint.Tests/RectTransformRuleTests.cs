@@ -108,6 +108,19 @@ namespace Void2610.Unity.AssetLint.Tests
             Assert.Equal(new[] { "Button.prefab Label" }, project.Check(ANCHOR));
         }
 
+        [Theory]
+        [InlineData(1, 1)]
+        [InlineData(3, 0)]
+        [InlineData(4, 0)]
+        public void 縦横比を保って親に収める枠は対象外(int mode, int violations)
+        {
+            var prefab = new PrefabText();
+            prefab.With(prefab.Add("Photo", prefab.Add("Root"), "0, 0", "1, 1"), "AspectRatioFitter", $"m_AspectMode: {mode}");
+
+            using var project = new TempProject().Add("Assets/A.prefab", prefab);
+            Assert.Equal(violations, project.Check(ANCHOR).Length);
+        }
+
         [Fact]
         public void 二重に入れ子になったPrefabの値もたどる()
         {

@@ -11,16 +11,19 @@ namespace Void2610.Unity.AssetLint.Tests
         private static readonly Dictionary<string, int> BuiltIn = new() { ["Canvas"] = 223, ["CanvasGroup"] = 225 };
         private static readonly Dictionary<string, string> Scripts = new()
         {
+            ["AspectRatioFitter"] = "86710e43de46f6f4bac7c8e50813a599",
             ["Button"] = "4e29b1a8efbd4b44bb3f3716e73f07ff",
             ["CanvasScaler"] = "0cd44c1031e13a943bb63640046fad76",
             ["ContentSizeFitter"] = "3245ec927659c4140ac4f8d17403cc18",
             ["Image"] = "fe87c0e1cc204ed48ad3b37840f39efc",
+            ["InputField"] = "d199490a83bb2b844b9695cbf13b01ef",
             ["HorizontalLayoutGroup"] = "30649d3a9faa99c48a7b1166b86bf2a0",
             ["LayoutElement"] = "306cc8c2b49d7114eaa3623786fc2126",
             ["LocalizeStringEvent"] = "56eb0353ae6e5124bb35b17aff880f16",
             ["Scrollbar"] = "2a4db7a114972834c8e4117be1d82ba3",
             ["ScrollRect"] = "1aa08ab6e0800fa44ae55d278d1423e3",
             ["Slider"] = "67db9e8f0e2ae9c40bc1e2b64352a6b4",
+            ["Text"] = "5f7201a12d95ffc409449d95f23cf332",
             ["TextMeshProUGUI"] = "f4688fdb7df04437aeb418b961361dc5",
         };
 
