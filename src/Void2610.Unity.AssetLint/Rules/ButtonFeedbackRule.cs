@@ -11,15 +11,18 @@ namespace Void2610.Unity.AssetLint.Rules
         private const string TWEEN = "SelectableTween";
         private const string BUTTON_SE = "ButtonSe";
         private const string ANIMATION = "3";
+        private const string OWN_COMPONENTS = "feedback_components";
 
         public override string Id => "VUA6008";
 
         public override IEnumerable<AssetDiagnostic> Check(UnityAsset asset, RuleOptions options)
         {
+            var own = options.GetNames(OWN_COMPONENTS);
             foreach (var button in asset.FindComponents().Where(button => !button.IsNested && Selectables.IsButton(button) && !RectGeometry.FillsScreen(button.Owner)))
             {
                 // 選択の動きを Animator で付けていれば、拡大の演出は要らない
-                var required = button.Get(Selectables.TRANSITION) == ANIMATION ? new[] { SE } : new[] { SE, TWEEN };
+                var shared = button.Get(Selectables.TRANSITION) == ANIMATION ? new[] { SE } : new[] { SE, TWEEN };
+                var required = own.Count > 0 ? own : shared;
                 var missing = required.Where(typeName => !button.Owner.Has(typeName)).ToList();
                 if (missing.Count > 0) yield return AssetDiagnostic.At(button, $"ボタン '{button.Owner.Name}' に {string.Join(" と ", missing)} がありません");
             }

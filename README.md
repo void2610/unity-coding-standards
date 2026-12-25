@@ -131,6 +131,15 @@ dotnet_code_quality.VUA6046.canvas_sizes = 1920x1200, 2700x1080, 1920x1920
 
 大きさは窓の画素数ではなく、`CanvasScaler` を通したあとの Canvas の大きさで書きます。Expand なら、1280×800 の窓は 1920x1200 になります。
 
+### ボタンの音と演出を、自分の部品で付けるゲーム
+
+`VUA6008` は、my-unity-utils の `SelectableSe` と `SelectableTween` がボタンに付いているかを確かめます。ゲームが自分の部品で音と演出を付けるなら、その名前を並べます。並べた部品が全部付いていないボタンを知らせます。
+
+```ini
+[*.prefab]
+dotnet_code_quality.VUA6008.feedback_components = ButtonFeel
+```
+
 ### ルールの足し方
 
 1. `src/Void2610.Unity.AssetLint/Rules/` に、`AssetRule` を継承したクラスを 1 つ置きます。登録は要りません。

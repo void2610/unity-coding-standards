@@ -75,6 +75,21 @@ namespace Void2610.Unity.AssetLint.Tests
         }
 
         [Fact]
+        public void 効果音と演出を付ける部品は_プロジェクトの部品の名前に替えられる()
+        {
+            var prefab = new PrefabText();
+            var root = prefab.Add("Root");
+            prefab.With(prefab.Add("Bare", root), "Button", AUTOMATIC);
+            var shared = prefab.Add("Shared", root);
+            prefab.With(shared, "Button", AUTOMATIC).With(shared, SE).With(shared, TWEEN);
+            var own = prefab.Add("Own", root);
+            prefab.With(own, "Button", AUTOMATIC).With(own, GLOW);
+
+            using var project = CreateProject().Add("Assets/A.prefab", prefab).Add("Assets/.editorconfig", "[*.prefab]\ndotnet_code_quality.VUA6008.feedback_components = Glow\n");
+            Assert.Equal(new[] { "A.prefab Bare", "A.prefab Shared" }, project.Check("VUA6008"));
+        }
+
+        [Fact]
         public void 手で配線した移動先とイベントを検出し_訳を文字へ入れる配線は対象外()
         {
             var prefab = new PrefabText();

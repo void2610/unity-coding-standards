@@ -182,7 +182,7 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 #### ボタンと選択
 
 - **VUA6007 — 素の Button を置かない**: 共通ボタンの Prefab を入れ子にし、文字や大きさだけを変える。`Button` を継承した部品も同じ。共通ボタンを置くフォルダでは、プロジェクトの `Assets/.editorconfig` で切っておく。画面いっぱいで受ける「押すと進む」のような受け皿と、カードや山札のように View そのものが押せる部品は対象外。
-- **VUA6008 — ボタンの音と演出**: my-unity-utils の `SelectableSe` と `SelectableTween` を付ける。パッドで選ばせない（Navigation が None の）ボタンでも、マウスで指したときに同じ音が鳴って同じ動きをする。選択の動きを Animator で付けていれば `SelectableTween` は要らない。`ButtonSe` は併せて付けると二重に鳴るので使わない。画面いっぱいの受け皿は対象外。
+- **VUA6008 — ボタンの音と演出**: my-unity-utils の `SelectableSe` と `SelectableTween` を付ける。パッドで選ばせない（Navigation が None の）ボタンでも、マウスで指したときに同じ音が鳴って同じ動きをする。選択の動きを Animator で付けていれば `SelectableTween` は要らない。`ButtonSe` は併せて付けると二重に鳴るので使わない。画面いっぱいの受け皿は対象外。ゲームが自分の部品で音と演出を付けるなら、プロジェクトの `Assets/.editorconfig` に `dotnet_code_quality.VUA6008.feedback_components = ButtonFeel` の形で名前を並べると、その部品が付いているかを確かめる。
 - **VUA6021 — 文字だけが違うボタンの Prefab を作らない**: 置いた側で文字を変えれば済む。大きさ・画像・部品のどれかが違えば分けてよい。
 - **VUA6018 — Navigation に Explicit を使わない**: 移動先は arinn が位置と C# の宣言から決めるので、手の配線は使われずに残る。
 - **VUA6023 — イベントをインスペクタで配線しない**: ボタンのクリックは C# で `OnClickAsObservable` を購読する。スライダーなど、ほかの部品のイベントも同じ。インスペクタの配線は、検索しても見つからない。訳を文字へ入れる `LocalizeStringEvent` の配線は対象外。
