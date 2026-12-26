@@ -221,6 +221,7 @@ CI では次のように検証モードで実行できます。
 - `.github/actions/`: 上記 workflow 内で使う composite action 群（Unity セットアップ / WebGL ビルド / Discord 通知 / sops 復号）。詳細は [`.github/actions/README.md`](.github/actions/README.md)
 - `scripts/init-unity-project.sh`: 新規 Unity プロジェクト向け初期化スクリプト
 - `scripts/compile-without-editor.py`: エディタを開かずに、プロジェクトの全アセンブリをコンパイルして確かめるスクリプト（最後にエディタで開いたときの設定を使う。書き込みはしない）
+- `scripts/notarize-mac-app.sh`: Unity が書き出した Mac 版に署名し、Apple の公証を通すスクリプト（Xcode に登録したアカウントを使う。`--rehearse` を付けると、手元の開発用の署名で同じ手順を通し、Apple へは送らない）
 - `scripts/run-format.sh`: analyzers / whitespace / style と、Prefab とシーンの検査をまとめて実行するスクリプト（CI 用の `--verify-no-changes` 対応）
 - `.claude-plugin/marketplace.json`: このリポを Claude Code プラグイン・マーケットプレイスとして宣言（[Claude Code プラグイン](#claude-code-プラグイン-unity-共通-skill)参照）
 - `plugins/unity-standards/`: Unity 共通 Claude Code skill を配布するプラグイン本体
