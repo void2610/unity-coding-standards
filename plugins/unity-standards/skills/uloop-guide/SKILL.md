@@ -26,6 +26,13 @@ Unity Editor を外から叩くための `uloop-*` skill 群。**開発ワーク
 - **ノイズ除去**: 重要な検証の直前は `uloop-clear-console` でログを空にしてから走らせる。
 - **Play モードの起動 / 停止**: `uloop-control-play-mode` で切り替えのみ行う。Play 中のゲーム操作は LiminalPalette で扱う。
 
+## エディタを開けないとき
+
+展示中の PC のようにウィンドウを前に出せないときや、別のプロジェクトのエディタを閉じられないときは、`python3 unity-coding-standards/scripts/compile-without-editor.py` でコンパイルを確かめる（ビルド用の定義は `--player`）。Unity が残した指示で同じコンパイラを直接呼ぶので、足した asmdef と参照の書き漏れも分かる。新しいファイルの `.meta` は手で書き、テストは CI に任せる。
+
+- パッケージを上げた直後は使えない（一度エディタで開くまで、参照先が古いまま）
+- 分かるのはコンパイルまで。Prefab の配線や動きは、CI の PlayMode テストで確かめる
+
 ## 使わない skill
 
 ランタイム（Play モード中）のゲーム動作確認・回帰テストは LiminalPalette の責務なので、以下は使用しない。
