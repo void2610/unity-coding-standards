@@ -294,6 +294,9 @@ dotnet_diagnostic.VUA6045.severity = none
 [Assets/Scripts/Utils/**]
 dotnet_diagnostic.VUA6035.severity = none
 dotnet_diagnostic.VUA6036.severity = none
+# 窓の形も書体もゲームごとに違うので、共有の Prefab はアンカーを端に合わせ、書体を空にしておく
+dotnet_diagnostic.VUA6001.severity = none
+dotnet_diagnostic.VUA6017.severity = none
 
 # XML, JSON
 [*.{xml,json,yml,yaml}]
