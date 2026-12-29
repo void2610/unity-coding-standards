@@ -1,0 +1,139 @@
+name: Internal TestFlight
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: "Xcode プロジェクトの相対パス"
+        type: string
+        required: true
+      scheme:
+        description: "アーカイブする共有スキーム"
+        type: string
+        required: true
+      bundle-id:
+        description: "アプリ本体の Bundle ID"
+        type: string
+        required: true
+      signing:
+        description: "署名方式（manual または automatic）"
+        type: string
+        required: true
+      concurrency-group:
+        description: "リポジトリ内の配信用排他グループ"
+        type: string
+        required: true
+      upload:
+        description: "main からの手動実行に限り内部テストに送信"
+        type: boolean
+        default: false
+      build-number:
+        description: "ビルド番号。空欄なら準備スクリプトで採番"
+        type: string
+        default: ""
+      runner-labels:
+        description: "macOS ランナーのラベルを表す JSON 配列"
+        type: string
+        default: "[\"macos-26\"]"
+      timeout-minutes:
+        description: "ジョブの制限時間（分）"
+        type: number
+        default: 35
+      team-id:
+        description: "自動署名の開発チーム ID"
+        type: string
+        default: ""
+      prepare:
+        description: "アーカイブ前の bash スクリプト（呼び出し元の相対パス）"
+        type: string
+        default: ""
+      verify:
+        description: "アーカイブ検証用 bash スクリプト（呼び出し元の相対パス）"
+        type: string
+        default: ""
+      unity-version:
+        description: "Unity を使う場合の Editor バージョン"
+        type: string
+        default: ""
+      nuget-restore-method:
+        description: "Unity の NuGet 復元設定"
+        type: string
+        default: ""
+      widget-bundle-id:
+        description: "同梱するウィジェットの Bundle ID"
+        type: string
+        default: ""
+      widget-path:
+        description: "アプリ内のウィジェットの相対パス"
+        type: string
+        default: ""
+      app-profile-setting:
+        description: "本体のプロファイル UUID を渡すビルド設定"
+        type: string
+        default: "PROVISIONING_PROFILE"
+      widget-profile-setting:
+        description: "ウィジェットのプロファイル UUID を渡すビルド設定"
+        type: string
+        default: ""
+      host-revision:
+        description: "同時に配布する Host のリビジョン（照合用）"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: ${{ inputs.project }}
+  SCHEME: ${{ inputs.scheme }}
+  BUNDLE_ID: ${{ inputs.bundle-id }}
+  SIGNING: ${{ inputs.signing }}
+  UPLOAD: ${{ inputs.upload }}
+  BUILD_NUMBER: ${{ inputs.build-number }}
+  TEAM_ID: ${{ inputs.team-id }}
+  PREPARE: ${{ inputs.prepare }}
+  VERIFY: ${{ inputs.verify }}
+  UNITY_VERSION: ${{ inputs.unity-version }}
+  NUGET_RESTORE_METHOD: ${{ inputs.nuget-restore-method }}
+  WIDGET_BUNDLE_ID: ${{ inputs.widget-bundle-id }}
+  WIDGET_PATH: ${{ inputs.widget-path }}
+  APP_PROFILE_SETTING: ${{ inputs.app-profile-setting }}
+  WIDGET_PROFILE_SETTING: ${{ inputs.widget-profile-setting }}
+  HOST_REVISION: ${{ inputs.host-revision }}
+
+jobs:
+  reject:
+    if: inputs.upload && (github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Uploads require a manual dispatch on main."
+          exit 1
+
+  validate:
+    if: ${{ !inputs.upload }}
+    runs-on: ${{ fromJSON(inputs.runner-labels) }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: void2610/unity-coding-standards/.github/actions/testflight@f15c39a66846d014213531dd267a6f7f56941c5b
+
+  publish:
+    if: inputs.upload && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ${{ fromJSON(inputs.runner-labels) }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    environment: testflight
+    concurrency:
+      group: ${{ inputs.concurrency-group }}
+      cancel-in-progress: false
+    steps:
+      - uses: void2610/unity-coding-standards/.github/actions/testflight@f15c39a66846d014213531dd267a6f7f56941c5b
+        env:
+          TESTFLIGHT_BUILD_FLOOR: ${{ vars.TESTFLIGHT_BUILD_FLOOR }}
+        with:
+          apple_team_id: ${{ inputs.signing == 'manual' && secrets.APPLE_TEAM_ID || '' }}
+          ios_distribution_p12_base64: ${{ inputs.signing == 'manual' && secrets.IOS_DISTRIBUTION_P12_BASE64 || '' }}
+          ios_distribution_p12_password: ${{ inputs.signing == 'manual' && secrets.IOS_DISTRIBUTION_P12_PASSWORD || '' }}
+          ios_app_profile_base64: ${{ inputs.signing == 'manual' && secrets.IOS_APP_PROFILE_BASE64 || '' }}
+          ios_widget_profile_base64: ${{ inputs.signing == 'manual' && secrets.IOS_WIDGET_PROFILE_BASE64 || '' }}
+          asc_key_id: ${{ inputs.signing == 'manual' && secrets.ASC_KEY_ID || '' }}
+          asc_issuer_id: ${{ inputs.signing == 'manual' && secrets.ASC_ISSUER_ID || '' }}
+          asc_key_p8_base64: ${{ inputs.signing == 'manual' && secrets.ASC_KEY_P8_BASE64 || '' }}
