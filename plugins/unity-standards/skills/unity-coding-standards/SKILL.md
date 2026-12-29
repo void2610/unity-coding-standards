@@ -5,6 +5,8 @@ description: void2610 の Unity プロジェクト共通コーディング規約
 
 # Unity 共通コーディング規約（void2610）
 
+動画は作業ツリーの外に保存し、PR には必ず `gh pr edit <PR番号> --attach <動画ファイル>` で直接添付する。動画は一時リポジトリ、別ブランチ、Git LFS を含めて絶対に Git にコミットしない。添付に失敗した場合は認証と `gh pr edit --help` を確認し、解決できなければ停止して報告する。代替リンクの掲載や外部へのアップロードは禁止。
+
 [`unity-coding-standards`](https://github.com/void2610/unity-coding-standards) リポジトリで配布しているカスタム Roslyn アナライザー（`Void2610.Unity.Analyzers`）と、Prefab・シーンの検査（`Void2610.Unity.AssetLint`）が強制する規約。Unity プロジェクトの C# と Prefab・シーンを書く／直す／レビューするときは、以下に沿うこと。CI では `run-format.sh --verify-no-changes` でこれらが検証される。
 
 ## ルール一覧

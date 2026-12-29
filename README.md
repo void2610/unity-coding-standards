@@ -3,6 +3,26 @@
 Unity プロジェクト向けの共有コーディング規約リポジトリです。
 カスタム Roslyn アナライザー、Prefab とシーンの検査、`.editorconfig`、`Directory.Build.props`、`Directory.Build.targets`、`FormatCheck.csproj` をまとめて配布します。
 
+## PR の動画
+
+動画は作業ツリーの外に保存し、PR には必ず `gh pr edit <PR番号> --attach <動画ファイル>` で直接添付する。動画は一時リポジトリ、別ブランチ、Git LFS を含めて絶対に Git にコミットしない。添付に失敗した場合は認証と `gh pr edit --help` を確認し、解決できなければ停止して報告する。代替リンクの掲載や外部へのアップロードは禁止。
+
+新規プロジェクトでは `init-unity-project.sh` がフックを導入する。既存の clone はプロジェクトのルートで次を実行する。フックを更新するときも同じコマンドを使う。
+
+```bash
+./unity-coding-standards/scripts/install-video-hooks.sh
+```
+
+Git と Python 3 が必要。既存の独自フックがある場合は上書きせず停止する。コミット時はステージ済みの内容を、push 時は途中で削除されたファイルも含めて送信するコミットを検査する。動画の拡張子と代表的な動画形式のヘッダーを使う。変更していない既存動画と削除は対象外。Git フックは GitHub 上での添付方法やフック未導入の環境を制御できない。
+
+同じ GitHub リポジトリの別 clone や一時リポジトリにも適用するには、`git hook list` が使える環境で次を実行する。`~/.gitconfig` に指定したリモート URL 用の `includeIf` を追加する。SSH と HTTPS に対応し、リモートを登録する前は適用されない。
+
+```bash
+./unity-coding-standards/scripts/install-video-hooks-for-github.sh OWNER/REPO
+```
+
+`scripts/attach-pr-video.sh 123 /tmp/demo.mp4` は `gh pr edit 123 --attach /tmp/demo.mp4` だけを実行し、添付失敗時はエラーを返す。フックと添付コマンドは `bash tests/video-hooks.sh` で検証できる。
+
 ## ルール一覧
 
 | ID | カテゴリ | 重大度 | 説明 |
