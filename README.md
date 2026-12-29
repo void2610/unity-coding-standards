@@ -7,6 +7,12 @@ Unity プロジェクト向けの共有コーディング規約リポジトリ�
 
 動画は作業ツリーの外に保存し、PR には必ず `gh pr edit <PR番号> --attach <動画ファイル>` で直接添付する。動画は一時リポジトリ、別ブランチ、Git LFS を含めて絶対に Git にコミットしない。添付に失敗した場合は認証と `gh pr edit --help` を確認し、解決できなければ停止して報告する。代替リンクの掲載や外部へのアップロードは禁止。
 
+### AI の操作前の検査
+
+`unity-standards` プラグインの `hooks/hooks.json` に Codex / Claude Code の `PreToolUse` を登録している。動画を指定した `git add`、ステージ済み動画のコミット、動画の別経路でのアップロードなどを実行前に拒否する。Codex では `/hooks` で新しいフックを確認して信頼する。シェル変数や別スクリプト内の操作を完全には判定できないため、Git 側でも検査する。
+
+### Git 側の検査
+
 新規プロジェクトでは `init-unity-project.sh` がフックを導入する。既存の clone はプロジェクトのルートで次を実行する。フックを更新するときも同じコマンドを使う。
 
 ```bash
@@ -21,7 +27,7 @@ Git と Python 3 が必要。既存の独自フックがある場合は上書き
 ./unity-coding-standards/scripts/install-video-hooks-for-github.sh OWNER/REPO
 ```
 
-`scripts/attach-pr-video.sh 123 /tmp/demo.mp4` は `gh pr edit 123 --attach /tmp/demo.mp4` だけを実行し、添付失敗時はエラーを返す。フックと添付コマンドは `bash tests/video-hooks.sh` で検証できる。
+`scripts/attach-pr-video.sh 123 /tmp/demo.mp4` は `gh pr edit 123 --attach /tmp/demo.mp4` だけを実行し、添付失敗時はエラーを返す。
 
 ## ルール一覧
 
