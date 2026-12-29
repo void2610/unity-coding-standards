@@ -249,43 +249,59 @@ CI では次のように検証モードで実行できます。
 - `scripts/compile-without-editor.py`: エディタを開かずに、プロジェクトの全アセンブリをコンパイルして確かめるスクリプト（最後にエディタで開いたときの設定を使う。書き込みはしない）
 - `scripts/notarize-mac-app.sh`: Unity が書き出した Mac 版に署名し、Apple の公証を通すスクリプト（Xcode に登録したアカウントを使う。`--rehearse` を付けると、手元の開発用の署名で同じ手順を通し、Apple へは送らない）
 - `scripts/run-format.sh`: analyzers / whitespace / style と、Prefab とシーンの検査をまとめて実行するスクリプト（CI 用の `--verify-no-changes` 対応）
-- `.claude-plugin/marketplace.json`: このリポを Claude Code プラグイン・マーケットプレイスとして宣言（[Claude Code プラグイン](#claude-code-プラグイン-unity-共通-skill)参照）
-- `plugins/unity-standards/`: Unity 共通 Claude Code skill を配布するプラグイン本体
-- `docs/`: skill 運用ガイドの索引（本体は `plugins/unity-standards/skills/` の各 `SKILL.md`）
+- [Claude Code のカタログ](.claude-plugin/marketplace.json) と [Codex のカタログ](.agents/plugins/marketplace.json) は同じプラグインを配布します。
+- [プラグイン本体](plugins/unity-standards/) に共通の Skills と Hooks を置きます。
+- `docs/` は各ガイドへのリンク集です。
 
-## Claude Code プラグイン: Unity 共通 skill
+## Claude Code と Codex の共通プラグイン
 
-このリポジトリは Claude Code の **プラグイン・マーケットプレイス** も兼ねています。Unity 共通の Claude Code skill（コーディング規約 / LiminalPalette 運用ガイド / uloop 運用ガイド）を、各プロジェクトへ個別配置せずプロジェクト横断で使い回せます。
+両方の CLI で `unity-standards@void2610-unity` を使います。Unity プロジェクトへの submodule 導入と、AI プラグインのインストールは別の手順です。プラグインには 6 個の Skills と 1 個の `PreToolUse` フックが含まれます。フックには Python 3 が必要です。
 
-### 導入手順
+### Claude Code
 
-利用側の各プロジェクトで一度だけ実行します（Claude Code 上のスラッシュコマンド）:
-
+```bash
+claude plugin marketplace add void2610/unity-coding-standards
+claude plugin install unity-standards@void2610-unity
+claude plugin details unity-standards
 ```
-/plugin marketplace add void2610/unity-coding-standards
-/plugin install unity-standards@void2610-unity
+
+既存のマーケットプレイスを更新する場合は `claude plugin marketplace update void2610-unity` に続けて `claude plugin update unity-standards@void2610-unity` を実行します。プロジェクト単位で導入した場合は `--scope project` を指定します。更新後に Claude Code を再起動してください。
+
+### Codex CLI
+
+```bash
+codex plugin marketplace add void2610/unity-coding-standards
+codex plugin add unity-standards@void2610-unity
+codex plugin list --marketplace void2610-unity
 ```
 
-インストールスコープは user（全プロジェクト）/ project / local から選択できます。skill を更新したいときはこのリポジトリを直すだけで、`/plugin marketplace update` 後に全プロジェクトへ反映されます。
+新しいセッションで `/hooks` を開き、`unity-standards@void2610-unity` の `PreToolUse` を確認して信頼します。未承認のフックは実行されません。更新時は `codex plugin marketplace upgrade void2610-unity` の後に `codex plugin add unity-standards@void2610-unity` を再実行し、バージョンと信頼状態を確認してください。
 
-### 含まれる skill
+### 共通ファイルの編集
+
+| 変更内容 | 編集先 |
+|---|---|
+| スキルの手順と補助スクリプト | [skills/](plugins/unity-standards/skills/) の各ディレクトリ |
+| イベントと実行コマンド | [hooks/hooks.json](plugins/unity-standards/hooks/hooks.json) |
+| 動画の Git 登録を拒否する処理 | [hooks/video-guard.py](plugins/unity-standards/hooks/video-guard.py) |
+| 配布名とバージョン | [Claude Code 用 manifest](plugins/unity-standards/.claude-plugin/plugin.json) と [Codex 用 manifest](plugins/unity-standards/plugin.json) |
+
+両製品とも同じ `skills/` と `hooks/hooks.json` を読みます。スキルやフックを変更したら両 manifest のバージョンを揃えて上げます。フックのコマンドに使う `${CLAUDE_PLUGIN_ROOT}` は Codex でもプラグインのルートに展開されます。Claude Code は標準のフックファイルを自動検出するので、manifest に同じフックを重ねて登録しないでください。
+
+既存の `.agents/skills` は共通ディレクトリへの相対リンクです。リンク単独ではフックは読み込まれません。以前にユーザー設定から `video-guard.py` を直接登録した場合は、プラグイン側の有効化を確認してから旧設定の該当エントリだけを外すと二重実行を防げます。Git フックは別途維持します。
+
+### Skills 一覧
 
 | skill | 内容 |
 |---|---|
-| `unity-standards:unity-coding-standards` | VUA ルール（アナライザー）に沿った Unity C# コーディング規約 |
-| `unity-standards:liminal-palette-guide` | LiminalPalette（`liminal-*`）の運用方針。ランタイム検証をシナリオ資産化する運用ルール |
-| `unity-standards:uloop-guide` | Unity Editor 操作（`uloop-*`）の運用方針 |
-| `unity-standards:prefab-view` | Unity の UI View を Prefab + SerializeField で構築する標準手順 |
-| `unity-standards:unity-automation-unblock` | uloop 自動操作中の Unity ダイアログ・モーダル・中断をコードで解消して自律進行する方法 |
-| `unity-standards:submodule-workflow` | 自作ライブラリ (submodule 型 / UPM git パッケージ型) を修正するときの Git 運用方針 |
+| `unity-coding-standards` | VUA ルール（アナライザー）に沿った Unity C# コーディング規約 |
+| `liminal-palette-guide` | LiminalPalette（`liminal-*`）の運用方針。ランタイム検証をシナリオ資産化する運用ルール |
+| `uloop-guide` | Unity Editor 操作（`uloop-*`）の運用方針 |
+| `prefab-view` | Unity の UI View を Prefab + SerializeField で構築する標準手順 |
+| `unity-automation-unblock` | uloop 自動操作中の Unity ダイアログ・モーダル・中断をコードで解消して自律進行する方法 |
+| `submodule-workflow` | 自作ライブラリ (submodule 型 / UPM git パッケージ型) を修正するときの Git 運用方針 |
 
-skill の実体は [`plugins/unity-standards/skills/`](plugins/unity-standards/skills/) にあります。
-
-Codex の `.agents/skills` はこのディレクトリへの相対リンクです。共通スキルの編集は Claude Code プラグイン側で行います。CI の編集方針も `.github/CLAUDE.md` を正本とし、同じ場所の `AGENTS.md` から参照します。
-
-> **注意 / 補足**
-> - `liminal-*` / `uloop-*` **skill そのもの**（`liminal-execute` 等）は `liminal-palette` パッケージ側に同梱・配布されるもので、このプラグインには **含めません**。このプラグインが配布するのは「それらをいつ・どう使うか」の運用ガイド skill です。パッケージ同梱 skill との二重配布・上書き衝突を避けるための切り分けです。
-> - Claude Code on the web（使い捨てコンテナ）には個人設定・プラグインが自動同期されない可能性があります。web でも確実に効かせたいプロジェクトは、リポジトリの `.claude/skills/` にコミットする方式との併用も検討してください。
+`liminal-execute` などの `liminal-*` と `uloop-*` の操作スキルは各パッケージで配布されます。このプラグインはそれらの運用ガイドを提供します。
 
 ## ルールの抑制
 

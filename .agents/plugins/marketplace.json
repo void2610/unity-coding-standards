@@ -1,0 +1,12 @@
+{
+  "name": "void2610-unity",
+  "interface": { "displayName": "void2610 Unity" },
+  "plugins": [
+    {
+      "name": "unity-standards",
+      "source": { "source": "local", "path": "./plugins/unity-standards" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

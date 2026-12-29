@@ -1,9 +1,9 @@
 # LiminalPalette 運用ガイド（`liminal-*`）
 
-このガイドの本体は Claude Code プラグイン `unity-standards` の skill として管理しています。
+このガイドの本体は Claude Code と Codex の共通プラグイン `unity-standards` の skill として管理しています。
 単一の source of truth を保つため、内容は以下の SKILL.md を参照してください:
 
 - [`plugins/unity-standards/skills/liminal-palette-guide/SKILL.md`](../plugins/unity-standards/skills/liminal-palette-guide/SKILL.md)
 
-プラグインの導入方法は [README](../README.md#claude-code-プラグイン-unity-共通-skill) を参照。
+プラグインの導入方法は [README](../README.md#claude-code-と-codex-の共通プラグイン) を参照。
 uloop の運用ガイドは [`plugins/unity-standards/skills/uloop-guide/SKILL.md`](../plugins/unity-standards/skills/uloop-guide/SKILL.md)。
