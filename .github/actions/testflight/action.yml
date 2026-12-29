@@ -1,0 +1,104 @@
+name: TestFlight
+description: iOS の検査、署名と内部配信。共有 workflow の設定を使用する。
+inputs:
+  apple_team_id:
+    description: Apple Developer チーム ID
+    required: false
+    default: ""
+  ios_distribution_p12_base64:
+    description: 配布用証明書と秘密鍵
+    required: false
+    default: ""
+  ios_distribution_p12_password:
+    description: 配布用証明書のパスワード
+    required: false
+    default: ""
+  ios_app_profile_base64:
+    description: 本体の配布用プロファイル
+    required: false
+    default: ""
+  ios_widget_profile_base64:
+    description: 拡張の配布用プロファイル
+    required: false
+    default: ""
+  asc_key_id:
+    description: App Store Connect キー ID
+    required: false
+    default: ""
+  asc_issuer_id:
+    description: App Store Connect 発行者 ID
+    required: false
+    default: ""
+  asc_key_p8_base64:
+    description: App Store Connect 秘密鍵
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode 26 and create scratch directory
+      shell: bash
+      run: |
+        set -euo pipefail
+        xcode="$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' -print | sort -V | tail -1)"
+        export DEVELOPER_DIR="${xcode:-/Applications/Xcode.app}/Contents/Developer"
+        xcodebuild -version | grep '^Xcode 26\.'
+        echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+        echo "TESTFLIGHT_TEMP=$(mktemp -d "$RUNNER_TEMP/testflight.XXXXXX")" >> "$GITHUB_ENV"
+
+    - name: Checkout the calling application
+      if: env.UNITY_VERSION == ''
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+
+    - name: Checkout and prepare Unity project
+      id: unity
+      if: env.UNITY_VERSION != ''
+      uses: void2610/unity-coding-standards/.github/actions/setup-unity-project@388baa6f863e551753707292261de4721dcfe3d6
+      with:
+        unity-version: ${{ env.UNITY_VERSION }}
+        nuget-restore-method: ${{ env.NUGET_RESTORE_METHOD }}
+        build-target: iOS
+
+    - name: Prepare caller project and determine build number
+      shell: bash
+      env:
+        UNITY_PATH: ${{ steps.unity.outputs.unity-path }}
+      run: bash "$GITHUB_ACTION_PATH/prepare.sh"
+
+    - name: Archive and verify iOS application
+      shell: bash
+      env:
+        APPLE_TEAM_ID: ${{ inputs.apple_team_id }}
+        IOS_DISTRIBUTION_P12_BASE64: ${{ inputs.ios_distribution_p12_base64 }}
+        IOS_DISTRIBUTION_P12_PASSWORD: ${{ inputs.ios_distribution_p12_password }}
+        IOS_APP_PROFILE_BASE64: ${{ inputs.ios_app_profile_base64 }}
+        IOS_WIDGET_PROFILE_BASE64: ${{ inputs.ios_widget_profile_base64 }}
+      run: bash "$GITHUB_ACTION_PATH/archive.sh"
+
+    - name: Upload the internal-only export
+      if: env.UPLOAD == 'true'
+      shell: bash
+      env:
+        ASC_KEY_ID: ${{ inputs.asc_key_id }}
+        ASC_ISSUER_ID: ${{ inputs.asc_issuer_id }}
+        ASC_KEY_P8_BASE64: ${{ inputs.asc_key_p8_base64 }}
+      run: bash "$GITHUB_ACTION_PATH/upload.sh"
+
+    - name: Clean up runner
+      if: always()
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [[ -n "$UNITY_VERSION" ]]; then
+          # Only match this runner workspace's batch-mode Unity process.
+          ps -ax -o pid=,command= | awk -v root="$GITHUB_WORKSPACE" '
+            /\/MacOS\/Unity / && / -batchmode / && index($0, " -projectPath " root " ") { print $1 }
+          ' | while read -r pid; do kill -TERM "$pid" || true; done
+        fi
+        if [[ "${TESTFLIGHT_TEMP:-}" == "$RUNNER_TEMP"/testflight.?????? ]]; then
+          rm -rf -- "$TESTFLIGHT_TEMP"
+        fi

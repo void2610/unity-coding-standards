@@ -4,6 +4,7 @@ reusable workflow の内部で共通化されているビルディングブロ�
 
 | Action | 用途 |
 |---|---|
+| [`testflight`](testflight/) | [TestFlight 配信](../workflows/README.md#testflight)のプロジェクト準備、署名、書庫の検証と内部配信 |
 | [`setup-unity-project`](setup-unity-project/) | self-hosted ランナーでのチェックアウト・Unity インストール検証・NuGet 復元。`unity-path` を output として提供 |
 | [`unity-webgl-build`](unity-webgl-build/) | Unity を batchmode で起動して WebGL ビルドを実行（ロックファイル除去、ログ tail、終了コード判定を含む） |
 | [`decrypt-secrets`](decrypt-secrets/) | `unity-coding-standards/secrets/ci.yaml` を sops で復号し、Cloudflare の認証情報を output として返す |
