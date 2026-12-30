@@ -1,51 +1,68 @@
 ---
 name: unity-worktree-guide
-description: Unity を Codex・Claude Code などで並行作業するときの Git worktree と Library の運用方針。unity-worktree-cow（uwt）でスナップショットを作る、既存 worktree に Library を入れる、複数 Editor を分離して検証する場合に参照する。
+description: Unity プロジェクトで Codex・Claude Code などを並行稼働させるときの Git worktree と Library の運用。unity-agent-worktree (uaw) による CoW キャッシュ、作業セッションの分離、終了済み worktree の回収時に参照する。
 ---
 
 # Unity の並行作業で worktree を使う
 
-複数の作業で Unity Editor を開くときは、タスクごとにブランチと worktree を分ける。対応環境では Unity の `unity-worktree-cow`（`uwt`）を使い、インポート済みの `Library/` を作業コピーごとに独立させたまま、未変更のディスクブロックだけを共有する。**`Library/` をシンボリックリンクやハードリンクで共有しない**。Unity のデータベースや生成物を別の Editor が書き換えるため。
+並行作業では自作の [unity-agent-worktree (uaw)](https://github.com/void2610/unity-agent-worktree) を優先する。Rust 製の単独 CLI で、Git worktree の作成・独立した Library の CoW 複製・セッションの管理・解放済みの worktree の回収を行う。Unity 公式の Bash スクリプトは不要。
 
-## 導入できる環境
+ユーザーから現在の checkout / main での作業を指定された場合は、別 worktree を勝手に作らない。既存の Codex などの worktree で作業している場合も二重に作らない。uaw v0.1.0 には既存 worktree を登録・hydrate する機能がない。
 
-- 元のチェックアウト、複製元（golden）、作業コピーを同じ CoW 対応ボリュームに置く。macOS は APFS、Windows は Windows 11 24H2 以降の ReFS Dev Drive（重複除去オフ・Git Bash）、Linux は btrfs / reflink 有効の XFS / ZFS 2.2 以降。
-- 最初に `uwt doctor` を実行する。NTFS・ext4 や別ボリュームなどで失敗したら、手動のリンクやキャッシュの丸ごとコピーで代用しない。通常の Git worktree を独立した `Library/` で使う。
-- Unity の実験的なツールで、公式サポート対象ではない。最初は1つの作業コピーで試し、初回起動ログと `uwt measure` で効果を確かめてから増やす。C# の再コンパイルや一部のキャッシュ再生成は残る。
+## 導入と対応環境
 
-## 対象プロジェクトに追加する
+Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリがあればバージョンを確認する。
 
-このプラグインは運用ガイドだけを配布する。実行スクリプトは [Unity の公式リポジトリ](https://github.com/Unity-Technologies/unity-worktree-cow/tree/v0.3.6/skills/unity-worktree-cow) の検証対象バージョンから、フォルダごと**対象の Unity プロジェクトの Git リポジトリ**に配置してコミットする。Codex は `.agents/skills/`、Claude Code は `.claude/skills/`。両方を使う場合はどちらか一方に本体を置き、他方の `SKILL.md` から参照して二重管理を避ける。以下では本体を `.agents/skills/` に置く。
-
-Git ルートで初回のみ実行する。既存の導入は上書きしない。
-
-```bash
-src="$(mktemp -d)"
-dest=".agents/skills/unity-worktree-cow"
-test ! -e "$dest" &&
-  git clone --depth 1 --branch v0.3.6 https://github.com/Unity-Technologies/unity-worktree-cow.git "$src/upstream" &&
-  mkdir -p "$(dirname "$dest")" &&
-  cp -R "$src/upstream/skills/unity-worktree-cow" "$dest" &&
-  cp "$src/upstream/LICENSE.md" "$dest/LICENSE.md"
+```sh
+cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev 2a14bc7d6ebfbb1dfe74a9f8a4ac7e42e75bb487
+uaw --version
 ```
 
-導入したフォルダを対象ブランチにコミットしてから worktree を作る。
+- macOS: APFS でネイティブ clonefile によるキャッシュ複製。
+- Windows: ReFS でブロック複製。NTFS では `--cold` を使う。ReFS の実機での複製性能・挙動は未検証。
+- Linux: `--cold` のみ。warm キャッシュには非対応。
+- Unity プロジェクトが Git リポジトリのルートにあり、元と作業コピー・スナップショットが同一ボリュームにあること。CoW に失敗したときは異常を確認し、必要なら明示的に cold checkout を選ぶ。普通の全コピーや Library の symlink / hardlink 共有で代用しない。
 
-## 複製元を作り、検証する
+## 1. キャッシュを準備する
 
-1. 作業ブランチに近いクリーンなチェックアウトを選ぶ。利用する Unity バージョン・ビルドターゲットで一度インポートし、ユーザーの未保存作業がない状態で Editor が閉じていることを確認する。開いている Editor は勝手に終了しない。
-2. 対象プロジェクトから `doctor` → `seed` → `new` の順で実行する。複製元がまだない場合の例（Unity プロジェクトが Git ルートにあるとき）。作成済みなら `seed` は省く。Unity プロジェクトがサブディレクトリにある場合も、`uwt` は配置したスクリプトの絶対パスを使い、対象プロジェクト内から実行する。
+メイン worktree で対象プラットフォームへのインポートを済ませる。ユーザーの未保存作業を保護し、Editor が閉じ、変更がないことを確認する。開いている Editor を勝手に終了しない。
 
-   ```bash
-   uwt="$PWD/.agents/skills/unity-worktree-cow/scripts/unity-worktree-cow.sh"
-   bash "$uwt" doctor &&
-     bash "$uwt" seed &&
-     bash "$uwt" new feature/example --base HEAD --verify --json
-   ```
+```sh
+uaw seed --target mac
+```
 
-   submodule が必要なプロジェクトでは `new` に `--init-submodules` を付ける。追跡外ファイルは新規 worktree に残らない。必要なローカルファイルだけを、秘密情報を含めず、対象ブランチのルートにコミットした `.uwt-keep` で明示する。
-3. Codex などがすでに作った worktree に `Library/` を入れるだけなら、同じボリュームの複製元を使い、Editor を開く前に `bash "$uwt" hydrate /path/to/worktree/UnityProject --json` を実行する。既存の `Library/` は既定で保持される。Claude Code の作成フックは必要なプロジェクトだけ [Unity の手順](https://github.com/Unity-Technologies/unity-worktree-cow/blob/v0.3.6/skills/unity-worktree-cow/HOOKS.md)を確認して導入する。
-4. `new --json` の `value.project` を Editor の `-projectPath` に、worktree 固有のログを `-logFile` に指定する。uloop や LiminalPalette でも別の Editor に接続していないか、対象のプロジェクトパスを確認してから操作する。初回起動をずらしてコンパイルの集中を避け、既存の検証手順でビルド・テストを行う。
-5. Unity バージョンや主なビルドターゲットが変わったら、対応するクリーンなチェックアウトで再インポートし、Editor を閉じて `seed --force`。作業コピーを片付けるときは未コミット差分・未退避コミットを確認し、Editor を閉じた後に `bash "$uwt" remove /path/to/worktree` を使う。強制削除やブランチ削除は既定にしない。
+`--target` は実際にインポートしたターゲットに対応する任意のラベル。Windows なら例として `windows`、iOS なら `ios` を使い、acquire でも同じ値を渡す。ターゲットは CLI が自動で切り替えるわけではない。Unity バージョン・ターゲット・Packages の依存関係が変わったら再インポートして seed し直す。Bee / BurstCache / ScriptAssemblies や Editor ロックは複製されないため、再コンパイルは残る。
 
-参照: [Unity の公開案内](https://discussions.unity.com/t/announcing-unity-worktree-cow-parallel-ai-agents-on-one-unity-project-without-the-disk-cost/1742245/1) · [unity-worktree-cow](https://github.com/Unity-Technologies/unity-worktree-cow)
+## 2. 専用の worktree とエージェントセッションを始める
+
+メイン worktree の Git ルートで一意のタスク名を指定する。初回は `--no-gc` で回収を無効にして検証する。
+
+```sh
+uaw acquire enemy-ai --base HEAD --target mac --no-gc
+uaw run enemy-ai -- codex
+# Claude Code の場合は代わりに:
+# uaw run enemy-ai -- claude
+```
+
+- acquire の標準出力は worktree の絶対パス。ブランチ名は `uaw/enemy-ai`。次回以降は `--no-gc` を省略すれば安全条件付きの自動回収が走る。
+- Git submodule が必要なら acquire に `--init-submodules` を追加する。キャッシュの準備ができない場合は `uaw acquire enemy-ai --cold` として明示的に通常 checkout を使う。
+- CLI の run は前景で実行している間だけセッションロックを保持する。Desktop など GUI から起動する場合は、acquire で得たディレクトリを開く。手動で起動した Editor・子プロセス・GUI セッションが処理中なら release しない。
+- 元のプロジェクトや他セッションの Editor を操作しない。各 worktree に固有の `-projectPath` と `-logFile` を指定し、uloop / LiminalPalette の接続先も確認する。初回起動ログ、コンパイル、必要な実機テストで再利用の効果と分離を確認する。エージェントが独自に作った worktree を無断で削除しない。
+
+## 3. 作業を終えて回収する
+
+成果を退避・コミットし、対象 Editor と子プロセス・セッションがすべて終了したことを確認する。メイン worktree から:
+
+```sh
+uaw list
+uaw release enemy-ai
+uaw gc
+```
+
+`gc` はプレビューのみ。通常は次の acquire が既定の 30 分の猶予を過ぎた候補を自動回収する。確認して今すぐ回収を行う場合は `uaw gc --apply`。猶予を勝手に短縮しない。
+
+uaw が自動回収するのは、自身で作った、明示的に release 済みの、Git・Unity・リースの安全条件をすべて満たす作業コピーだけ。変更された HEAD（push 済みのコミットも含む）、別ブランチ、未コミット変更、追跡外・非生成ファイル、サブモジュール付き checkout は保持される。自動回収が取り除くのは worktree のみでブランチは残る。保持対象は成果の退避と状態を人が確認してから個別に整理する。強制削除・ブランチ削除・既存の他ツールの worktree の回収を行わない。
+
+自動 release は行わない。エージェントが終了しても Editor 等が存続しうるため、単なるセッション終了やアイドル時間だけで回収可能と判断しない。フックで統合する場合もこの条件を守る。共通プラグイン自身は uaw のインストールや作成・回収フックの登録を実行しない。
+
+詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/2a14bc7d6ebfbb1dfe74a9f8a4ac7e42e75bb487/README.md)。

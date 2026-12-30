@@ -5,6 +5,8 @@ description: '**Unity の UI View (MonoBehaviour) を実装・新規作成・修
 
 # prefab-view
 
+動画は作業ツリーの外に保存し、PR には必ず `gh pr edit <PR番号> --attach <動画ファイル>` で直接添付する。動画は一時リポジトリ、別ブランチ、Git LFS を含めて絶対に Git にコミットしない。添付に失敗した場合は認証と `gh pr edit --help` を確認し、解決できなければ停止して報告する。代替リンクの掲載や外部へのアップロードは禁止。
+
 Unity の UI View を **最初から Prefab + SerializeField** で作るための標準手順。UI 階層をコードで組む (`new GameObject` / `AddComponent` で Image / TMP / Button / CanvasGroup 等を生成する) ことは禁止 (CLAUDE.md「UI構築原則」)。**新しい View を実装するとき、コードで UI を組み始める前にこの手順に沿う。**
 
 ## 大原則
@@ -149,7 +151,9 @@ UI 階層の組み立ては `uloop execute-dynamic-code` (Editor操作skill) で
 D=<このスキルのフォルダ>/scripts
 $D/film.py <プロジェクト> <前のフォルダ> act.cs eye_ Arrow       # 操作しながら 1/60 秒刻みで撮る。末尾は、追いかける絵や文字の名前の頭
 $D/steps.py <前のフォルダ>                                       # 1 コマで大きく変わった所 (位置・大きさ・濃さ)
-$D/movie.py out.mp4 <前のフォルダ>:<後のフォルダ>:マウス [...]    # 左右に並べた動画。PR に貼る
+video="$(mktemp -d)/out.mp4"
+$D/movie.py "$video" <前のフォルダ>:<後のフォルダ>:マウス [...]    # 左右に並べた動画
+gh pr edit <PR番号> --attach "$video"
 ```
 
 `act.cs` には、仮想マウスと仮想パッドの操作を順に書く。

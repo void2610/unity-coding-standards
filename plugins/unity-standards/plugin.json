@@ -1,0 +1,16 @@
+{
+  "name": "unity-standards",
+  "version": "0.7.0",
+  "description": "Unity 共通の Skills と Hooks。コーディング規約、LiminalPalette、uloop、Prefab、submodule・worktree の運用と動画の Git 登録防止。",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "Unity Standards",
+        "shortDescription": "Unity 開発の共通スキルと動画の Git 登録防止",
+        "developerName": "void2610",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}

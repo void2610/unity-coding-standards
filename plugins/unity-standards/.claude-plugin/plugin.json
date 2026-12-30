@@ -1,12 +1,20 @@
 {
   "name": "unity-standards",
-  "description": "Unity 共通 Claude Code skills: コーディング規約、LiminalPalette / uloop の運用ガイド、UI View の Prefab 構築手順、submodule・worktree の運用方針",
-  "version": "0.5.0",
+  "description": "Unity 共通の Skills と Hooks。コーディング規約、LiminalPalette、uloop、Prefab、submodule・worktree の運用と動画の Git 登録防止。",
+  "version": "0.7.0",
   "author": {
     "name": "void2610"
   },
   "homepage": "https://github.com/void2610/unity-coding-standards",
   "repository": "https://github.com/void2610/unity-coding-standards",
   "license": "MIT",
-  "keywords": ["unity", "coding-standards", "roslyn-analyzer", "liminal-palette", "uloop", "prefab", "ui-view"]
+  "keywords": [
+    "unity",
+    "coding-standards",
+    "roslyn-analyzer",
+    "liminal-palette",
+    "uloop",
+    "prefab",
+    "ui-view"
+  ]
 }

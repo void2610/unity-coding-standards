@@ -20,6 +20,7 @@ submodule at `./unity-coding-standards`.
 What it does:
   - creates symlinks for `.editorconfig`, `Directory.Build.props`, `Directory.Build.targets`, `FormatCheck.csproj`
   - creates a symlink for `.github/CODEOWNERS`
+  - installs Git hooks to reject video files
   - creates `.github/workflows/format-check.yml` for the shared reusable workflow
   - optionally builds the analyzer DLL
 
@@ -169,6 +170,7 @@ main() {
     # CODEOWNERS は .github 配下に配置する必要があるため、親ディレクトリ相対の symlink にする
     ensure_link_target ".github/CODEOWNERS" "../${SUBMODULE_DIR_NAME}/config/CODEOWNERS"
     ensure_workflow_file
+    "$SCRIPT_DIR/install-video-hooks.sh"
 
     if [[ "${build_analyzer}" == true ]]; then
         build_analyzer_dll

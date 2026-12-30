@@ -5,6 +5,8 @@ description: '自作ライブラリ (submodule 型: my-unity-utils / my-unity-se
 
 # submodule 運用方針
 
+動画は作業ツリーの外に保存し、PR には必ず `gh pr edit <PR番号> --attach <動画ファイル>` で直接添付する。動画は一時リポジトリ、別ブランチ、Git LFS を含めて絶対に Git にコミットしない。添付に失敗した場合は認証と `gh pr edit --help` を確認し、解決できなければ停止して報告する。代替リンクの掲載や外部へのアップロードは禁止。
+
 自作ライブラリは利用側プロジェクトに git submodule として組み込まれている (例: color-recollection の `my-unity-utils` は `Assets/Scripts/Utils` に symlink)。ライブラリを修正するときの Git フローを定める。
 
 ## 原則: PR は利用側プロジェクトに 1 本だけ
