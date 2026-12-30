@@ -11,10 +11,11 @@ description: Unity プロジェクトで Codex・Claude Code などを並行稼�
 
 ## 導入と対応環境
 
-Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリがあればバージョンを確認する。
+Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリはインストール元のリビジョンまで確認する。同じ v0.1.0 でも、下記の版は起動時の `PWD` と Git 作業先の分離、隠れた変更の検査に対応している。
 
 ```sh
-cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev 2a14bc7d6ebfbb1dfe74a9f8a4ac7e42e75bb487
+cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev bad00cfffbbaf9bb7cd2efc2b84049ea224aebe9
+cargo install --list | grep unity-agent-worktree
 uaw --version
 ```
 
@@ -49,6 +50,12 @@ uaw run enemy-ai -- codex
 - CLI の run は前景で実行している間だけセッションロックを保持する。Desktop など GUI から起動する場合は、acquire で得たディレクトリを開く。手動で起動した Editor・子プロセス・GUI セッションが処理中なら release しない。
 - 元のプロジェクトや他セッションの Editor を操作しない。各 worktree に固有の `-projectPath` と `-logFile` を指定し、uloop / LiminalPalette の接続先も確認する。初回起動ログ、コンパイル、必要な実機テストで再利用の効果と分離を確認する。エージェントが独自に作った worktree を無断で削除しない。
 
+`FormatCheck.csproj` を使う場合は、MSBuild の出力も分離する。次の結果が取得した worktree 内の `Temp/obj/FormatCheck/` と `Temp/bin/FormatCheck/` を指すことを確認する。古い共通設定では `../Temp/` が他の作業先と重なる。
+
+```sh
+uaw run enemy-ai -- dotnet msbuild FormatCheck.csproj -nologo -getProperty:BaseIntermediateOutputPath,BaseOutputPath
+```
+
 ## 3. 作業を終えて回収する
 
 成果を退避・コミットし、対象 Editor と子プロセス・セッションがすべて終了したことを確認する。メイン worktree から:
@@ -65,4 +72,4 @@ uaw が自動回収するのは、自身で作った、明示的に release 済�
 
 自動 release は行わない。エージェントが終了しても Editor 等が存続しうるため、単なるセッション終了やアイドル時間だけで回収可能と判断しない。フックで統合する場合もこの条件を守る。共通プラグイン自身は uaw のインストールや作成・回収フックの登録を実行しない。
 
-詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/2a14bc7d6ebfbb1dfe74a9f8a4ac7e42e75bb487/README.md)。
+詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/bad00cfffbbaf9bb7cd2efc2b84049ea224aebe9/README.md)。

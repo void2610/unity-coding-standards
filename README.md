@@ -319,3 +319,5 @@ codex plugin list --marketplace void2610-unity
 ```bash
 dotnet test -c Release
 ```
+
+Unity ルートのシンボリックリンクと、並行する 2 つの MSBuild の出力分離は、.NET 8 SDK と Python 3 のある環境で `python3 tests/test_format_worktrees.py` を実行して検証する。
