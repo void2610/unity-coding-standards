@@ -11,16 +11,16 @@ description: Unity プロジェクトで Codex・Claude Code などを並行稼�
 
 ## 導入と対応環境
 
-Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリはインストール元のリビジョンまで確認する。同じ v0.1.0 でも、下記は main に反映済みの PR #1〜#3 の修正版。起動時の `PWD` と Git 作業先の分離、隠れた入力・作業履歴・異常終了時の残留を検査する。
+Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリはインストール元のリビジョンまで確認する。同じ v0.1.0 でも、下記は main に反映済みの PR #1〜#4 の修正版。起動時の `PWD` と Git 作業先の分離、隠れた入力・作業履歴・異常終了時の残留を検査する。
 
 ```sh
-cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev a4d364428ed5f4ea4f269a220b467b788bd45c36
-cargo install --list | grep unity-agent-worktree
+cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev d57ad5c3e92520c0eb6c4abcc87badab5a84f171
+cargo install --list
 uaw --version
 ```
 
 - macOS: APFS でネイティブ clonefile によるキャッシュ複製。
-- Windows: ReFS でブロック複製。NTFS では `--cold` を使う。ReFS の実機での複製性能・挙動は未検証。
+- Windows: ReFS でブロック複製。NTFS では `--cold` を使う。W1 のネイティブ NTFS 回帰と Codex CLI の起動・回収を確認済み。ReFS の実機での複製性能・挙動は未検証。
 - Linux: `--cold` のみ。warm キャッシュには非対応。
 - Unity プロジェクトが Git リポジトリのルートにあり、元と作業コピー・スナップショットが同一ボリュームにあること。CoW に失敗したときは異常を確認し、必要なら明示的に cold checkout を選ぶ。普通の全コピーや Library の symlink / hardlink 共有で代用しない。
 
@@ -72,4 +72,4 @@ uaw が自動回収するのは、自身で作った、明示的に release 済�
 
 自動 release は行わない。エージェントが終了しても Editor 等が存続しうるため、単なるセッション終了やアイドル時間だけで回収可能と判断しない。フックで統合する場合もこの条件を守る。共通プラグイン自身は uaw のインストールや作成・回収フックの登録を実行しない。
 
-詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/a4d364428ed5f4ea4f269a220b467b788bd45c36/README.md)。
+詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/d57ad5c3e92520c0eb6c4abcc87badab5a84f171/README.md)。
