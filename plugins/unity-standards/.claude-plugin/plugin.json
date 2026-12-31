@@ -1,7 +1,7 @@
 {
   "name": "unity-standards",
-  "description": "Unity 共通の Skills と Hooks。コーディング規約、LiminalPalette、uloop、Prefab、submodule の運用と動画の Git 登録防止。",
-  "version": "0.6.0",
+  "description": "Unity 共通の Skills と Hooks。コーディング規約、LiminalPalette、uloop、Prefab、submodule・worktree の運用と動画の Git 登録防止。",
+  "version": "0.7.0",
   "author": {
     "name": "void2610"
   },

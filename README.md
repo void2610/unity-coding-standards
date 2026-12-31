@@ -255,7 +255,7 @@ CI では次のように検証モードで実行できます。
 
 ## Claude Code と Codex の共通プラグイン
 
-両方の CLI で `unity-standards@void2610-unity` を使います。Unity プロジェクトへの submodule 導入と、AI プラグインのインストールは別の手順です。プラグインには 6 個の Skills と 1 個の `PreToolUse` フックが含まれます。フックには Python 3 が必要です。
+両方の CLI で `unity-standards@void2610-unity` を使います。Unity プロジェクトへの submodule 導入と、AI プラグインのインストールは別の手順です。プラグインには 7 個の Skills と 1 個の `PreToolUse` フックが含まれます。フックには Python 3 が必要です。
 
 ### Claude Code
 
@@ -300,6 +300,7 @@ codex plugin list --marketplace void2610-unity
 | `prefab-view` | Unity の UI View を Prefab + SerializeField で構築する標準手順 |
 | `unity-automation-unblock` | uloop 自動操作中の Unity ダイアログ・モーダル・中断をコードで解消して自律進行する方法 |
 | `submodule-workflow` | 自作ライブラリ (submodule 型 / UPM git パッケージ型) を修正するときの Git 運用方針 |
+| `unity-worktree-guide` | [uaw で並行 Unity 開発](plugins/unity-standards/skills/unity-worktree-guide/SKILL.md)。CoW キャッシュ、セッション分離、安全な worktree 回収 |
 
 `liminal-execute` などの `liminal-*` と `uloop-*` の操作スキルは各パッケージで配布されます。このプラグインはそれらの運用ガイドを提供します。
 
@@ -318,3 +319,5 @@ codex plugin list --marketplace void2610-unity
 ```bash
 dotnet test -c Release
 ```
+
+Unity ルートのシンボリックリンクと、並行する 2 つの MSBuild の出力分離は、.NET 8 SDK と Python 3 のある環境で `python3 tests/test_format_worktrees.py` を実行して検証する。

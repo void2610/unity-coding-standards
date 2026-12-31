@@ -29,3 +29,6 @@ jobs:
 
       - name: Test
         run: dotnet test -c Release --no-build --verbosity normal
+
+      - name: Verify independent MSBuild outputs for sibling worktrees
+        run: python3 tests/test_format_worktrees.py

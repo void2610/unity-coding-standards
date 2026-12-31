@@ -1,8 +1,9 @@
 <Project>
     <PropertyGroup>
         <LangVersion>preview</LangVersion>
-        <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../Temp/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-        <BaseOutputPath>$(MSBuildThisFileDirectory)../Temp/bin/$(MSBuildProjectName)/</BaseOutputPath>
+        <!-- ルートのリンクから読み込む。親に出すと並列の worktree が同じ obj と bin を使う。 -->
+        <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)Temp/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+        <BaseOutputPath>$(MSBuildThisFileDirectory)Temp/bin/$(MSBuildProjectName)/</BaseOutputPath>
     </PropertyGroup>
     <ItemGroup>
         <!-- unity-coding-standards のカスタムRoslynアナライザーを読み込む -->
