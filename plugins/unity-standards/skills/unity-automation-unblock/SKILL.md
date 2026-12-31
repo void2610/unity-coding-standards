@@ -54,6 +54,10 @@ Save or discard these changes before running tests. Unsaved changes: Scene: Asse
 - **Domain Reload 待ちで次コマンドが早すぎて失敗する**
   - `uloop-compile` は `--wait-for-domain-reload true` を付け、リロード完了を待ってから後続（配線・テスト）へ進む。
 
+- **`EditorApplication.delayCall` に回した処理 (ビルドなど) が始まらない**
+  - `delayCall` はインスペクターの更新の後に呼ばれるので、Editor が背面にある間は、`EditorApplication.update` が動いていても呼ばれないことがある。長い処理でも dynamic code から直接呼び、結果を作業用のファイルに書いて、そのファイルができるまで待つ。
+  - 呼ばれなかった登録は残る。後から二重に走らないよう、`GetInvocationList()` から自分の分を外してから呼び直す。
+
 - **Game View 非表示でランタイム描画・スクショが取れない / `WaitForEndOfFrame` 系がホスト非アクティブで進まない**
   - スクショや描画確認の前に `uloop-focus-window`（対象は Game）で前面化する。
   - CLI 駆動のランタイム検証では `Application.runInBackground = true` を先に入れて PlayerLoop の凍結を防ぐ（非フォーカス時にフレームが進まないとフェード等の tween が進行しない）。
