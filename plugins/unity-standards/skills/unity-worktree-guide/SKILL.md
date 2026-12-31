@@ -11,10 +11,10 @@ description: Unity プロジェクトで Codex・Claude Code などを並行稼�
 
 ## 導入と対応環境
 
-Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリはインストール元のリビジョンまで確認する。同じ v0.1.0 でも、下記は main に反映済みの PR #1・#2 の修正版。起動時の `PWD` と Git 作業先の分離、隠れた入力・作業履歴・異常終了時の残留を検査する。
+Rust 1.89+、Git 2.40+ が必要。共通プラグインは手順を提供し、uaw 本体は各マシンに一度インストールする。既存バイナリはインストール元のリビジョンまで確認する。同じ v0.1.0 でも、下記は main に反映済みの PR #1〜#3 の修正版。起動時の `PWD` と Git 作業先の分離、隠れた入力・作業履歴・異常終了時の残留を検査する。
 
 ```sh
-cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev 3140695730bf44525cd2ed28c2a84d0c51c0eacd
+cargo install --locked --git https://github.com/void2610/unity-agent-worktree --rev a4d364428ed5f4ea4f269a220b467b788bd45c36
 cargo install --list | grep unity-agent-worktree
 uaw --version
 ```
@@ -68,8 +68,8 @@ uaw gc
 
 `gc` はプレビューのみ。通常は次の acquire が既定の 30 分の猶予を過ぎた候補を自動回収する。確認して今すぐ回収を行う場合は `uaw gc --apply`。猶予を勝手に短縮しない。
 
-uaw が自動回収するのは、自身で作った、明示的に release 済みの、Git・Unity・リースの安全条件をすべて満たす作業コピーだけ。変更された HEAD（push 済みのコミットも含む）、別ブランチ、未コミット変更、追跡外・非生成ファイル、HEAD reflog の固有履歴・worktree 専用 ref、隠れた Git メタデータ、サブモジュール付き checkout は保持される。自動回収が取り除くのは worktree のみでブランチは残る。保持対象は成果の退避と状態を人が確認してから個別に整理する。強制削除・ブランチ削除・既存の他ツールの worktree の回収を行わない。
+uaw が自動回収するのは、自身で作った、明示的に release 済みの、Git・Unity・リースの安全条件をすべて満たす作業コピーだけ。変更された HEAD（push 済みのコミットも含む）、別ブランチ、未コミット変更、追跡外・非生成ファイル、HEAD reflog の固有履歴・worktree 専用 ref、隠れた Git メタデータは保持される。取得時に私有 Git メタデータの指紋を記録した新規 --init-submodules 作業先は、再帰的に取得時と完全一致する場合のみ自動回収できる。旧版・手動初期化・変更済みサブモジュールは保持する。uaw 内部の厳密な検査を通った場合に限り単一の --force を使うが、手動での強制削除は禁止。自動回収が取り除くのは worktree のみでブランチは残る。保持対象は成果の退避と状態を人が確認してから個別に整理する。強制削除・ブランチ削除・既存の他ツールの worktree の回収を行わない。
 
 自動 release は行わない。エージェントが終了しても Editor 等が存続しうるため、単なるセッション終了やアイドル時間だけで回収可能と判断しない。フックで統合する場合もこの条件を守る。共通プラグイン自身は uaw のインストールや作成・回収フックの登録を実行しない。
 
-詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/3140695730bf44525cd2ed28c2a84d0c51c0eacd/README.md)。
+詳細と最新の制約: [uaw README](https://github.com/void2610/unity-agent-worktree/blob/a4d364428ed5f4ea4f269a220b467b788bd45c36/README.md)。
