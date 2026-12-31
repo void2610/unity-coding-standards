@@ -10,12 +10,14 @@ from pathlib import Path
 VIDEO = re.compile(r"\.(?:mp4|m4v|mov|qt|avi|webm|mkv|mk3d|wmv|asf|flv|f4v|mpg|mpeg|mpe|m2v|m2ts|mts|ogv|3gp|3g2|vob|divx|rm|rmvb|mxf|y4m|h264|h265|hevc|usm)(?![\w.])", re.I)
 REASON = ("動画の Git 登録・代替アップロードは禁止です。PR には gh pr edit <PR番号> "
           "--attach <動画ファイル> で直接添付してください。失敗したら停止してください。")
+UNSEEN = ("動画が混ざっていないかを確かめられないため、止めました。"
+          "cd と git -C には変数や ~ を使わず、実際のパスを書いてください。")
 
 
-def deny():
+def deny(reason=REASON):
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse", "permissionDecision": "deny",
-        "permissionDecisionReason": REASON,
+        "permissionDecisionReason": reason,
     }}, ensure_ascii=False))
     sys.exit(0)
 
@@ -25,7 +27,7 @@ def changed_videos(cwd, *args):
                              *args, "-z"], cwd=cwd, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, timeout=4)
     if result.returncode:
-        deny()
+        deny(UNSEEN)
     return any(VIDEO.search(p.decode(errors="replace")) and
                (args[0] != "ls-files" or (cwd / p.decode(errors="surrogateescape")).is_file())
                for p in result.stdout.split(b"\0"))
@@ -113,6 +115,6 @@ if shell:
     try:
         inspect_shell(shlex.join(command) if isinstance(command, list) else command, cwd)
     except (OSError, subprocess.TimeoutExpired):
-        deny()
+        deny(UNSEEN)
 elif VIDEO.search(json.dumps(data, ensure_ascii=False)):
     deny()
